@@ -1,8 +1,9 @@
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 import numpy as np
-from recognition_benchmark import exact_dtw, metrics, mfcc_config, write_private
+from recognition_benchmark import exact_dtw, metrics, mfcc_config, prepare_output, write_private
 from speech_dsp import dtw_distance
 from experiment_splits import grouped_split, leakage_counts
 
@@ -54,6 +55,37 @@ class BenchmarkTests(unittest.TestCase):
             self.assertEqual(output.stat().st_mode & 0o777, 0o600)
             self.assertEqual(output.read_bytes(), b"private contents")
             self.assertEqual(target.read_bytes(), b"unchanged")
+
+
+class OutputPrivacyTests(unittest.TestCase):
+    def test_only_ignored_artifacts_or_external_output_are_allowed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            repo = root / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q", repo], check=True)
+            (repo / ".gitignore").write_text("private_experiments/\n")
+            default_output = repo / "private_experiments" / "pilot"
+            self.assertEqual(prepare_output(default_output), default_output)
+            self.assertEqual(prepare_output(root / "outside"), root / "outside")
+            with self.assertRaisesRegex(ValueError, "outside Git"):
+                prepare_output(repo / "reports" / "pilot")
+            self.assertFalse((repo / "reports").exists())
+
+            # A symlink in the path must not conceal a staging-visible destination.
+            (repo / "reports").mkdir()
+            (repo / "private_experiments" / "alias").symlink_to(repo / "reports")
+            with self.assertRaisesRegex(ValueError, "outside Git"):
+                prepare_output(repo / "private_experiments" / "alias" / "pilot")
+            self.assertFalse((repo / "reports" / "pilot").exists())
+
+            # A force-tracked output file is not protected by .gitignore.
+            manifest = default_output / "speaker_manifest.json"
+            manifest.write_text("synthetic")
+            subprocess.run(["git", "-C", repo, "add", "-f", manifest], check=True)
+            with self.assertRaisesRegex(ValueError, "ignored and untracked"):
+                prepare_output(default_output)
+            self.assertEqual(manifest.read_text(), "synthetic")
 
 
 class MetadataTests(unittest.TestCase):

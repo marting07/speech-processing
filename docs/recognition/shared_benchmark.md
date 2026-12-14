@@ -2,7 +2,7 @@
 
 The CLI runs a short Spanish MFCC pilot using the existing dictionary and local MSWC CSV metadata. It compares direct DTW, discrete HMM, continuous HMM and the existing MLP. Existing application modes remain available.
 
-On macOS or Linux, from the repository root, run with matching local dictionary and MSWC split metadata. Do not commit the input files or generated manifests.
+On macOS or Linux with Git installed, from the repository root, run with matching local dictionary and MSWC split metadata. Do not commit the input files or generated manifests.
 
 ```bash
 python -B recognition_benchmark.py \
@@ -33,7 +33,7 @@ These are separate clip and speaker partitions. Their tests differ, so the diffe
 
 Twenty test clips provide a coarse estimate, with one prediction changing accuracy by five percentage points. This bounded run establishes a reproducible executable baseline. Larger training budgets, repeated seeds and more test examples are needed before comparing model families conclusively. Test latency excludes feature extraction and measures the recognition backend on this Mac. Fit time excludes dataset loading and validation. Validation trials and confusion matrices are available in the aggregate JSON report.
 
-The aggregate report is written locally to results.json. Private manifests stay alongside it in the ignored output directory.
+The aggregate report is written locally to results.json. Private manifests stay alongside it. Use the default ignored directory or a custom private directory outside any Git worktree. Inside a worktree, the CLI accepts only ignored, untracked files under `private_experiments/`; it checks the resolved path rather than the spelling of the path.
 
 ## Verification
 

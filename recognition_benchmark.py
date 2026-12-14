@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import subprocess
 import tempfile
 from pathlib import Path
 import time
@@ -120,13 +121,47 @@ def prepare(dictionary, root, language):
     return [records[i] for i in order], {r["id"]: e for r,e in zip(records, entries)}, matrices, config
 
 
+PRIVATE_FILES = ("clip_manifest.json", "speaker_manifest.json", "results.json")
+
+
+def prepare_output(destination):
+    """Reject destinations that would put private files in Git's staging scope."""
+    output = Path(destination).expanduser()
+    if output.is_symlink():
+        raise ValueError("Use a real private output directory, not a symlink")
+    output = output.resolve()
+    ancestor = next(path for path in (output, *output.parents) if path.is_dir())
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env["LC_ALL"] = "C"
+    repo = subprocess.run(
+        ["git", "-C", str(ancestor), "rev-parse", "--show-toplevel"],
+        env=env, capture_output=True, text=True,
+    )
+    if repo.returncode == 0:
+        worktree = Path(repo.stdout.rstrip("\n")).resolve()
+        relative = output.relative_to(worktree)
+        if not relative.parts or relative.parts[0] != "private_experiments":
+            raise ValueError("Write benchmark output outside Git or under private_experiments/")
+        for name in PRIVATE_FILES:
+            ignored = subprocess.run(
+                ["git", "-C", str(worktree), "check-ignore", "--quiet", "--", str(relative / name)],
+                env=env, capture_output=True,
+            )
+            if ignored.returncode != 0:
+                raise ValueError("Benchmark output files must be ignored and untracked by Git")
+    elif "not a git repository" not in repo.stderr:
+        raise ValueError("Could not verify whether the benchmark output is outside Git")
+    output.mkdir(mode=0o700, parents=True, exist_ok=True)
+    info = output.stat()
+    if info.st_uid != os.getuid() or info.st_mode & 0o077:
+        raise ValueError("Use a private output directory owned by you (mode 0700)")
+    return output
+
+
 def run(dictionary_path, root, output, language="es", seed=13):
     if os.name != "posix":
         raise ValueError("Private benchmark output currently requires macOS or Linux")
-    output = Path(output)
-    output.mkdir(mode=0o700, parents=True, exist_ok=True)
-    if output.is_symlink() or output.stat().st_uid != os.getuid() or output.stat().st_mode & 0o077:
-        raise ValueError("Use a private output directory owned by you (mode 0700)")
+    output = prepare_output(output)
     records, entries, matrices, config = prepare(load_dictionary(dictionary_path), root, language)
     labels = sorted({r["label"] for r in records})
     label_id = {label:i for i,label in enumerate(labels)}
