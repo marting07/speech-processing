@@ -10,3 +10,6 @@ speech_dictionary.json
 mswc_microset/
 proximity_indexes/
 trained_models/
+
+# Private experiment metadata and local metrics
+private_experiments/
