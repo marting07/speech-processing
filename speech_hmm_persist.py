@@ -95,7 +95,8 @@ def query_persisted_hmm(bundle: Dict[str, Any], query_features: np.ndarray) -> T
     else:
         for label, model in models.items():
             score = _score_continuous(query_features, model)
-            ranking.append((label, float(score)))
+            if np.isfinite(score):
+                ranking.append((label, float(score)))
 
     if not ranking:
         return None, None, []
