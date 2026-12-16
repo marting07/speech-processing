@@ -7,9 +7,26 @@ from unittest.mock import Mock, patch
 import numpy as np
 from scipy.io.wavfile import write
 
+import audio_io
 from audio_io import AudioIOError
 from dataset_tools import load_audio_for_app
 import speech_recognition_app as app
+
+
+class OptionalAudioBackendTests(unittest.TestCase):
+    def test_headless_backend_is_unavailable_without_crashing_app(self):
+        with patch.object(audio_io, "import_module", side_effect=Exception("audio server unavailable")):
+            self.assertFalse(audio_io.is_available())
+            with self.assertRaisesRegex(AudioIOError, "audio server unavailable"):
+                audio_io.record_audio(8000, 1)
+
+    def test_recording_uses_backend_on_demand(self):
+        backend = Mock()
+        backend.rec.return_value = np.array([[.25], [.5]])
+        with patch.object(audio_io, "import_module", return_value=backend) as load:
+            np.testing.assert_array_equal(audio_io.record_audio(8000, 1), [.25, .5])
+        load.assert_called_once_with("sounddevice")
+        backend.wait.assert_called_once_with()
 
 
 class AudioInputContractTests(unittest.TestCase):
