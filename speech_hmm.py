@@ -44,6 +44,22 @@ def _kmeans_codebook(vectors: np.ndarray, k: int, max_iters: int = 30, seed: int
     return centers
 
 
+def _prepare_discrete_training(
+    sequences_by_label: Dict[str, List[np.ndarray]], codebook_size: int,
+) -> Tuple[Dict[str, List[np.ndarray]], Optional[np.ndarray]]:
+    """Fit the shared codebook only on utterances eligible for HMM training."""
+    eligible = {}
+    for label, sequences in sequences_by_label.items():
+        valid = [sequence for sequence in sequences if sequence.size and len(sequence) >= 2]
+        if valid:
+            eligible[label] = valid
+    if not eligible:
+        return eligible, None
+
+    frames = np.concatenate([sequence for seqs in eligible.values() for sequence in seqs], axis=0)
+    return eligible, _kmeans_codebook(frames, k=codebook_size)
+
+
 def _quantize_sequence(seq: np.ndarray, codebook: np.ndarray) -> np.ndarray:
     dists = np.sum((seq[:, None, :] - codebook[None, :, :]) ** 2, axis=2)
     return np.argmin(dists, axis=1).astype(int)
@@ -366,24 +382,20 @@ def recognize_with_hmm_discrete(
     n_iters: int = 10,
 ) -> Tuple[Optional[str], Optional[float]]:
     """Train per-label discrete HMMs and score query sequence."""
-    all_vectors = [seq for seqs in sequences_by_label.values() for seq in seqs if seq.size > 0]
-    if not all_vectors or query.size == 0:
+    if query.size == 0:
         return None, None
-    data = np.concatenate(all_vectors, axis=0)
-    if data.shape[0] < 2:
+    eligible, codebook = _prepare_discrete_training(sequences_by_label, codebook_size)
+    if codebook is None:
         return None, None
 
-    codebook = _kmeans_codebook(data, k=codebook_size)
     best_label = None
     best_score = -np.inf
 
     q_obs = _quantize_sequence(query, codebook)
     n_symbols = codebook.shape[0]
 
-    for label, seqs in sequences_by_label.items():
-        obs_seqs = [_quantize_sequence(s, codebook) for s in seqs if s.shape[0] >= 2]
-        if not obs_seqs:
-            continue
+    for label, seqs in eligible.items():
+        obs_seqs = [_quantize_sequence(s, codebook) for s in seqs]
         s_states = min(max(2, n_states), max(2, min(len(s) for s in obs_seqs) - 1))
         model = _train_discrete_hmm(obs_seqs, n_states=s_states, n_symbols=n_symbols, n_iters=n_iters)
         score = _score_discrete(q_obs, model)
