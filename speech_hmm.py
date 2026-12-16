@@ -51,32 +51,27 @@ def _quantize_sequence(seq: np.ndarray, codebook: np.ndarray) -> np.ndarray:
 
 def _discrete_forward(obs: np.ndarray, pi: np.ndarray, a: np.ndarray, b: np.ndarray) -> Tuple[np.ndarray, np.ndarray, float]:
     t_len = len(obs)
-    n = len(pi)
-    alpha = np.zeros((t_len, n), dtype=float)
+    alpha = np.zeros((t_len, len(pi)), dtype=float)
     c = np.zeros(t_len, dtype=float)
+    if not t_len:
+        return alpha, c, 0.0
 
-    alpha[0] = pi * b[:, obs[0]]
-    c[0] = np.sum(alpha[0]) + 1e-12
-    alpha[0] /= c[0]
-
-    for t in range(1, t_len):
-        alpha[t] = (alpha[t - 1] @ a) * b[:, obs[t]]
-        c[t] = np.sum(alpha[t]) + 1e-12
+    for t, symbol in enumerate(obs):
+        prediction = pi if t == 0 else alpha[t - 1] @ a
+        alpha[t] = prediction * b[:, symbol]
+        c[t] = np.sum(alpha[t])
+        if c[t] <= 0 or not np.isfinite(c[t]):
+            return alpha, c, float("-inf")
         alpha[t] /= c[t]
-
-    # With scaled forward, log P(O|lambda) = sum_t log(c_t).
-    log_like = np.sum(np.log(c + 1e-12))
-    return alpha, c, float(log_like)
+    return alpha, c, float(np.log(c).sum())
 
 
 def _discrete_backward(obs: np.ndarray, a: np.ndarray, b: np.ndarray, c: np.ndarray) -> np.ndarray:
-    t_len = len(obs)
-    n = a.shape[0]
-    beta = np.zeros((t_len, n), dtype=float)
-    beta[-1] = 1.0 / c[-1]
-    for t in range(t_len - 2, -1, -1):
-        beta[t] = (a * b[:, obs[t + 1]][None, :]) @ beta[t + 1]
-        beta[t] /= c[t]
+    beta = np.zeros((len(obs), a.shape[0]), dtype=float)
+    if len(obs):
+        beta[-1] = 1.0
+    for t in range(len(obs) - 2, -1, -1):
+        beta[t] = ((a * b[:, obs[t + 1]][None, :]) @ beta[t + 1]) / c[t + 1]
     return beta
 
 
@@ -113,7 +108,9 @@ def _train_discrete_hmm(
         for obs in obs_sequences:
             if len(obs) < 2:
                 continue
-            alpha, c, _ = _discrete_forward(obs, pi, a, b)
+            alpha, c, likelihood = _discrete_forward(obs, pi, a, b)
+            if not np.isfinite(likelihood):
+                continue
             beta = _discrete_backward(obs, a, b, c)
             gamma = alpha * beta
             gamma /= np.sum(gamma, axis=1, keepdims=True) + 1e-12
@@ -141,8 +138,7 @@ def _train_discrete_hmm(
         for i in range(n_states):
             if a_den[i] > 0:
                 a[i] = a_num[i] / (a_den[i] + 1e-12)
-        a *= mask
-        a = _row_normalize(a + 1e-12)
+        a = _row_normalize((a + 1e-12) * mask)
 
         for i in range(n_states):
             if b_den[i] > 0:

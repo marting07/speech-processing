@@ -25,13 +25,27 @@ from speech_dsp import (
 
 
 def _to_float_mono(audio: np.ndarray) -> np.ndarray:
-    """Convert arbitrary PCM array to mono float in [-1, 1]."""
-    if audio.ndim == 2:
-        audio = np.mean(audio, axis=1)
-    if np.issubdtype(audio.dtype, np.integer):
-        max_val = max(1, np.iinfo(audio.dtype).max)
-        return audio.astype(np.float32) / float(max_val)
-    return audio.astype(np.float32)
+    """Decode PCM at its native scale before averaging channels."""
+    if audio.ndim not in (1, 2) or audio.size == 0:
+        raise ValueError("Audio must contain mono samples or channel frames")
+    dtype = audio.dtype
+    if np.issubdtype(dtype, np.unsignedinteger):
+        midpoint = (int(np.iinfo(dtype).max) + 1) / 2
+        samples = (audio.astype(np.float64) - midpoint) / midpoint
+    elif np.issubdtype(dtype, np.signedinteger):
+        samples = audio.astype(np.float64) / -int(np.iinfo(dtype).min)
+    elif np.issubdtype(dtype, np.floating):
+        samples = audio.astype(np.float64)
+    else:
+        raise ValueError("Unsupported audio sample format")
+    if not np.isfinite(samples).all():
+        raise ValueError("Audio contains non-finite samples")
+    if samples.ndim == 2:
+        samples = np.mean(samples, axis=1)
+    converted = samples.astype(np.float32)
+    if not np.isfinite(converted).all():
+        raise ValueError("Audio samples exceed float32 range")
+    return converted
 
 
 def _resample_if_needed(samples: np.ndarray, fs_in: int, fs_out: int) -> np.ndarray:
@@ -69,7 +83,10 @@ def load_audio_for_app(path: str, target_fs: int) -> np.ndarray:
     else:
         raise ValueError(f"Unsupported audio extension: {ext}")
     samples = _to_float_mono(data)
-    return _resample_if_needed(samples, int(fs_in), int(target_fs))
+    resampled = _resample_if_needed(samples, int(fs_in), int(target_fs))
+    if not np.isfinite(resampled).all():
+        raise ValueError("Resampled audio contains non-finite samples")
+    return resampled
 
 
 def collect_mswc_files(
@@ -161,6 +178,7 @@ def import_mswc_to_dictionary(
             hop_ms=hop_ms,
             fmin=DEFAULT_MEL_FMIN_HZ,
             fmax=DEFAULT_MEL_FMAX_HZ,
+            extraction_version=2,
             pre_emphasis=pre_emphasis,
         )
         if mfcc.size == 0:
@@ -181,6 +199,7 @@ def import_mswc_to_dictionary(
             mel_fmax_hz=DEFAULT_MEL_FMAX_HZ,
             pre_emphasis=pre_emphasis,
         )
+        entry["extraction_version"] = 2
         entry["dataset"] = "mswc_microset"
         entry["dataset_language"] = lang
         entry["dataset_label"] = label
