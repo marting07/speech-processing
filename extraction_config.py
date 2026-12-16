@@ -13,7 +13,7 @@ from speech_dsp import (
     DEFAULT_PRE_EMPHASIS, DEFAULT_MEL_FILTERS, DEFAULT_MEL_FMIN_HZ,
     DEFAULT_MEL_FMAX_HZ, DEFAULT_LPC_ORDER, DEFAULT_WAVELET_MIN_SCALE,
     DEFAULT_WAVELET_MAX_SCALE, compute_mfcc, compute_bark_band_energies,
-    compute_lpc_features, compute_wavelet_features,
+    compute_lpc_features, compute_wavelet_features, validate_mel_filterbank,
 )
 
 
@@ -99,8 +99,9 @@ def validate_extraction_config(
     if feature == "mfcc":
         if result["num_coefficients"] > result["num_filters"] or result["n_fft"] < frame_size:
             raise ValueError("MFCC coefficients exceed filters or FFT is shorter than the frame")
-        if not 0 <= result["fmin_hz"] < result["fmax_hz"] <= fs / 2:
-            raise ValueError("MFCC frequency limits must lie within the sampling Nyquist frequency")
+        validate_mel_filterbank(
+            result["num_filters"], result["n_fft"], fs, result["fmin_hz"], result["fmax_hz"],
+        )
     elif feature == "bark" and result["num_bands"] != len(BARK_BAND_LIMITS_HZ):
         raise ValueError("Only the implemented 16 fixed Bark bands are supported")
     elif feature == "lpc" and result["order"] >= frame_size:
