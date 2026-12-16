@@ -2,6 +2,7 @@
 
 import sys
 import os
+from pickle import PicklingError
 from collections import defaultdict
 import time
 from typing import List, Tuple, Optional
@@ -1589,7 +1590,11 @@ class SpeechRecognitionApp(QMainWindow):
             QMessageBox.warning(self, "No bundle", "Train or load persisted HMM bundle first.")
             return
         path = self._hmm_bundle_path()
-        save_hmm_bundle(self.hmm_persist_bundle, path)
+        try:
+            save_hmm_bundle(self.hmm_persist_bundle, path)
+        except (OSError, PicklingError, TypeError) as error:
+            QMessageBox.warning(self, "Cannot save HMM", str(error))
+            return
         self.hmm_p_status_label.setText(f"Persisted HMM bundle saved: {path}")
 
     def hmm_p_load_bundle(self):

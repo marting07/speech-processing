@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import os
 import pickle
+import tempfile
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -125,12 +126,29 @@ def query_persisted_hmm(bundle: Dict[str, Any], query_features: np.ndarray) -> T
 
 
 def save_hmm_bundle(bundle: Dict[str, Any], path: str) -> None:
-    """Save trained HMM bundle to compressed file."""
-    out_dir = os.path.dirname(path)
-    if out_dir:
-        os.makedirs(out_dir, exist_ok=True)
-    with gzip.open(path, "wb", compresslevel=5) as f:
-        pickle.dump(bundle, f, protocol=pickle.HIGHEST_PROTOCOL)
+    """Replace the saved bundle only after compression and writing succeed."""
+    target = os.path.abspath(path)
+    directory = os.path.dirname(target)
+    os.makedirs(directory, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb", dir=directory, prefix=".hmm-", suffix=".tmp", delete=False,
+        ) as raw:
+            temporary = raw.name
+            with gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=5) as compressed:
+                pickle.dump(bundle, compressed, protocol=pickle.HIGHEST_PROTOCOL)
+            # Closing the GZip stream writes its trailer before flushing the file.
+            raw.flush()
+            os.fsync(raw.fileno())
+        os.replace(temporary, target)
+        temporary = None
+    finally:
+        if temporary is not None:
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
 
 
 def load_hmm_bundle(path: str) -> Dict[str, Any]:
