@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from dictionary_store import group_feature_sequences_by_label
+from extraction_config import collect_feature_records, extraction_feature_dim, validate_extraction_config
 from speech_hmm import (
     _kmeans_codebook,
     _quantize_sequence,
@@ -29,7 +29,10 @@ def train_persisted_hmm_models(
     n_iters: int = 10,
 ) -> Dict[str, Any]:
     """Train per-label HMM models and return serializable bundle."""
-    grouped = group_feature_sequences_by_label(dictionary, feature_type)
+    records, config, assumptions = collect_feature_records(dictionary, feature_type)
+    grouped = {}
+    for entry, matrix in records:
+        grouped.setdefault(entry["label"], []).append(matrix)
     if not grouped:
         return {"models": {}, "feature_type": feature_type, "model_type": model_type}
 
@@ -40,6 +43,8 @@ def train_persisted_hmm_models(
         "n_states": int(n_states),
         "n_iters": int(n_iters),
         "models": {},
+        "extraction_config": config,
+        "extraction_assumptions": assumptions,
     }
 
     if model_type == "discrete":
@@ -73,6 +78,21 @@ def train_persisted_hmm_models(
     return bundle
 
 
+def hmm_bundle_feature_dim(bundle: Dict[str, Any]) -> Optional[int]:
+    """Infer legacy feature width without pretending its extraction settings are known."""
+    if bundle.get("extraction_config") is not None:
+        config = validate_extraction_config(bundle["extraction_config"], bundle.get("feature_type", "mfcc"))
+        return extraction_feature_dim(config)
+    if bundle.get("model_type", "discrete") == "discrete":
+        codebook = np.asarray(bundle.get("codebook", []))
+        return codebook.shape[1] if codebook.ndim == 2 else None
+    models = bundle.get("models", {})
+    if models:
+        means = np.asarray(next(iter(models.values())).get("mu", []))
+        return means.shape[1] if means.ndim == 2 else None
+    return None
+
+
 def query_persisted_hmm(bundle: Dict[str, Any], query_features: np.ndarray) -> Tuple[Optional[str], Optional[float], List[Tuple[str, float]]]:
     """Score query against pre-trained models and return ranking."""
     if not bundle or query_features.size == 0:
@@ -82,6 +102,11 @@ def query_persisted_hmm(bundle: Dict[str, Any], query_features: np.ndarray) -> T
     models: Dict[str, Any] = bundle.get("models", {})
     if not models:
         return None, None, []
+    expected_dim = hmm_bundle_feature_dim(bundle)
+    if query_features.ndim != 2 or (expected_dim is not None and query_features.shape[1] != expected_dim):
+        raise ValueError("Query feature dimensions do not match the persisted HMM")
+    if not np.all(np.isfinite(query_features)):
+        raise ValueError("Query features must be finite")
 
     ranking: List[Tuple[str, float]] = []
     if model_type == "discrete":
@@ -116,4 +141,15 @@ def save_hmm_bundle(bundle: Dict[str, Any], path: str) -> None:
 def load_hmm_bundle(path: str) -> Dict[str, Any]:
     """Load trained HMM bundle."""
     with gzip.open(path, "rb") as f:
-        return pickle.load(f)
+        bundle = pickle.load(f)
+    if bundle.get("extraction_config") is not None:
+        config = validate_extraction_config(bundle["extraction_config"], bundle.get("feature_type", "mfcc"))
+        legacy = dict(bundle, extraction_config=None)
+        width = hmm_bundle_feature_dim(legacy)
+        if width is not None:
+            validate_extraction_config(config, bundle.get("feature_type", "mfcc"), width)
+        bundle["extraction_config"] = config
+    assumptions = bundle.get("extraction_assumptions", ())
+    if not isinstance(assumptions, (list, tuple)) or any(not isinstance(key, str) for key in assumptions):
+        raise ValueError("Invalid HMM legacy extraction assumptions")
+    return bundle

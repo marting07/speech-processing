@@ -85,6 +85,7 @@ from speech_dsp import (
     synthesize_lpc_speech,
 )
 from dictionary_store import (
+    DictionaryCorruptionError,
     append_entry,
     build_entry,
     find_best_match_label,
@@ -97,19 +98,25 @@ from dataset_tools import import_mswc_to_dictionary
 from speech_ann import (
     AnnModel,
     classify_query_vector,
-    dataset_from_dictionary,
+    create_ann_evaluation_split,
     evaluate_ann,
     feature_matrix_to_vector,
     load_ann_model,
+    prepare_ann_dataset,
+    resolve_ann_test_set,
     save_ann_model,
     train_ann,
-    train_test_split_indices,
 )
 from speech_hmm_persist import (
+    hmm_bundle_feature_dim,
     load_hmm_bundle,
     query_persisted_hmm,
     save_hmm_bundle,
     train_persisted_hmm_models,
+)
+from extraction_config import (
+    collect_feature_records, default_extraction_config, extract_with_config,
+    format_extraction_config, validate_extraction_config,
 )
 from audio_io import AudioIOError, is_available, play_audio as play_audio_buffer, record_audio, stop_playback
 from audio_io import RealtimeAudioStream
@@ -149,7 +156,7 @@ class SpeechRecognitionApp(QMainWindow):
         self.prox_last_load_ms = 0.0
         self.prox_last_query_ms = 0.0
         self.ann_model: Optional[AnnModel] = None
-        self.ann_last_test_metrics = {"accuracy": 0.0, "loss": float("inf")}
+        self.ann_last_test_metrics = None
         self.hmm_persist_bundle: Optional[dict] = None
         self.init_ui()
 
@@ -643,6 +650,7 @@ class SpeechRecognitionApp(QMainWindow):
         self.ann_test_ratio_spin.setDecimals(2)
         self.ann_test_ratio_spin.setSingleStep(0.05)
         self.ann_test_ratio_spin.setValue(0.2)
+        self.ann_test_ratio_spin.setToolTip("Used when training a new model. Test ANN always reuses its saved held-out records.")
         controls.addWidget(self.ann_test_ratio_spin, 4, 1)
 
         self.ann_train_btn = QPushButton("Train ANN")
@@ -668,6 +676,9 @@ class SpeechRecognitionApp(QMainWindow):
         self.ann_status_label = QLabel("Train ANN from dictionary entries, then classify new segmented words.")
         self.ann_status_label.setWordWrap(True)
         layout.addWidget(self.ann_status_label)
+        self.ann_config_label = QLabel("Model DSP settings will appear after training/loading.")
+        self.ann_config_label.setWordWrap(True)
+        layout.addWidget(self.ann_config_label)
 
     def _build_hmm_persist_page(self, page: QWidget):
         """Build persisted-HMM training/inference page."""
@@ -723,6 +734,9 @@ class SpeechRecognitionApp(QMainWindow):
         self.hmm_p_status_label = QLabel("Train persisted HMM models or load an existing bundle for inference.")
         self.hmm_p_status_label.setWordWrap(True)
         layout.addWidget(self.hmm_p_status_label)
+        self.hmm_p_config_label = QLabel("Model DSP settings will appear after training/loading.")
+        self.hmm_p_config_label.setWordWrap(True)
+        layout.addWidget(self.hmm_p_config_label)
 
     def _switch_to_recognition(self):
         if self.rt_running:
@@ -987,6 +1001,45 @@ class SpeechRecognitionApp(QMainWindow):
             pre_emphasis=params["pre_emphasis"],
         )
 
+    def _confirm_legacy_extraction(self, config: dict, assumptions: tuple) -> bool:
+        """Require acknowledgement before training with incomplete extraction provenance."""
+        answer = QMessageBox.question(
+            self, "Legacy extraction assumptions",
+            "Some dictionary records have missing DSP metadata. Their actual settings cannot be verified.\n\n"
+            + format_extraction_config(config, assumptions)
+            + "\n\nTrain using these assumptions? Regenerate features if they are incorrect.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def _extract_model_features(self, samples: np.ndarray, feature_type: str, config: Optional[dict], expected_dim: Optional[int]) -> Optional[np.ndarray]:
+        """Saved models own extraction settings; unknown legacy settings require explicit consent."""
+        if config is None:
+            params = self._current_params()
+            config = default_extraction_config(feature_type)
+            config.update(sampling_rate_hz=self.fs, frame_ms=params["frame_ms"],
+                          hop_ms=params["hop_ms"], pre_emphasis=params["pre_emphasis"])
+            if feature_type == "mfcc":
+                config["n_fft"] = int(self.fs * params["frame_ms"] / 1000)
+            elif feature_type == "lpc":
+                config["order"] = params["lpc_order"]
+            elif feature_type == "wavelet":
+                config.update(min_scale=params["wav_min"], max_scale=params["wav_max"])
+            config = validate_extraction_config(config, feature_type, expected_dim)
+            answer = QMessageBox.question(
+                self, "Unknown model extraction settings",
+                "This legacy model does not record its DSP settings. Retraining is recommended.\n\n"
+                + format_extraction_config(config)
+                + "\n\nUse these CURRENT settings for this query only? Compatibility cannot be verified.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return None
+        config = validate_extraction_config(config, feature_type, expected_dim)
+        return extract_with_config(samples, self.fs, config)
+
     def _proximity_index_path(self) -> str:
         """Build default disk path for current proximity index selection."""
         feature_type = self.prox_feature_combo.currentText()
@@ -1068,9 +1121,26 @@ class SpeechRecognitionApp(QMainWindow):
         self.prox_last_query_ms = 0.0
         self.prox_refresh_stats()
 
+    def _show_dictionary_error(self, action: str, error: Exception) -> None:
+        QMessageBox.critical(
+            self, "Dictionary error",
+            f"Cannot {action}.\n\n{error}\n\n"
+            "The dictionary has not been overwritten. Restore a valid backup or "
+            "repair the file before retrying.",
+        )
+
+    def _load_dictionary_for_action(self) -> Optional[List[dict]]:
+        try:
+            return load_dictionary(self.dictionary_file)
+        except (DictionaryCorruptionError, OSError) as error:
+            self._show_dictionary_error("read the dictionary", error)
+            return None
+
     def prox_add_one_entry(self):
         """Add one dictionary entry into the current proximity index."""
-        dictionary = load_dictionary(self.dictionary_file)
+        dictionary = self._load_dictionary_for_action()
+        if dictionary is None:
+            return
         if not dictionary:
             QMessageBox.warning(self, "No dictionary", "Dictionary is empty. Save some words first.")
             return
@@ -1122,7 +1192,9 @@ class SpeechRecognitionApp(QMainWindow):
 
     def prox_build_full_index(self):
         """Build index from all dictionary entries matching selected feature type."""
-        dictionary = load_dictionary(self.dictionary_file)
+        dictionary = self._load_dictionary_for_action()
+        if dictionary is None:
+            return
         if not dictionary:
             QMessageBox.warning(self, "No dictionary", "Dictionary is empty. Save some words first.")
             return
@@ -1262,17 +1334,22 @@ class SpeechRecognitionApp(QMainWindow):
 
         self.prox_status_label.setText("Importing MSWC to dictionary (MFCC)...")
         self.repaint()
-        stats = import_mswc_to_dictionary(
-            dictionary_path=self.dictionary_file,
-            dataset_root=dataset_root,
-            fs=self.fs,
-            frame_ms=params["frame_ms"],
-            hop_ms=params["hop_ms"],
-            pre_emphasis=params["pre_emphasis"],
-            languages=langs,
-            max_per_label=max_per_label,
-            max_total_per_language=max_per_lang,
-        )
+        try:
+            stats = import_mswc_to_dictionary(
+                dictionary_path=self.dictionary_file,
+                dataset_root=dataset_root,
+                fs=self.fs,
+                frame_ms=params["frame_ms"],
+                hop_ms=params["hop_ms"],
+                pre_emphasis=params["pre_emphasis"],
+                languages=langs,
+                max_per_label=max_per_label,
+                max_total_per_language=max_per_lang,
+            )
+        except (DictionaryCorruptionError, OSError) as error:
+            self.prox_status_label.setText("MSWC import stopped; dictionary unchanged.")
+            self._show_dictionary_error("import MSWC utterances", error)
+            return
         self.prox_status_label.setText(
             f"MSWC import done: +{stats['added']} entries, skipped existing={stats['skipped_existing']}, invalid={stats['skipped_invalid']}."
         )
@@ -1302,17 +1379,28 @@ class SpeechRecognitionApp(QMainWindow):
 
     def ann_train_model(self):
         """Train ANN model from dictionary entries."""
-        dictionary = load_dictionary(self.dictionary_file)
+        dictionary = self._load_dictionary_for_action()
+        if dictionary is None:
+            return
         if not dictionary:
             QMessageBox.warning(self, "No dictionary", "Dictionary is empty. Import/save entries first.")
             return
         feature_type = self.ann_feature_combo.currentText()
-        X, y, idx_to_label = dataset_from_dictionary(dictionary, feature_type)
+        try:
+            dataset = prepare_ann_dataset(dictionary, feature_type)
+        except ValueError as error:
+            QMessageBox.warning(self, "Invalid ANN data", str(error))
+            return
+        X, y, idx_to_label = dataset.X, dataset.y, dataset.idx_to_label
         if X.size == 0 or y.size == 0 or len(idx_to_label) < 2:
             QMessageBox.warning(self, "Insufficient data", "Need at least 2 labels for ANN training.")
             return
-        tr_idx, te_idx = train_test_split_indices(
-            len(y),
+        if dataset.extraction_assumptions and not self._confirm_legacy_extraction(
+            dataset.extraction_config, dataset.extraction_assumptions,
+        ):
+            return
+        split, tr_idx, te_idx = create_ann_evaluation_split(
+            dataset,
             test_ratio=float(self.ann_test_ratio_spin.value()),
             seed=13,
         )
@@ -1326,35 +1414,49 @@ class SpeechRecognitionApp(QMainWindow):
             lr=float(self.ann_lr_spin.value()),
             batch_size=16,
             seed=13,
+            extraction_config=dataset.extraction_config,
+            extraction_assumptions=dataset.extraction_assumptions,
         )
+        model.evaluation_split = split
         self.ann_model = model
+        self.ann_config_label.setText(format_extraction_config(model.extraction_config, model.extraction_assumptions))
         if te_idx.size > 0:
             self.ann_last_test_metrics = evaluate_ann(model, X[te_idx], y[te_idx])
+            test_summary = f"test_acc={self.ann_last_test_metrics['accuracy']:.3f} (samples={te_idx.size})"
         else:
-            self.ann_last_test_metrics = evaluate_ann(model, X[tr_idx], y[tr_idx])
+            self.ann_last_test_metrics = None
+            test_summary = "test_acc=n/a (need >=2 distinct feature records per label)"
+        training_only_count = len(set(y) - set(y[te_idx]))
         self.ann_status_label.setText(
-            f"ANN trained: samples={len(y)}, labels={len(idx_to_label)}, final_train_acc={history['acc'][-1]:.3f}, test_acc={self.ann_last_test_metrics['accuracy']:.3f}."
+            f"ANN trained: train_samples={tr_idx.size}, labels={len(idx_to_label)}, "
+            f"final_train_acc={history['acc'][-1]:.3f}, {test_summary}. "
+            f"Training-only labels={training_only_count}."
         )
 
     def ann_test_model(self):
-        """Evaluate current ANN on a random held-out split from dictionary."""
+        """Evaluate exactly the model's saved held-out records and vocabulary."""
         if self.ann_model is None:
             QMessageBox.warning(self, "No ANN model", "Train or load ANN model first.")
             return
-        dictionary = load_dictionary(self.dictionary_file)
-        X, y, _ = dataset_from_dictionary(dictionary, self.ann_model.feature_type)
-        if X.size == 0:
-            QMessageBox.warning(self, "No data", "No matching feature data found in dictionary.")
+        self.ann_last_test_metrics = None
+        dictionary = self._load_dictionary_for_action()
+        if dictionary is None:
             return
-        _, te_idx = train_test_split_indices(
-            len(y),
-            test_ratio=float(self.ann_test_ratio_spin.value()),
-            seed=23,
-        )
-        metrics = evaluate_ann(self.ann_model, X[te_idx], y[te_idx]) if te_idx.size > 0 else evaluate_ann(self.ann_model, X, y)
+        try:
+            X_test, y_test = resolve_ann_test_set(self.ann_model, dictionary)
+        except ValueError as error:
+            self.ann_status_label.setText(f"ANN test unavailable: {error}")
+            QMessageBox.warning(self, "ANN test unavailable", str(error))
+            return
+        if y_test.size == 0:
+            self.ann_status_label.setText("ANN test unavailable: saved split has no held-out samples.")
+            QMessageBox.warning(self, "No test samples", "Need >=2 distinct feature records per label. Add utterances and retrain.")
+            return
+        metrics = evaluate_ann(self.ann_model, X_test, y_test)
         self.ann_last_test_metrics = metrics
         self.ann_status_label.setText(
-            f"ANN test: accuracy={metrics['accuracy']:.3f}, loss={metrics['loss']:.4f}, samples={(te_idx.size if te_idx.size > 0 else len(y))}."
+            f"ANN held-out test: accuracy={metrics['accuracy']:.3f}, loss={metrics['loss']:.4f}, "
+            f"samples={y_test.size} (saved split, seed={self.ann_model.evaluation_split.seed})."
         )
 
     def ann_save_model(self):
@@ -1372,10 +1474,19 @@ class SpeechRecognitionApp(QMainWindow):
         if not os.path.exists(path):
             QMessageBox.warning(self, "Missing model", f"ANN model file not found:\n{path}")
             return
-        self.ann_model = load_ann_model(path)
+        try:
+            model = load_ann_model(path)
+        except (OSError, ValueError) as error:
+            QMessageBox.warning(self, "Cannot load ANN", str(error))
+            return
+        self.ann_model = model
+        self.ann_last_test_metrics = None
         self.ann_feature_combo.setCurrentText(self.ann_model.feature_type)
+        self.ann_config_label.setText(format_extraction_config(model.extraction_config, model.extraction_assumptions))
+        split_summary = "saved held-out split available" if model.evaluation_split is not None else "legacy model; retrain to enable Test ANN"
         self.ann_status_label.setText(
-            f"ANN model loaded: feature={self.ann_model.feature_type}, hidden={self.ann_model.hidden_dim}, classes={self.ann_model.n_classes}."
+            f"ANN model loaded: feature={self.ann_model.feature_type}, hidden={self.ann_model.hidden_dim}, "
+            f"classes={self.ann_model.n_classes}; {split_summary}."
         )
 
     def ann_classify_segment(self):
@@ -1390,8 +1501,16 @@ class SpeechRecognitionApp(QMainWindow):
         if seg_idx < 0:
             return
         start, end = self.segments[seg_idx]
-        params = self._current_params()
-        feats = self._extract_features_by_type(self.audio_data[start:end], self.ann_model.feature_type, params)
+        try:
+            feats = self._extract_model_features(
+                self.audio_data[start:end], self.ann_model.feature_type,
+                self.ann_model.extraction_config, self.ann_model.input_dim // 2,
+            )
+        except ValueError as error:
+            QMessageBox.warning(self, "Incompatible ANN extraction", str(error))
+            return
+        if feats is None:
+            return
         if feats.size == 0:
             QMessageBox.warning(self, "No features", "Feature extraction failed for selected segment.")
             return
@@ -1402,24 +1521,34 @@ class SpeechRecognitionApp(QMainWindow):
 
     def hmm_p_train(self):
         """Train persisted HMM bundle from dictionary entries."""
-        dictionary = load_dictionary(self.dictionary_file)
+        dictionary = self._load_dictionary_for_action()
+        if dictionary is None:
+            return
         if not dictionary:
             QMessageBox.warning(self, "No dictionary", "Dictionary is empty. Import/save entries first.")
             return
         feature_type = self.hmm_p_feature_combo.currentText()
         model_type = self.hmm_p_type_combo.currentText()
-        bundle = train_persisted_hmm_models(
-            dictionary=dictionary,
-            feature_type=feature_type,
-            model_type=model_type,
-            n_states=int(self.hmm_p_states_spin.value()),
-            codebook_size=int(self.hmm_p_codebook_spin.value()),
-            n_iters=int(self.hmm_p_iters_spin.value()),
-        )
+        try:
+            _, config, assumptions = collect_feature_records(dictionary, feature_type)
+            if assumptions and not self._confirm_legacy_extraction(config, assumptions):
+                return
+            bundle = train_persisted_hmm_models(
+                dictionary=dictionary,
+                feature_type=feature_type,
+                model_type=model_type,
+                n_states=int(self.hmm_p_states_spin.value()),
+                codebook_size=int(self.hmm_p_codebook_spin.value()),
+                n_iters=int(self.hmm_p_iters_spin.value()),
+            )
+        except ValueError as error:
+            QMessageBox.warning(self, "Invalid HMM data", str(error))
+            return
         if not bundle.get("models"):
             QMessageBox.warning(self, "Training failed", "No valid sequences found to train persisted HMM.")
             return
         self.hmm_persist_bundle = bundle
+        self.hmm_p_config_label.setText(format_extraction_config(bundle.get("extraction_config"), bundle.get("extraction_assumptions", ())))
         self.hmm_p_status_label.setText(
             f"Persisted HMM trained: labels={len(bundle['models'])}, type={model_type}, feature={feature_type}."
         )
@@ -1439,8 +1568,13 @@ class SpeechRecognitionApp(QMainWindow):
         if not os.path.exists(path):
             QMessageBox.warning(self, "Missing bundle", f"HMM bundle file not found:\n{path}")
             return
-        bundle = load_hmm_bundle(path)
+        try:
+            bundle = load_hmm_bundle(path)
+        except (OSError, ValueError) as error:
+            QMessageBox.warning(self, "Cannot load HMM", str(error))
+            return
         self.hmm_persist_bundle = bundle
+        self.hmm_p_config_label.setText(format_extraction_config(bundle.get("extraction_config"), bundle.get("extraction_assumptions", ())))
         self.hmm_p_feature_combo.setCurrentText(bundle.get("feature_type", "mfcc"))
         self.hmm_p_type_combo.setCurrentText(bundle.get("model_type", "discrete"))
         self.hmm_p_status_label.setText(
@@ -1459,13 +1593,25 @@ class SpeechRecognitionApp(QMainWindow):
         if seg_idx < 0:
             return
         start, end = self.segments[seg_idx]
-        params = self._current_params()
         feature_type = self.hmm_persist_bundle.get("feature_type", "mfcc")
-        feats = self._extract_features_by_type(self.audio_data[start:end], feature_type, params)
+        try:
+            feats = self._extract_model_features(
+                self.audio_data[start:end], feature_type, self.hmm_persist_bundle.get("extraction_config"),
+                hmm_bundle_feature_dim(self.hmm_persist_bundle),
+            )
+        except ValueError as error:
+            QMessageBox.warning(self, "Incompatible HMM extraction", str(error))
+            return
+        if feats is None:
+            return
         if feats.size == 0:
             QMessageBox.warning(self, "No features", "Feature extraction failed for selected segment.")
             return
-        label, score, ranking = query_persisted_hmm(self.hmm_persist_bundle, feats)
+        try:
+            label, score, ranking = query_persisted_hmm(self.hmm_persist_bundle, feats)
+        except ValueError as error:
+            QMessageBox.warning(self, "Incompatible HMM query", str(error))
+            return
         if label is None:
             QMessageBox.information(self, "No match", "No persisted HMM match found.")
             return
@@ -1946,13 +2092,19 @@ class SpeechRecognitionApp(QMainWindow):
             wavelet_min_scale=params["wav_min"],
             wavelet_max_scale=params["wav_max"],
         )
-        append_entry(self.dictionary_file, entry)
+        try:
+            append_entry(self.dictionary_file, entry)
+        except (DictionaryCorruptionError, OSError) as error:
+            self._show_dictionary_error("save the segment", error)
+            return
 
         QMessageBox.information(self, "Saved", f"Segment saved under label '{label}'.")
 
     def compare_audio(self):
         """Compare a selected segmented utterance against dictionary entries."""
-        dictionary = load_dictionary(self.dictionary_file)
+        dictionary = self._load_dictionary_for_action()
+        if dictionary is None:
+            return
         if not dictionary:
             QMessageBox.warning(
                 self,

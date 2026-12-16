@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
+import re
+import stat
+import tempfile
 from typing import Any, Dict, List, Optional, Tuple, Literal
 
 import numpy as np
@@ -23,39 +27,84 @@ from speech_dsp import (
 )
 
 
+class DictionaryCorruptionError(ValueError):
+    """Raised when an existing dictionary cannot be safely read or replaced."""
+
+
+def _validate_entries(entries: Any) -> None:
+    if not isinstance(entries, list) or any(not isinstance(entry, dict) for entry in entries):
+        raise ValueError("Dictionary must be a JSON array of objects")
+
+
 def load_dictionary(path: str) -> List[Dict[str, Any]]:
-    """Load dictionary entries from JSON file. Returns [] if missing/invalid."""
+    """Read entries, recovering trailing text only after a complete JSON array.
+
+    Missing files return []; incomplete or invalid files raise
+    DictionaryCorruptionError and are never treated as empty dictionaries.
+    """
     try:
         with open(path, "r", encoding="utf-8") as file:
             text = file.read()
-            try:
-                data = json.loads(text)
-                return data if isinstance(data, list) else []
-            except json.JSONDecodeError:
-                # Recovery path for partially-written JSON arrays: trim to last closing bracket.
-                end_idx = text.rfind("]")
-                if end_idx >= 0:
-                    try:
-                        data = json.loads(text[: end_idx + 1])
-                        return data if isinstance(data, list) else []
-                    except json.JSONDecodeError:
-                        return []
-                return []
     except FileNotFoundError:
         return []
+    except UnicodeDecodeError as error:
+        raise DictionaryCorruptionError(f"Dictionary '{path}' is not valid UTF-8; file left unchanged.") from error
+
+    try:
+        start = re.match(r"[ \t\r\n]*", text).end()
+        # Decode the entire first array, not a prefix ending at a nested feature bracket.
+        data, _ = json.JSONDecoder().raw_decode(text, idx=start)
+        _validate_entries(data)
+        return data
+    except ValueError as error:
+        raise DictionaryCorruptionError(
+            f"Dictionary '{path}' is incomplete or invalid; file left unchanged."
+        ) from error
+
+
+def _write_dictionary_atomically(path: str, entries: List[Dict[str, Any]]) -> None:
+    target = os.path.abspath(path)
+    try:
+        existing_mode = stat.S_IMODE(os.stat(target).st_mode)
+    except FileNotFoundError:
+        existing_mode = None
+
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=os.path.dirname(target),
+            prefix=f".{os.path.basename(target)}.", suffix=".tmp", delete=False,
+        ) as file:
+            temporary_path = file.name
+            json.dump(entries, file, indent=2)
+            if existing_mode is not None:
+                os.fchmod(file.fileno(), existing_mode)
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporary_path, target)
+        temporary_path = None
+    finally:
+        if temporary_path is not None:
+            try:
+                os.unlink(temporary_path)
+            except FileNotFoundError:
+                pass
 
 
 def save_dictionary(path: str, entries: List[Dict[str, Any]]) -> None:
-    """Persist dictionary entries to JSON file."""
-    with open(path, "w", encoding="utf-8") as file:
-        json.dump(entries, file, indent=2)
+    """Atomically save entries, refusing to overwrite an invalid dictionary."""
+    _validate_entries(entries)
+    load_dictionary(path)
+    _write_dictionary_atomically(path, entries)
 
 
 def append_entry(path: str, entry: Dict[str, Any]) -> None:
-    """Append one entry to dictionary file, creating it if needed."""
+    """Atomically append one entry, refusing to replace corrupt existing data."""
+    if not isinstance(entry, dict):
+        raise ValueError("Dictionary entry must be an object")
     entries = load_dictionary(path)
     entries.append(entry)
-    save_dictionary(path, entries)
+    _write_dictionary_atomically(path, entries)
 
 
 def build_entry(
@@ -69,6 +118,8 @@ def build_entry(
     frame_ms: float = DEFAULT_FRAME_MS,
     hop_ms: float = DEFAULT_HOP_MS,
     mel_filters: int = DEFAULT_MEL_FILTERS,
+    mel_coefficients: Optional[int] = None,
+    mfcc_n_fft: Optional[int] = None,
     mel_fmin_hz: float = DEFAULT_MEL_FMIN_HZ,
     mel_fmax_hz: float = DEFAULT_MEL_FMAX_HZ,
     pre_emphasis: float = DEFAULT_PRE_EMPHASIS,
@@ -96,7 +147,8 @@ def build_entry(
     if feature_type == "mfcc":
         entry["mfcc"] = {
             "num_filters": mel_filters,
-            "num_coefficients": mel_filters,
+            "num_coefficients": int(feature_matrix.shape[1]) if mel_coefficients is None else int(mel_coefficients),
+            "n_fft": int(fs * frame_ms / 1000) if mfcc_n_fft is None else int(mfcc_n_fft),
             "fmin_hz": mel_fmin_hz,
             "fmax_hz": mel_fmax_hz,
             "num_frames": int(feature_matrix.shape[0]),
