@@ -35,6 +35,7 @@ class AnnDataset:
     sample_ids: Tuple[str, ...]
     extraction_config: Optional[Dict] = None
     extraction_assumptions: Tuple[str, ...] = ()
+    speaker_ids: Tuple[Optional[str], ...] = ()
 
 
 def prepare_ann_dataset(
@@ -47,6 +48,8 @@ def prepare_ann_dataset(
     vectors: List[np.ndarray] = []
     labels: List[str] = []
     sample_ids: List[str] = []
+    speaker_ids: List[Optional[str]] = []
+    labels_by_fingerprint = defaultdict(set)
     records, config, assumptions = collect_feature_records(dictionary, feature_type)
     for entry, mat in records:
         label = entry.get("label")
@@ -61,7 +64,15 @@ def prepare_ann_dataset(
         canonical[canonical == 0] = 0.0
         header = json.dumps([feature_type, label, list(mat.shape)], ensure_ascii=True).encode("ascii")
         sample_ids.append(hashlib.sha256(header + b"\0" + canonical.tobytes()).hexdigest())
+        raw_speaker = entry.get("speaker_id")
+        if raw_speaker is not None and (not isinstance(raw_speaker, str) or not raw_speaker.strip()):
+            raise ValueError("Speaker IDs must be nonempty strings when supplied")
+        speaker_ids.append(raw_speaker.strip() if raw_speaker is not None else None)
+        fingerprint = hashlib.sha256(repr(mat.shape).encode("ascii") + b"\0" + canonical.tobytes()).hexdigest()
+        labels_by_fingerprint[fingerprint].add(label)
 
+    if speaker_ids and all(speaker_ids) and any(len(labels) > 1 for labels in labels_by_fingerprint.values()):
+        raise ValueError("The same feature sequence has conflicting labels")
     if idx_to_label is None:
         idx_to_label = dict(enumerate(sorted(set(labels))))
     else:
@@ -77,7 +88,7 @@ def prepare_ann_dataset(
         raise ValueError("ANN dictionary features have inconsistent dimensions")
     y = np.array([label_to_idx[lab] for lab in labels], dtype=int)
     X = np.stack(vectors).astype(float)
-    return AnnDataset(X, y, idx_to_label, tuple(sample_ids), config, assumptions)
+    return AnnDataset(X, y, idx_to_label, tuple(sample_ids), config, assumptions, tuple(speaker_ids))
 
 
 def dataset_from_dictionary(dictionary: List[Dict], feature_type: str) -> Tuple[np.ndarray, np.ndarray, Dict[int, str]]:
@@ -138,22 +149,81 @@ class AnnEvaluationSplit:
     test_ratio: float
     seed: int
     version: int = 1
+    speaker_signature: Optional[str] = None
 
     def __post_init__(self):
-        if self.version != 1 or not np.isfinite(self.test_ratio) or not 0 < self.test_ratio < 1:
+        if self.version not in (1, 2) or not np.isfinite(self.test_ratio) or not 0 < self.test_ratio < 1:
             raise ValueError("Invalid or unsupported ANN evaluation split metadata")
         if not self.train_ids or any(not isinstance(key, str) or len(key) != 64
                                      or any(c not in "0123456789abcdef" for c in key)
                                      for key in self.train_ids + self.test_ids):
             raise ValueError("ANN evaluation split must contain valid sample fingerprints")
+        if self.version == 2:
+            if (not isinstance(self.speaker_signature, str) or len(self.speaker_signature) != 64
+                    or any(c not in "0123456789abcdef" for c in self.speaker_signature)):
+                raise ValueError("Speaker-disjoint split lacks valid speaker metadata")
+        elif self.speaker_signature is not None:
+            raise ValueError("Recording split cannot declare speaker independence")
         if set(self.train_ids) & set(self.test_ids):
             raise ValueError("ANN evaluation split overlaps training and test records")
+
+
+def _speaker_signature(dataset: AnnDataset) -> str:
+    if (len(dataset.speaker_ids) != len(dataset.sample_ids)
+            or not dataset.speaker_ids or not all(dataset.speaker_ids)):
+        raise ValueError("Speaker-disjoint evaluation requires every recording to have a known speaker ID")
+    by_sample = {}
+    for clip_id, speaker in zip(dataset.sample_ids, dataset.speaker_ids):
+        if by_sample.setdefault(clip_id, speaker) != speaker:
+            raise ValueError("An identical record is attributed to multiple speakers")
+    encoded = json.dumps(sorted(zip(dataset.sample_ids, dataset.speaker_ids)), ensure_ascii=True, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("ascii")).hexdigest()
+
+
+def _speaker_split_indices(dataset: AnnDataset, ratio: float, seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    groups = defaultdict(list)
+    for i, speaker in enumerate(dataset.speaker_ids):
+        groups[speaker].append(i)
+    ordered = sorted(groups)
+    rng = np.random.default_rng(seed)
+    counts = Counter(dataset.y.tolist())
+    target = max(1, round(len(dataset.y) * ratio))
+    test = []
+    covered = set()
+    label_group_counts = Counter(label for rows in groups.values() for label in set(dataset.y[rows].tolist()))
+    possible = {label for label, n in label_group_counts.items() if n >= 2}
+    for pos in rng.permutation(len(ordered)):
+        rows = groups[ordered[pos]]
+        group_counts = Counter(dataset.y[rows].tolist())
+        # Never remove a label completely from training.
+        if any(counts[label] <= n for label, n in group_counts.items()):
+            continue
+        if not (set(group_counts) - covered) and len(test) >= target:
+            continue
+        counts.subtract(group_counts)
+        covered.update(group_counts)
+        test.extend(rows)
+        if len(test) >= target and possible <= covered:
+            break
+    test_set = set(test)
+    return (np.array([row for row in range(len(dataset.y)) if row not in test_set], dtype=int),
+            np.array(test, dtype=int))
 
 
 def create_ann_evaluation_split(
     dataset: AnnDataset, test_ratio: float = 0.2, seed: int = 13,
 ) -> Tuple[AnnEvaluationSplit, np.ndarray, np.ndarray]:
-    """Stratify unique records, keeping all copies of an exact record together."""
+    """Separate known speakers, otherwise retain the explicitly recording-only split."""
+    if not np.isfinite(test_ratio) or not 0.0 < test_ratio < 1.0:
+        raise ValueError("Test ratio must be finite and strictly between 0 and 1")
+    if dataset.speaker_ids and all(dataset.speaker_ids):
+        signature = _speaker_signature(dataset)
+        train, test = _speaker_split_indices(dataset, test_ratio, seed)
+        return AnnEvaluationSplit(
+            tuple(dataset.sample_ids[i] for i in train),
+            tuple(dataset.sample_ids[i] for i in test), float(test_ratio), int(seed),
+            version=2, speaker_signature=signature,
+        ), train, test
     groups = defaultdict(list)
     for i, sample_id in enumerate(dataset.sample_ids):
         groups[sample_id].append(i)
@@ -178,6 +248,13 @@ def resolve_ann_test_set(model: AnnModel, dictionary: List[Dict]) -> Tuple[np.nd
     dataset = prepare_ann_dataset(dictionary, model.feature_type, model.idx_to_label)
     if model.extraction_config is not None and dataset.extraction_config != model.extraction_config:
         raise ValueError("Dictionary extraction settings differ from the saved ANN model; restore the experiment or retrain")
+    if split.version == 2:
+        if _speaker_signature(dataset) != split.speaker_signature:
+            raise ValueError("Speaker metadata differs from saved evaluation")
+        speaker_by_clip = dict(zip(dataset.sample_ids, dataset.speaker_ids))
+        if ({speaker_by_clip.get(clip) for clip in split.train_ids}
+                & {speaker_by_clip.get(clip) for clip in split.test_ids}):
+            raise ValueError("Saved evaluation overlaps speakers")
     if Counter(dataset.sample_ids) != Counter(split.train_ids + split.test_ids):
         raise ValueError("ANN experiment records changed or are missing. Restore the original dictionary or retrain.")
     if dataset.X.shape[1] != model.input_dim:
@@ -384,6 +461,7 @@ def save_ann_model(model: AnnModel, path: str) -> None:
             "test_ids": model.evaluation_split.test_ids,
             "test_ratio": model.evaluation_split.test_ratio,
             "seed": model.evaluation_split.seed,
+            "speaker_signature": model.evaluation_split.speaker_signature,
         },
     }
     with gzip.open(path, "wb", compresslevel=5) as f:
@@ -401,6 +479,7 @@ def load_ann_model(path: str) -> AnnModel:
                 train_ids=tuple(split_payload["train_ids"]), test_ids=tuple(split_payload["test_ids"]),
                 test_ratio=float(split_payload["test_ratio"]), seed=int(split_payload["seed"]),
                 version=split_payload["version"],
+                speaker_signature=split_payload.get("speaker_signature"),
             )
         except (KeyError, TypeError, ValueError, OverflowError) as error:
             raise ValueError("Invalid saved ANN evaluation split; retrain the model") from error

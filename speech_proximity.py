@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from dictionary_store import extract_entry_feature
+from extraction_config import collect_feature_records, validate_extraction_config
 from speech_dsp import dtw_distance, dtw_distance_with_path
 
 FEATURE_TYPES = ("mfcc", "bark", "lpc", "wavelet")
@@ -57,7 +57,7 @@ def _euclidean(a: np.ndarray, b: np.ndarray) -> float:
 
 
 class BKTreeIndex:
-    """BK-tree using bucketized DTW as metric for incremental insert/query."""
+    """Legacy DTW-bucket tree; queries scan all items for correctness."""
 
     def __init__(self, bin_size: float = 0.25):
         self.bin_size = max(1e-6, float(bin_size))
@@ -89,30 +89,9 @@ class BKTreeIndex:
         top_k: int = 5,
         candidate_pool: int = 32,
     ) -> List[int]:
-        if self.root is None:
-            return []
-
-        ranked: List[Tuple[float, int]] = []
-
-        def rec(node: Dict[str, Any], tau: float) -> float:
-            node_item = items[node["item_id"]]
-            dist = dtw_distance(query_matrix, node_item.matrix)
-            ranked.append((dist, node_item.item_id))
-            ranked.sort(key=lambda x: x[0])
-            if len(ranked) > max(candidate_pool, top_k):
-                del ranked[max(candidate_pool, top_k):]
-            if len(ranked) >= top_k:
-                tau = ranked[min(top_k - 1, len(ranked) - 1)][0]
-
-            center = self._bucket(dist)
-            radius = int(np.ceil((tau if np.isfinite(tau) else dist + 1.0) / self.bin_size)) + 1
-            for key, child in node["children"].items():
-                if not np.isfinite(tau) or abs(key - center) <= radius:
-                    tau = rec(child, tau)
-            return tau
-
-        rec(self.root, float("inf"))
-        return [item_id for _, item_id in ranked[:candidate_pool]]
+        # DTW is not a metric; no valid triangle bound for the stored buckets.
+        # The manager reranks this full set once using exact DTW.
+        return list(items)
 
     def to_state(self) -> Dict[str, Any]:
         return {"bin_size": self.bin_size, "root": self.root}
@@ -448,6 +427,8 @@ class ProximityIndexManager:
             raise ValueError(f"Unsupported index type: {index_type}")
         self.feature_type = feature_type
         self.index_type = index_type
+        self.extraction_config: Optional[Dict] = None
+        self.extraction_assumptions: Tuple[str, ...] = ()
         self.items: Dict[int, IndexedWord] = {}
         self.next_id = 1
         self.index = self._make_index(index_type)
@@ -470,6 +451,8 @@ class ProximityIndexManager:
             self.feature_type = feature_type
         if index_type is not None:
             self.index_type = index_type
+        self.extraction_config = None
+        self.extraction_assumptions = ()
         self.items = {}
         self.next_id = 1
         self.index = self._make_index(self.index_type)
@@ -479,21 +462,24 @@ class ProximityIndexManager:
             self.index.build(list(self.items.keys()), self.items)
 
     def add_dictionary_entry(self, entry: Dict[str, Any], source_index: int = -1) -> bool:
-        entry_ft = entry.get("feature_type", "mfcc")
-        if entry_ft != self.feature_type:
+        records, config, assumptions = collect_feature_records([entry], self.feature_type)
+        if not records:
             return False
-        label = entry.get("label")
-        if not label:
-            return False
-        mat = extract_entry_feature(entry, self.feature_type)
-        if mat is None or mat.ndim != 2 or mat.size == 0:
-            return False
-        self.add_word(label, mat.astype(float), source_index=source_index)
+        _, matrix = records[0]
+        self.add_word(entry["label"], matrix, source_index, extraction_config=config)
+        self.extraction_assumptions = tuple(sorted(set(self.extraction_assumptions) | set(assumptions)))
         return True
 
-    def add_word(self, label: str, matrix: np.ndarray, source_index: int = -1) -> int:
-        if matrix.ndim != 2 or matrix.size == 0:
-            raise ValueError("Feature matrix must be non-empty 2-D")
+    def add_word(self, label: str, matrix: np.ndarray, source_index: int = -1,
+                 *, extraction_config: Optional[Dict] = None) -> int:
+        if matrix.ndim != 2 or matrix.size == 0 or not np.isfinite(matrix).all():
+            raise ValueError("Feature matrix must be finite and non-empty 2-D")
+        config = None if extraction_config is None else validate_extraction_config(
+            extraction_config, self.feature_type, matrix.shape[1])
+        if self.items and (config != self.extraction_config
+                           or matrix.shape[1] != next(iter(self.items.values())).matrix.shape[1]):
+            raise ValueError("Incompatible proximity extraction settings; rebuild from a compatible dictionary.")
+        self.extraction_config = config
         item_id = self.next_id
         self.next_id += 1
         item = IndexedWord(
@@ -510,15 +496,23 @@ class ProximityIndexManager:
         return item_id
 
     def ingest_dictionary(self, entries: List[Dict[str, Any]]) -> int:
-        added = 0
+        records, profile, assumptions = collect_feature_records(entries, self.feature_type)
+        if records and self.items and profile != self.extraction_config:
+            raise ValueError("Incompatible proximity extraction settings; rebuild from a compatible dictionary.")
         for idx, entry in enumerate(entries):
-            if self.add_dictionary_entry(entry, source_index=idx):
-                added += 1
-        return added
+            self.add_dictionary_entry(entry, source_index=idx)
+        self.extraction_assumptions = tuple(sorted(set(self.extraction_assumptions) | set(assumptions)))
+        return len(records)
 
-    def query(self, query_matrix: np.ndarray, top_k: int = 3, candidate_pool: int = 32) -> Dict[str, Any]:
-        if query_matrix.ndim != 2 or query_matrix.size == 0:
-            raise ValueError("Query matrix must be non-empty 2-D")
+    def query(self, query_matrix: np.ndarray, top_k: int = 3, candidate_pool: int = 32,
+              *, extraction_config: Optional[Dict] = None) -> Dict[str, Any]:
+        if query_matrix.ndim != 2 or query_matrix.size == 0 or not np.isfinite(query_matrix).all():
+            raise ValueError("Query matrix must be finite and non-empty 2-D")
+        config = None if extraction_config is None else validate_extraction_config(
+            extraction_config, self.feature_type, query_matrix.shape[1])
+        if self.items and (config != self.extraction_config
+                           or query_matrix.shape[1] != next(iter(self.items.values())).matrix.shape[1]):
+            raise ValueError("Query extraction settings do not match the proximity index.")
         if not self.items:
             return {"matches": [], "candidate_count": 0}
 
@@ -591,8 +585,12 @@ class ProximityIndexManager:
         }
 
     def save(self, path: str) -> None:
+        if self.extraction_config is None:
+            raise ValueError("Index has no extraction profile; rebuild from a compatible dictionary.")
         state = {
-            "version": 1,
+            "version": 2,
+            "extraction_config": self.extraction_config,
+            "extraction_assumptions": self.extraction_assumptions,
             "feature_type": self.feature_type,
             "index_type": self.index_type,
             "next_id": self.next_id,
@@ -619,16 +617,27 @@ class ProximityIndexManager:
     def load(cls, path: str) -> "ProximityIndexManager":
         with gzip.open(path, "rb") as f:
             state = pickle.load(f)
+        if not isinstance(state, dict) or state.get("version") != 2 or state.get("extraction_config") is None:
+            raise ValueError("Legacy index lacks an extraction profile. Rebuild it from the dictionary.")
         out = cls(feature_type=state["feature_type"], index_type=state["index_type"])
+        out.extraction_config = validate_extraction_config(state["extraction_config"], out.feature_type)
+        assumptions = state.get("extraction_assumptions", ())
+        if not isinstance(assumptions, (tuple, list)) or any(not isinstance(key, str) for key in assumptions):
+            raise ValueError("Invalid proximity extraction assumptions")
+        out.extraction_assumptions = tuple(assumptions)
         out.next_id = int(state.get("next_id", 1))
         out.items = {}
         for item_id, raw in state.get("items", {}).items():
             iid = int(item_id)
+            matrix = np.asarray(raw["matrix"], dtype=float)
+            if matrix.ndim != 2 or not matrix.size or not np.isfinite(matrix).all():
+                raise ValueError("Invalid proximity index matrix")
+            validate_extraction_config(out.extraction_config, out.feature_type, matrix.shape[1])
             out.items[iid] = IndexedWord(
                 item_id=iid,
                 label=raw["label"],
                 feature_type=raw["feature_type"],
-                matrix=np.array(raw["matrix"], dtype=float),
+                matrix=matrix,
                 pooled=np.array(raw["pooled"], dtype=float),
                 source_index=int(raw.get("source_index", -1)),
             )

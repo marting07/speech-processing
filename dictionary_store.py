@@ -232,12 +232,14 @@ def find_best_match_label(
         entry_feature_type = entry.get("feature_type", "mfcc")
         if entry_feature_type != feature_type:
             continue
-        entry_features = extract_entry_feature(entry, feature_type)
-        if entry_features is None or entry_features.size == 0:
-            continue
         try:
+            entry_features = extract_entry_feature(entry, feature_type)
+            if entry_features.ndim != 2 or not entry_features.size or not np.isfinite(entry_features).all():
+                continue
             distance = dtw_distance(query_features, entry_features)
-        except Exception:
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if not np.isfinite(distance):
             continue
         if best_distance is None or distance < best_distance:
             best_distance = distance

@@ -83,8 +83,9 @@ def validate_extraction_config(
         if key in integer_keys and (value != int(value) or value < 1):
             raise ValueError(f"Extraction setting {key} must be a positive integer")
         result[key] = int(value) if key in integer_keys else float(value)
-    if result["version"] != 1 or result["window"] != "hamming":
-        raise ValueError("Unsupported extraction version or window (only version 1 / hamming is supported)")
+    if (result["version"] not in ((1, 2) if feature == "mfcc" else (1,))
+            or result["window"] != "hamming"):
+        raise ValueError("Unsupported extraction version or window")
     fs = result["sampling_rate_hz"]
     try:
         frame_size = int(fs * result["frame_ms"] / 1000)
@@ -115,6 +116,7 @@ def entry_extraction_config(entry: Dict, feature_type: str, feature_dim: int) ->
     """Recover known settings; explicitly identify assumptions for incomplete legacy entries."""
     config = default_extraction_config(feature_type, feature_dim)
     assumed = []
+    config["version"] = entry.get("extraction_version", 1)
     for key in ("sampling_rate_hz", "frame_ms", "hop_ms", "pre_emphasis", "window"):
         if key in entry:
             config[key] = entry[key]
@@ -188,7 +190,8 @@ def extract_with_config(samples: np.ndarray, sampling_rate_hz: int, config: Dict
     if feature == "mfcc":
         matrix = compute_mfcc(samples, sampling_rate_hz, num_filters=config["num_filters"],
                               num_ceps=config["num_coefficients"], n_fft=config["n_fft"],
-                              fmin=config["fmin_hz"], fmax=config["fmax_hz"], **common)
+                              fmin=config["fmin_hz"], fmax=config["fmax_hz"],
+                              extraction_version=config["version"], **common)
     elif feature == "bark":
         matrix = compute_bark_band_energies(samples, sampling_rate_hz, **common)
     elif feature == "lpc":
@@ -210,7 +213,7 @@ def format_extraction_config(config: Optional[Dict], assumptions: Tuple[str, ...
             f"pre-emphasis={config['pre_emphasis']:g}, window={config['window']}")
     feature = config["feature_type"]
     if feature == "mfcc":
-        text += (f", filters={config['num_filters']}, coefficients={config['num_coefficients']}, "
+        text += (f", MFCC v{config['version']}, filters={config['num_filters']}, coefficients={config['num_coefficients']}, "
                  f"band={config['fmin_hz']:g}-{config['fmax_hz']:g} Hz, FFT={config['n_fft']}")
     elif feature == "lpc":
         text += f", order={config['order']}"

@@ -116,7 +116,8 @@ def query_persisted_hmm(bundle: Dict[str, Any], query_features: np.ndarray) -> T
         q_obs = _quantize_sequence(query_features, codebook)
         for label, model in models.items():
             score = _score_discrete(q_obs, model)
-            ranking.append((label, float(score)))
+            if np.isfinite(score):
+                ranking.append((label, float(score)))
     else:
         for label, model in models.items():
             score = _score_continuous(query_features, model)

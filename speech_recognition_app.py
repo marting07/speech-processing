@@ -2,6 +2,7 @@
 
 import sys
 import os
+from collections import defaultdict
 import time
 from typing import List, Tuple, Optional
 
@@ -89,7 +90,6 @@ from dictionary_store import (
     append_entry,
     build_entry,
     find_best_match_label,
-    group_feature_sequences_by_label,
     load_dictionary,
 )
 from speech_hmm import recognize_with_hmm_discrete, recognize_with_hmm_continuous
@@ -1182,7 +1182,12 @@ class SpeechRecognitionApp(QMainWindow):
         if not ok:
             return
         src_idx = option_idxs[options.index(choice)]
-        if not manager.add_dictionary_entry(dictionary[src_idx], source_index=src_idx):
+        try:
+            inserted = manager.add_dictionary_entry(dictionary[src_idx], source_index=src_idx)
+        except (TypeError, ValueError) as error:
+            QMessageBox.warning(self, "Incompatible index entry", str(error))
+            return
+        if not inserted:
             QMessageBox.warning(self, "Skipped", "Selected dictionary entry has invalid feature data.")
             return
         self.prox_status_label.setText(
@@ -1199,12 +1204,16 @@ class SpeechRecognitionApp(QMainWindow):
             QMessageBox.warning(self, "No dictionary", "Dictionary is empty. Save some words first.")
             return
         t0 = time.perf_counter()
-        manager = self._ensure_proximity_manager(reset_if_mismatch=True)
-        manager.reset(
+        manager = ProximityIndexManager(
             feature_type=self.prox_feature_combo.currentText(),
             index_type=self.prox_index_combo.currentText(),
         )
-        added = manager.ingest_dictionary(dictionary)
+        try:
+            added = manager.ingest_dictionary(dictionary)
+        except (TypeError, ValueError) as error:
+            QMessageBox.warning(self, "Incompatible dictionary", str(error))
+            return
+        self.prox_index_manager = manager
         self.prox_last_build_ms = (time.perf_counter() - t0) * 1000.0
         self.prox_status_label.setText(
             f"Built index: {added} entries ({manager.index_type}, feature={manager.feature_type}) in {self.prox_last_build_ms:.1f} ms."
@@ -1218,7 +1227,11 @@ class SpeechRecognitionApp(QMainWindow):
             QMessageBox.information(self, "Empty index", "No indexed words to save.")
             return
         path = self._proximity_index_path()
-        manager.save(path)
+        try:
+            manager.save(path)
+        except (ValueError, OSError) as error:
+            QMessageBox.warning(self, "Could not save index", str(error))
+            return
         self.prox_status_label.setText(f"Index saved to {path}")
         self.prox_refresh_stats()
 
@@ -1229,7 +1242,11 @@ class SpeechRecognitionApp(QMainWindow):
             QMessageBox.warning(self, "Missing index", f"No index file found at:\n{path}")
             return
         t0 = time.perf_counter()
-        manager = ProximityIndexManager.load(path)
+        try:
+            manager = ProximityIndexManager.load(path)
+        except (ValueError, TypeError, KeyError, OSError, EOFError) as error:
+            QMessageBox.warning(self, "Could not load index", str(error))
+            return
         self.prox_last_load_ms = (time.perf_counter() - t0) * 1000.0
         self.prox_index_manager = manager
         self.prox_feature_combo.setCurrentText(manager.feature_type)
@@ -1266,19 +1283,27 @@ class SpeechRecognitionApp(QMainWindow):
         if seg_idx < 0:
             return
         start, end = self.segments[seg_idx]
-        params = self._current_params()
-        feature_type = self.prox_feature_combo.currentText()
-        query_features = self._extract_features_by_type(self.audio_data[start:end], feature_type, params)
-        if query_features.size == 0:
-            QMessageBox.information(self, "No features", "Could not extract features from selected segment.")
+        config = manager.extraction_config
+        if config is None:
+            QMessageBox.warning(self, "Unknown index extraction settings", "Rebuild this index from the dictionary.")
             return
-
+        if manager.extraction_assumptions and not self._confirm_legacy_extraction(config, manager.extraction_assumptions):
+            return
         t0 = time.perf_counter()
-        result = manager.query(
-            query_features,
-            top_k=int(self.prox_topk_spin.value()),
-            candidate_pool=int(self.prox_pool_spin.value()),
-        )
+        try:
+            features = extract_with_config(self.audio_data[start:end], self.fs, config)
+            if features.size == 0:
+                QMessageBox.information(self, "No features", "Could not extract features from selected segment.")
+                return
+            result = manager.query(
+                features,
+                top_k=int(self.prox_topk_spin.value()),
+                candidate_pool=int(self.prox_pool_spin.value()),
+                extraction_config=config,
+            )
+        except (TypeError, ValueError) as error:
+            QMessageBox.warning(self, "Incompatible index query", str(error))
+            return
         self.prox_last_query_ms = (time.perf_counter() - t0) * 1000.0
         matches = result.get("matches", [])
         if not matches:
@@ -1399,11 +1424,14 @@ class SpeechRecognitionApp(QMainWindow):
             dataset.extraction_config, dataset.extraction_assumptions,
         ):
             return
-        split, tr_idx, te_idx = create_ann_evaluation_split(
-            dataset,
-            test_ratio=float(self.ann_test_ratio_spin.value()),
-            seed=13,
-        )
+        try:
+            split, tr_idx, te_idx = create_ann_evaluation_split(
+                dataset, test_ratio=float(self.ann_test_ratio_spin.value()), seed=13,
+            )
+        except ValueError as error:
+            QMessageBox.warning(self, "Invalid ANN split", str(error))
+            return
+        split_scope = "speaker-disjoint" if split.version == 2 else "recording-only; speakers may overlap"
         model, history = train_ann(
             X_train=X[tr_idx],
             y_train=y[tr_idx],
@@ -1425,12 +1453,12 @@ class SpeechRecognitionApp(QMainWindow):
             test_summary = f"test_acc={self.ann_last_test_metrics['accuracy']:.3f} (samples={te_idx.size})"
         else:
             self.ann_last_test_metrics = None
-            test_summary = "test_acc=n/a (need >=2 distinct feature records per label)"
+            test_summary = "test_acc=n/a (not enough separable evaluation examples)"
         training_only_count = len(set(y) - set(y[te_idx]))
         self.ann_status_label.setText(
             f"ANN trained: train_samples={tr_idx.size}, labels={len(idx_to_label)}, "
             f"final_train_acc={history['acc'][-1]:.3f}, {test_summary}. "
-            f"Training-only labels={training_only_count}."
+            f"Training-only labels={training_only_count}. Split: {split_scope}."
         )
 
     def ann_test_model(self):
@@ -1450,13 +1478,15 @@ class SpeechRecognitionApp(QMainWindow):
             return
         if y_test.size == 0:
             self.ann_status_label.setText("ANN test unavailable: saved split has no held-out samples.")
-            QMessageBox.warning(self, "No test samples", "Need >=2 distinct feature records per label. Add utterances and retrain.")
+            QMessageBox.warning(self, "No test samples", "Add separable recordings or speakers for each label, then retrain.")
             return
         metrics = evaluate_ann(self.ann_model, X_test, y_test)
+        split_scope = ("speaker-disjoint" if self.ann_model.evaluation_split.version == 2
+                       else "recording-only; speakers may overlap")
         self.ann_last_test_metrics = metrics
         self.ann_status_label.setText(
             f"ANN held-out test: accuracy={metrics['accuracy']:.3f}, loss={metrics['loss']:.4f}, "
-            f"samples={y_test.size} (saved split, seed={self.ann_model.evaluation_split.seed})."
+            f"samples={y_test.size} ({split_scope}, seed={self.ann_model.evaluation_split.seed})."
         )
 
     def ann_save_model(self):
@@ -1897,7 +1927,12 @@ class SpeechRecognitionApp(QMainWindow):
         try:
             self.status_label.setText("Recording...")
             self.repaint()
-            self.audio_data = record_audio(self.fs, self.record_duration)
+            recording = record_audio(self.fs, self.record_duration)
+            if recording.ndim != 1 or recording.size == 0 or not np.isfinite(recording).all():
+                raise AudioIOError("Recording did not contain valid mono audio.")
+            self.audio_data = recording
+            self.segments = []
+            self.lpc_synth_audio = np.array([])
             self.status_label.setText(f"Recorded {len(self.audio_data)/self.fs:.2f} seconds of audio.")
             self.plot_waveform()
         except AudioIOError as exc:
@@ -2032,6 +2067,7 @@ class SpeechRecognitionApp(QMainWindow):
             feature_matrix = compute_mfcc(
                 segment_samples,
                 self.fs,
+                extraction_version=2,
                 num_filters=DEFAULT_MEL_FILTERS,
                 num_ceps=DEFAULT_MEL_FILTERS,
                 frame_ms=params["frame_ms"],
@@ -2092,6 +2128,8 @@ class SpeechRecognitionApp(QMainWindow):
             wavelet_min_scale=params["wav_min"],
             wavelet_max_scale=params["wav_max"],
         )
+        if feature_type == "mfcc":
+            entry["extraction_version"] = 2
         try:
             append_entry(self.dictionary_file, entry)
         except (DictionaryCorruptionError, OSError) as error:
@@ -2131,45 +2169,17 @@ class SpeechRecognitionApp(QMainWindow):
 
         params = self._current_params()
         feature_type = self.feature_combo.currentText()
-        if feature_type == "mfcc":
-            query_features = compute_mfcc(
-                segment_samples,
-                self.fs,
-                num_filters=DEFAULT_MEL_FILTERS,
-                num_ceps=DEFAULT_MEL_FILTERS,
-                frame_ms=params["frame_ms"],
-                hop_ms=params["hop_ms"],
-                fmin=DEFAULT_MEL_FMIN_HZ,
-                fmax=DEFAULT_MEL_FMAX_HZ,
-                pre_emphasis=params["pre_emphasis"],
-            )
-        elif feature_type == "bark":
-            query_features = compute_bark_band_energies(
-                segment_samples,
-                self.fs,
-                frame_ms=params["frame_ms"],
-                hop_ms=params["hop_ms"],
-                pre_emphasis=params["pre_emphasis"],
-            )
-        elif feature_type == "lpc":
-            query_features = compute_lpc_features(
-                segment_samples,
-                self.fs,
-                order=params["lpc_order"],
-                frame_ms=params["frame_ms"],
-                hop_ms=params["hop_ms"],
-                pre_emphasis=params["pre_emphasis"],
-            )
-        else:
-            query_features = compute_wavelet_features(
-                segment_samples,
-                self.fs,
-                min_scale=params["wav_min"],
-                max_scale=params["wav_max"],
-                frame_ms=params["frame_ms"],
-                hop_ms=params["hop_ms"],
-                pre_emphasis=params["pre_emphasis"],
-            )
+        try:
+            records, profile, assumptions = collect_feature_records(dictionary, feature_type)
+            if profile is None:
+                QMessageBox.warning(self, "No match", f"No valid {feature_type} templates found.")
+                return
+            if assumptions and not self._confirm_legacy_extraction(profile, assumptions):
+                return
+            query_features = extract_with_config(segment_samples, self.fs, profile)
+        except (ValueError, TypeError, OverflowError) as error:
+            QMessageBox.warning(self, "Incompatible recognition data", str(error))
+            return
         if query_features.size == 0:
             QMessageBox.information(
                 self,
@@ -2178,14 +2188,15 @@ class SpeechRecognitionApp(QMainWindow):
             )
             return
 
-        best_label, best_distance = find_best_match_label(
-            dictionary,
-            query_features,
-            feature_type,
-        )
         backend = self.recognition_backend_combo.currentText()
-        if backend != "dtw":
-            grouped = group_feature_sequences_by_label(dictionary, feature_type)
+        if backend == "dtw":
+            best_label, best_distance = find_best_match_label(
+                [entry for entry, _ in records], query_features, feature_type,
+            )
+        else:
+            grouped = defaultdict(list)
+            for entry, matrix in records:
+                grouped[entry["label"]].append(matrix)
             if backend == "hmm-discrete":
                 best_label, best_distance = recognize_with_hmm_discrete(
                     grouped,

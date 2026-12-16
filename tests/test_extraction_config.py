@@ -125,7 +125,7 @@ class ExtractionConfigTests(unittest.TestCase):
             collect_feature_records([entry], "mfcc")
 
     def test_invalid_parameters_are_rejected(self):
-        for key, value in (("version", 2), ("sampling_rate_hz", 0), ("sampling_rate_hz", 8000.5),
+        for key, value in (("version", 3), ("sampling_rate_hz", 0), ("sampling_rate_hz", 8000.5),
                            ("frame_ms", 0), ("hop_ms", 0), ("pre_emphasis", np.nan),
                            ("pre_emphasis", 1.1), ("num_filters", 1), ("n_fft", 2),
                            ("fmax_hz", 5000), ("fmin_hz", -1), ("frame_ms", "25"),
