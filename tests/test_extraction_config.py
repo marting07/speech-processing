@@ -159,8 +159,8 @@ class ExtractionConfigTests(unittest.TestCase):
 class ModelExtractionPersistenceTests(unittest.TestCase):
     def setUp(self):
         self.config = custom_config()
-        self.dictionary = [entry_with_config(self.config, label, i * 20)
-                           for label in ("seis", "siete") for i in range(3)]
+        self.dictionary = [entry_with_config(self.config, label, j * 100 + i * 20)
+                           for j, label in enumerate(("seis", "siete")) for i in range(3)]
 
     def ann_model(self):
         dataset = prepare_ann_dataset(self.dictionary, "mfcc")
@@ -241,8 +241,8 @@ class ModelExtractionPersistenceTests(unittest.TestCase):
                 train_persisted_hmm_models(dictionary, "mfcc", kind, n_iters=1)
 
     def test_legacy_assumption_flags_survive_model_roundtrips(self):
-        dictionary = [entry_with_config(default_extraction_config("mfcc"), label)
-                      for label in ("seis", "siete")]
+        dictionary = [entry_with_config(default_extraction_config("mfcc"), label, i * 100)
+                      for i, label in enumerate(("seis", "siete"))]
         for entry in dictionary:
             del entry["pre_emphasis"]
         dataset = prepare_ann_dataset(dictionary, "mfcc")
