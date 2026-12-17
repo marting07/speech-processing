@@ -2,7 +2,9 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 import numpy as np
+import recognition_benchmark as benchmark
 from recognition_benchmark import exact_dtw, metrics, mfcc_config, prepare_output, write_private
 from speech_dsp import dtw_distance
 from experiment_splits import grouped_split, leakage_counts
@@ -20,6 +22,37 @@ class BenchmarkTests(unittest.TestCase):
         self.assertAlmostEqual(result["top1"],2/3)
         self.assertAlmostEqual(result["macro_f1"],.4)
         self.assertEqual(result["confusion"],[[2,0],[1,0]])
+
+    def test_metrics_reject_empty_and_unequal_counts(self):
+        for truth, predicted in (([], []), (["a", "b"], ["a"]), (["a"], ["a", "b"])):
+            with self.subTest(truth=truth, predicted=predicted):
+                with self.assertRaisesRegex(ValueError, "same nonzero number"):
+                    metrics(truth, predicted, ["a", "b"])
+
+    def test_prepare_keeps_legacy_version_and_rejects_mixed_versions(self):
+        def joined(version, number):
+            name = f"word{number}.opus"
+            entry = dict(label="a", source_utterance=name, sampling_rate_hz=8000,
+                         frame_ms=30, hop_ms=10, pre_emphasis=0.97, window="hamming",
+                         mfcc=dict(num_filters=20, fmin_hz=0, fmax_hz=4000))
+            if version is not None:
+                entry["extraction_version"] = version
+            return entry, dict(language="es", LINK=name, SPEAKER=str(number))
+
+        with patch.object(benchmark, "extract_entry_feature",
+                          side_effect=[np.full((3, 4), n) for n in range(6)]):
+            with patch.object(benchmark, "join_metadata", return_value=[joined(None, 0), joined(1, 1)]):
+                self.assertEqual(benchmark.prepare([], "", "es")[3]["version"], 1)
+            with patch.object(benchmark, "join_metadata", return_value=[joined(2, 0), joined(2, 1)]):
+                self.assertEqual(benchmark.prepare([], "", "es")[3]["version"], 2)
+            with patch.object(benchmark, "join_metadata", return_value=[joined(1, 0), joined(2, 1)]):
+                with self.assertRaisesRegex(ValueError, "single verified MFCC"):
+                    benchmark.prepare([], "", "es")
+        for version in (True, 3, "2"):
+            with self.subTest(version=version):
+                entry, _ = joined(version, 0)
+                with self.assertRaisesRegex(ValueError, "Invalid MFCC"):
+                    mfcc_config(entry, np.ones((3, 4)))
 
     def test_grouped_splits_reproducible_and_disjoint(self):
         records=[dict(id=str(i),label=str(i%2),speaker=str(i//2),
@@ -58,6 +91,51 @@ class BenchmarkTests(unittest.TestCase):
 
 
 class OutputPrivacyTests(unittest.TestCase):
+    def test_refuses_to_replace_previous_run_before_loading_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            for name in benchmark.PRIVATE_FILES:
+                with self.subTest(name=name):
+                    artifact = output / name
+                    artifact.write_text("earlier run")
+                    with patch.object(benchmark, "load_dictionary") as load:
+                        with self.assertRaisesRegex(ValueError, "new output directory"):
+                            benchmark.run("unused", "unused", output)
+                        load.assert_not_called()
+                    self.assertEqual(artifact.read_text(), "earlier run")
+                    artifact.unlink()
+
+    def test_publish_without_replacement_has_one_winner(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "clip_manifest.json"
+            write_private(path, b"first", replace=False)
+            with self.assertRaisesRegex(ValueError, "new output directory"):
+                write_private(path, b"second", replace=False)
+            self.assertEqual(path.read_bytes(), b"first")
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
+    def test_no_results_when_second_protocol_is_interrupted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            records = [
+                dict(id=str(i), label="digit", speaker=str(i), source=str(i), duplicate=str(i))
+                for i in range(4)
+            ]
+            matrices = {row["id"]: np.ones((3, 2)) for row in records}
+            entries = {row["id"]: {} for row in records}
+            split = [["0", "1"], ["2"], ["3"]]
+            with (patch.object(benchmark, "load_dictionary"),
+                  patch.object(benchmark, "prepare", return_value=(records, entries, matrices, {})),
+                  patch.object(benchmark, "grouped_split", side_effect=[split, RuntimeError("interrupted")]),
+                  patch.object(benchmark, "capped_membership", return_value=split),
+                  patch.object(benchmark, "train_persisted_hmm_models", return_value={"models": {"digit": {}}}),
+                  patch.object(benchmark, "query_persisted_hmm", return_value=("digit", 0)),
+                  patch("builtins.print"),
+                  self.assertRaisesRegex(RuntimeError, "interrupted")):
+                benchmark.run("unused", "unused", output)
+            self.assertTrue((output / "clip_manifest.json").is_file())
+            self.assertFalse((output / "results.json").exists())
+
     def test_only_ignored_artifacts_or_external_output_are_allowed(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()
