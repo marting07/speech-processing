@@ -2139,10 +2139,24 @@ class SpeechRecognitionApp(QMainWindow):
         )
         if feature_type == "mfcc":
             entry["extraction_version"] = 2
+
+        def validate(entries: list[dict]) -> None:
+            # Apply the same compatibility check as Compare before committing the append.
+            collect_feature_records(entries, feature_type)
+
         try:
-            append_entry(self.dictionary_file, entry)
+            append_entry(self.dictionary_file, entry, validate=validate)
         except (DictionaryCorruptionError, OSError) as error:
             self._show_dictionary_error("save the segment", error)
+            return
+        except (ValueError, TypeError, OverflowError) as error:
+            QMessageBox.warning(
+                self, "Cannot save segment",
+                f"{error}\n\nThe dictionary was not changed. Restore the prior preset or "
+                f"match the DSP settings of the existing {feature_type} entries. "
+                "To use different settings, launch the app from a different working "
+                "directory to use a separate dictionary.",
+            )
             return
 
         QMessageBox.information(self, "Saved", f"Segment saved under label '{label}'.")

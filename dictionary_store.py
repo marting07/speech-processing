@@ -7,7 +7,7 @@ import os
 import re
 import stat
 import tempfile
-from typing import Any, Dict, List, Optional, Tuple, Literal
+from typing import Any, Callable, Dict, List, Optional, Tuple, Literal
 
 import numpy as np
 
@@ -98,12 +98,19 @@ def save_dictionary(path: str, entries: List[Dict[str, Any]]) -> None:
     _write_dictionary_atomically(path, entries)
 
 
-def append_entry(path: str, entry: Dict[str, Any]) -> None:
-    """Atomically append one entry, refusing to replace corrupt existing data."""
+def append_entry(
+    path: str,
+    entry: Dict[str, Any],
+    *,
+    validate: Optional[Callable[[List[Dict[str, Any]]], None]] = None,
+) -> None:
+    """Atomically append one entry after optional validation of the updated dictionary."""
     if not isinstance(entry, dict):
         raise ValueError("Dictionary entry must be an object")
     entries = load_dictionary(path)
     entries.append(entry)
+    if validate is not None:
+        validate(entries)
     _write_dictionary_atomically(path, entries)
 
 

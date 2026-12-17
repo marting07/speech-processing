@@ -27,6 +27,7 @@ HYSTERESIS_MARGIN = 0.20
 HANGOVER_MS = 120.0
 SMOOTH_MS = 35.0
 MIN_RUN_MS = 50.0
+DIGITAL_CLICK_MAX_MS = 1.0
 ONSET_PREROLL_MS = 50.0
 FRICATIVE_BAND_LOW_HZ = 1800.0
 POST_MERGE_GAP_MS = 150.0
@@ -356,6 +357,24 @@ def _postprocess_segments(
     return [max(merged, key=lambda se: se[1] - se[0])]
 
 
+def _has_segmentable_audio(
+    signal_samples: np.ndarray, frame_size: int, fs: int,
+) -> bool:
+    """Reject silence and isolated impulses on an exactly silent background."""
+    if len(signal_samples) < frame_size or not np.isfinite(signal_samples).all():
+        return False
+    nonzero = signal_samples != 0
+    if not np.any(nonzero):
+        return False
+
+    # Overlapping analysis windows, smoothing and hangover can stretch one
+    # impulse into hundreds of milliseconds. Check its raw support before VAD.
+    first = int(np.argmax(nonzero))
+    last = len(nonzero) - 1 - int(np.argmax(nonzero[::-1]))
+    max_click_samples = max(1, int(fs * DIGITAL_CLICK_MAX_MS / 1000.0))
+    return last - first + 1 > max_click_samples
+
+
 def detect_segments_energy(
     signal_samples: np.ndarray,
     fs: int,
@@ -368,8 +387,7 @@ def detect_segments_energy(
     frame_size = int(fs * frame_ms / 1000)
     hop_size = int(fs * hop_ms / 1000)
     onset_preroll_samples = int(fs * onset_preroll_ms / 1000.0)
-    if (len(signal_samples) < frame_size or not np.any(signal_samples)
-            or not np.isfinite(signal_samples).all()):
+    if not _has_segmentable_audio(signal_samples, frame_size, fs):
         return []
     energy = compute_short_time_energy(signal_samples, frame_size, hop_size)
     mask = _feature_hysteresis_mask(energy, energy_threshold_ratio, hop_ms, polarity="high")
@@ -433,8 +451,7 @@ def detect_segments_energy_zcr(
     frame_size = int(fs * frame_ms / 1000)
     hop_size = int(fs * hop_ms / 1000)
     onset_preroll_samples = int(fs * onset_preroll_ms / 1000.0)
-    if (len(signal_samples) < frame_size or not np.any(signal_samples)
-            or not np.isfinite(signal_samples).all()):
+    if not _has_segmentable_audio(signal_samples, frame_size, fs):
         return []
     energy = compute_short_time_energy(signal_samples, frame_size, hop_size)
     zcr = compute_zero_crossing_rate(signal_samples, frame_size, hop_size)
@@ -453,11 +470,15 @@ def detect_segments_energy_zcr(
     noise_energy_floor = float(
         np.mean(noise_slice) + ZCR_ENERGY_FLOOR_STD_FACTOR * np.std(noise_slice)
     )
-    energy_on = energy_s >= energy_th
-    energy_off = energy_s < max(noise_energy_floor, energy_th * (1.0 - HYSTERESIS_MARGIN))
-    zcr_on = zcr_s >= zcr_th
-    zcr_off = zcr_s < zcr_th * (1.0 - HYSTERESIS_MARGIN)
-    hf_on = hf_s >= hf_th
+    # A computed threshold of zero is possible with exact digital silence.
+    # Zero energy or crossings are not evidence to start or hold a segment.
+    energy_on = (energy_s > 0.0) & (energy_s >= energy_th)
+    energy_off = (energy_s <= 0.0) | (
+        energy_s < max(noise_energy_floor, energy_th * (1.0 - HYSTERESIS_MARGIN))
+    )
+    zcr_on = (zcr_s > 0.0) & (zcr_s >= zcr_th)
+    zcr_off = (zcr_s <= 0.0) | (zcr_s < zcr_th * (1.0 - HYSTERESIS_MARGIN))
+    hf_on = (hf_s > 0.0) & (hf_s >= hf_th)
     fricative_on = zcr_on & hf_on & (energy_s >= 0.5 * noise_energy_floor)
     on_condition = energy_on | (zcr_on & (energy_s >= noise_energy_floor)) | fricative_on
     off_condition = energy_off & zcr_off

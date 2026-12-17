@@ -176,10 +176,41 @@ Note: the microset can be very large; keep caps for practical imports and gradua
 
 ## Dictionary File
 
-The app writes `speech_dictionary.json` in the project root.
+The app writes `speech_dictionary.json` in its working directory (the project
+root if launched there).
 
 - If the file does not exist, it is created on first save.
-- New saves append entries.
+- **Save Segment** only appends if the new entry's extraction settings match
+  the existing entries of the same feature type. If changing settings or moving
+  from legacy MFCC v1 to v2, run the app from a different working directory to
+  use a separate dictionary.
 - Recognition supports current entries and older legacy MFCC-only entries.
 
 Each entry stores metadata, `feature_type`, spectrogram, selected feature matrix, and extraction settings (including pre-emphasis).
+
+## Experimental CNN: recognize one local recording
+
+This opt-in command is separate from the desktop app. It accepts one isolated
+Spanish digit, from `cero` to `nueve`, and requires a compatible energy-cut
+CNN checkpoint you already trust. The repository does not ship any checkpoint,
+recordings, or training data. Pass the checkpoint's expected SHA-256 from a
+trusted source; a digest checks file identity, not who produced it.
+
+```bash
+python3 -B -m experiments.cnn_file_acceptance \
+  --checkpoint ./model.npz --checkpoint-sha256 "$CHECKPOINT_SHA256" ./digit.wav
+```
+
+The input must be a regular local file, under 16 seconds and no larger than
+4 MiB. WAV requires 8 kHz mono signed 16-bit PCM. MP3 and M4A require a local
+FFmpeg installation; M4A also needs seekable descriptor (`fd`) support and
+was checked with synthetic AAC. If your FFmpeg build lacks it, use a compatible
+WAV instead. The command does not accept URLs or network shares, passes only
+bytes or an inherited descriptor to FFmpeg, and does not write into the input
+file or its folder. Its temporary M4A input is removed after conversion.
+The checkpoint reader accepts only bounded numeric arrays and JSON, not pickle.
+
+The command prints a JSON prediction or `no_prediction` if the energy detector
+does not find exactly one valid segment. It does not fit a model or report
+calibrated confidence. The file-format tests do not measure digit accuracy,
+microphone behavior, or recognition of continuous speech.
