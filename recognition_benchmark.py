@@ -9,6 +9,7 @@ from pathlib import Path
 import time
 import numpy as np
 from dictionary_store import load_dictionary, extract_entry_feature
+from extraction_config import validate_extraction_config
 from mswc_metadata import join_metadata, nfc
 from experiment_splits import grouped_split, leakage_counts, capped_membership
 from speech_ann import feature_matrix_to_vector, train_ann
@@ -32,6 +33,8 @@ def exact_dtw(a, b):
 
 
 def metrics(truth, predicted, labels):
+    if len(truth) == 0 or len(truth) != len(predicted):
+        raise ValueError("Evaluation requires the same nonzero number of labels and predictions")
     confusion = np.zeros((len(labels), len(labels)), dtype=int)
     ids = {label: i for i, label in enumerate(labels)}
     for a, b in zip(truth, predicted):
@@ -49,7 +52,7 @@ def mfcc_config(entry, matrix):
     """Require recorded MFCC settings; never silently mix feature configurations."""
     if matrix.ndim != 2 or not matrix.size or not np.isfinite(matrix).all():
         raise ValueError("Expected a finite, nonempty MFCC matrix")
-    config = {"feature_type": "mfcc"}
+    config = {"feature_type": "mfcc", "version": entry.get("extraction_version", 1)}
     for key in ("sampling_rate_hz", "frame_ms", "hop_ms", "pre_emphasis", "window"):
         if key not in entry:
             raise ValueError(f"Missing MFCC setting: {key}")
@@ -62,35 +65,30 @@ def mfcc_config(entry, matrix):
             raise ValueError(f"Missing MFCC setting: {key}")
         config[key] = metadata[key]
     config["num_coefficients"] = metadata.get("num_coefficients", matrix.shape[1])
-    numeric_keys = set(config) - {"feature_type", "window"}
-    if any(type(config[key]) not in (int, float) or not np.isfinite(config[key])
-           for key in numeric_keys):
-        raise ValueError("Invalid numeric MFCC setting")
-    fs = config["sampling_rate_hz"]
-    frame = int(fs * config["frame_ms"] / 1000)
-    hop = int(fs * config["hop_ms"] / 1000)
-    config["n_fft"] = metadata.get("n_fft", frame)
-    counts = (fs, config["num_filters"], config["num_coefficients"], config["n_fft"])
-    if (any(type(n) not in (int, float) or not np.isfinite(n) or n < 1 or n != int(n)
-            for n in counts)
-            or frame < 2 or hop < 1 or config["n_fft"] < frame
-            or config["num_coefficients"] != matrix.shape[1]
-            or config["num_coefficients"] > config["num_filters"]
-            or not 0 <= config["pre_emphasis"] <= 1
-            or not 0 <= config["fmin_hz"] < config["fmax_hz"] <= fs / 2
-            or config["window"] != "hamming"):
-        raise ValueError("Invalid MFCC extraction configuration")
-    return config
+    try:
+        config["n_fft"] = (
+            metadata["n_fft"] if "n_fft" in metadata
+            else int(config["sampling_rate_hz"] * config["frame_ms"] / 1000)
+        )
+        return validate_extraction_config(config, "mfcc", matrix.shape[1])
+    except (TypeError, ValueError, OverflowError) as error:
+        raise ValueError(f"Invalid MFCC extraction configuration: {error}") from error
 
 
-def write_private(path, data):
-    """Replace output atomically; never follow a pre-existing output-file symlink."""
+def write_private(path, data, *, replace=True):
+    """Publish complete bytes atomically without following an output-file symlink."""
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
         temporary = Path(stream.name)
         try:
             stream.write(data)
             stream.close()
-            os.replace(temporary, path)
+            if replace:
+                os.replace(temporary, path)
+            else:
+                try:
+                    os.link(temporary, path)
+                except FileExistsError as error:
+                    raise ValueError("Use a new output directory for each benchmark run") from error
         finally:
             temporary.unlink(missing_ok=True)
 
@@ -162,6 +160,8 @@ def run(dictionary_path, root, output, language="es", seed=13):
     if os.name != "posix":
         raise ValueError("Private benchmark output currently requires macOS or Linux")
     output = prepare_output(output)
+    if any(os.path.lexists(output / name) for name in PRIVATE_FILES):
+        raise ValueError("Use a new output directory for each benchmark run")
     records, entries, matrices, config = prepare(load_dictionary(dictionary_path), root, language)
     labels = sorted({r["label"] for r in records})
     label_id = {label:i for i,label in enumerate(labels)}
@@ -180,7 +180,7 @@ def run(dictionary_path, root, output, language="es", seed=13):
                         splits=splits, selected=selected, config=config)
         raw = json.dumps(manifest, sort_keys=True, ensure_ascii=True).encode()
         manifest_path=output / (protocol+"_manifest.json")
-        write_private(manifest_path, raw)
+        write_private(manifest_path, raw, replace=False)
         report = dict(manifest_sha256=hashlib.sha256(raw).hexdigest(), labels=labels,
                       full_counts=list(map(len,splits)), pilot_counts=list(map(len,selected)),
                       leakage=leakage, selected_counts=[dict(clips=len(s),
@@ -233,7 +233,7 @@ def run(dictionary_path, root, output, language="es", seed=13):
                 validation_trials=trials,test=evaluate(best[1],test))
             print(protocol,kind,"test",round(report["models"][kind]["test"]["top1"],4),flush=True)
         reports[protocol]=report
-        write_private(output/"results.json", (json.dumps(reports, indent=2)+"\n").encode())
+    write_private(output / "results.json", (json.dumps(reports, indent=2) + "\n").encode(), replace=False)
     return reports
 
 

@@ -1,6 +1,6 @@
 """Digital signal processing and feature utilities for the speech app."""
 
-from typing import List, Tuple, Dict, Any
+from typing import List, Tuple, Dict, Any, Optional
 
 import numpy as np
 from scipy import signal, fftpack
@@ -561,12 +561,16 @@ def detect_segments(
     raise ValueError(f"Unknown segmentation method: {method}")
 
 
-def compute_mel_filterbank(
-    n_filters: int, n_fft: int, fs: int, fmin: float = 0.0, fmax: float = None
+def _validated_mel_bins(
+    n_filters: int, n_fft: int, fs: int, fmin: float, fmax: Optional[float]
 ) -> np.ndarray:
-    """Create a Mel filter bank matrix."""
+    """Return the existing quantized edges only if every triangle has support."""
+    if n_filters < 1 or n_fft < 1 or fs <= 0:
+        raise ValueError("MFCC requires positive filter count, FFT size and sampling rate")
     if fmax is None:
         fmax = fs / 2
+    if not 0 <= fmin < fmax <= fs / 2:
+        raise ValueError("MFCC frequency limits must lie within the sampling Nyquist frequency")
 
     def hz_to_mel(f: float) -> float:
         return 2595 * np.log10(1 + f / 700)
@@ -579,7 +583,31 @@ def compute_mel_filterbank(
     mel_points = np.linspace(mel_min, mel_max, n_filters + 2)
     hz_points = mel_to_hz(mel_points)
     bin_freqs = np.floor((n_fft + 1) * hz_points / fs).astype(int)
+    left, center, right = bin_freqs[:-2], bin_freqs[1:-1], bin_freqs[2:]
+    # The rising arm is zero at left; the falling arm is positive at center.
+    # Repeated edges by themselves do not imply an empty filter.
+    support = np.maximum(0, center - left - 1) + (right - center)
+    empty = np.flatnonzero(support == 0)
+    if empty.size:
+        raise ValueError(
+            f"MFCC filter {empty[0] + 1} is empty at this FFT resolution. "
+            "Widen the frequency range, use a larger FFT, or reduce the filter count."
+        )
+    return bin_freqs
 
+
+def validate_mel_filterbank(
+    n_filters: int, n_fft: int, fs: int, fmin: float, fmax: Optional[float]
+) -> None:
+    """Validate filter support without allocating a matrix or processing audio."""
+    _validated_mel_bins(n_filters, n_fft, fs, fmin, fmax)
+
+
+def compute_mel_filterbank(
+    n_filters: int, n_fft: int, fs: int, fmin: float = 0.0, fmax: Optional[float] = None
+) -> np.ndarray:
+    """Create a Mel filter bank matrix."""
+    bin_freqs = _validated_mel_bins(n_filters, n_fft, fs, fmin, fmax)
     filterbank = np.zeros((n_filters, n_fft // 2 + 1))
     for i in range(1, n_filters + 1):
         left = bin_freqs[i - 1]
@@ -608,18 +636,16 @@ def compute_mfcc(
     """Compute MFCC using legacy v1 or symmetric-Hamming v2 windowing."""
     if extraction_version not in (1, 2):
         raise ValueError("Unsupported MFCC extraction version")
-    if signal_samples.size == 0:
-        return np.empty((0, num_ceps))
-
-    emphasized = apply_pre_emphasis(signal_samples, pre_emphasis)
-
     frame_size = int(fs * frame_ms / 1000)
-    hop_size = int(fs * hop_ms / 1000)
     if n_fft is None:
         n_fft = frame_size
-    if len(emphasized) < frame_size:
+    if signal_samples.size == 0 or len(signal_samples) < frame_size:
+        validate_mel_filterbank(num_filters, n_fft, fs, fmin, fmax)
         return np.empty((0, num_ceps))
 
+    filterbank = compute_mel_filterbank(num_filters, n_fft, fs, fmin=fmin, fmax=fmax)
+    emphasized = apply_pre_emphasis(signal_samples, pre_emphasis)
+    hop_size = int(fs * hop_ms / 1000)
     num_frames = 1 + (len(emphasized) - frame_size) // hop_size
     frames = np.stack([
         emphasized[i * hop_size : i * hop_size + frame_size] for i in range(num_frames)
@@ -635,7 +661,6 @@ def compute_mfcc(
 
     mag_frames = np.abs(np.fft.rfft(frames, n_fft))
     pow_frames = (1.0 / n_fft) * (mag_frames ** 2)
-    filterbank = compute_mel_filterbank(num_filters, n_fft, fs, fmin=fmin, fmax=fmax)
     filterbank_energies = np.dot(pow_frames, filterbank.T)
     filterbank_energies[filterbank_energies == 0] = 1e-12
     log_energies = np.log(filterbank_energies)

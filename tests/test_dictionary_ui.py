@@ -92,6 +92,17 @@ class DictionaryUITests(unittest.TestCase):
         information.assert_called_once()
         owner._show_dictionary_error.assert_not_called()
 
+    def test_empty_mfcc_filter_is_reported_without_saving(self):
+        owner = self.segment_owner()
+        # Simulate an incompatible custom band using the real extraction path.
+        with (patch("speech_recognition_app.DEFAULT_MEL_FMAX_HZ", 585),
+              patch("speech_recognition_app.QInputDialog.getText", return_value=("seis", True)),
+              patch("speech_recognition_app.QMessageBox.warning") as warning):
+            SpeechRecognitionApp.save_segment(owner)
+        self.assertFalse(self.path.exists())
+        self.assertEqual(warning.call_args.args[1], "Invalid MFCC settings")
+        self.assertIn("filter 1 is empty", warning.call_args.args[2])
+
     def test_save_segment_write_failure_does_not_report_success(self):
         self.path.write_text("[]", encoding="utf-8")
         owner = self.segment_owner()

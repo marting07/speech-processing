@@ -2,6 +2,7 @@
 
 import sys
 import os
+from pickle import PicklingError
 from collections import defaultdict
 import time
 from typing import List, Tuple, Optional
@@ -1589,7 +1590,11 @@ class SpeechRecognitionApp(QMainWindow):
             QMessageBox.warning(self, "No bundle", "Train or load persisted HMM bundle first.")
             return
         path = self._hmm_bundle_path()
-        save_hmm_bundle(self.hmm_persist_bundle, path)
+        try:
+            save_hmm_bundle(self.hmm_persist_bundle, path)
+        except (OSError, PicklingError, TypeError) as error:
+            QMessageBox.warning(self, "Cannot save HMM", str(error))
+            return
         self.hmm_p_status_label.setText(f"Persisted HMM bundle saved: {path}")
 
     def hmm_p_load_bundle(self):
@@ -2064,18 +2069,22 @@ class SpeechRecognitionApp(QMainWindow):
         )
         feature_type = self.feature_combo.currentText()
         if feature_type == "mfcc":
-            feature_matrix = compute_mfcc(
-                segment_samples,
-                self.fs,
-                extraction_version=2,
-                num_filters=DEFAULT_MEL_FILTERS,
-                num_ceps=DEFAULT_MEL_FILTERS,
-                frame_ms=params["frame_ms"],
-                hop_ms=params["hop_ms"],
-                fmin=DEFAULT_MEL_FMIN_HZ,
-                fmax=DEFAULT_MEL_FMAX_HZ,
-                pre_emphasis=params["pre_emphasis"],
-            )
+            try:
+                feature_matrix = compute_mfcc(
+                    segment_samples,
+                    self.fs,
+                    extraction_version=2,
+                    num_filters=DEFAULT_MEL_FILTERS,
+                    num_ceps=DEFAULT_MEL_FILTERS,
+                    frame_ms=params["frame_ms"],
+                    hop_ms=params["hop_ms"],
+                    fmin=DEFAULT_MEL_FMIN_HZ,
+                    fmax=DEFAULT_MEL_FMAX_HZ,
+                    pre_emphasis=params["pre_emphasis"],
+                )
+            except ValueError as error:
+                QMessageBox.warning(self, "Invalid MFCC settings", str(error))
+                return
         elif feature_type == "bark":
             feature_matrix = compute_bark_band_energies(
                 segment_samples,

@@ -16,8 +16,9 @@ import speech_ann as ann
 def make_dictionary(counts=(4, 3, 1)):
     entries = []
     for label, count in zip(("cinco", "seis", "siete"), counts):
-        for i in range(count):
-            entries.append({"label": label, "mfcc": [[i + len(entries), 2], [i + len(entries) + 1, 3]]})
+        for _ in range(count):
+            offset = len(entries)
+            entries.append({"label": label, "mfcc": [[offset, 2], [offset + 1, 3]]})
     return entries
 
 

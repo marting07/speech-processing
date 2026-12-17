@@ -5,13 +5,14 @@ from __future__ import annotations
 import gzip
 import os
 import pickle
+import tempfile
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
 from extraction_config import collect_feature_records, extraction_feature_dim, validate_extraction_config
 from speech_hmm import (
-    _kmeans_codebook,
+    _prepare_discrete_training,
     _quantize_sequence,
     _score_continuous,
     _score_discrete,
@@ -48,21 +49,15 @@ def train_persisted_hmm_models(
     }
 
     if model_type == "discrete":
-        all_vectors = [seq for seqs in grouped.values() for seq in seqs if seq.size > 0]
-        if not all_vectors:
+        eligible, codebook = _prepare_discrete_training(grouped, int(codebook_size))
+        if codebook is None:
             return bundle
-        data = np.concatenate(all_vectors, axis=0)
-        if data.shape[0] < 2:
-            return bundle
-        codebook = _kmeans_codebook(data, k=int(codebook_size))
         n_symbols = codebook.shape[0]
         bundle["codebook"] = codebook
         bundle["codebook_size"] = int(codebook_size)
 
-        for label, seqs in grouped.items():
-            obs_seqs = [_quantize_sequence(s, codebook) for s in seqs if s.shape[0] >= 2]
-            if not obs_seqs:
-                continue
+        for label, seqs in eligible.items():
+            obs_seqs = [_quantize_sequence(s, codebook) for s in seqs]
             s_states = min(max(2, n_states), max(2, min(len(s) for s in obs_seqs) - 1))
             model = _train_discrete_hmm(obs_seqs, n_states=s_states, n_symbols=n_symbols, n_iters=n_iters)
             bundle["models"][label] = model
@@ -131,12 +126,29 @@ def query_persisted_hmm(bundle: Dict[str, Any], query_features: np.ndarray) -> T
 
 
 def save_hmm_bundle(bundle: Dict[str, Any], path: str) -> None:
-    """Save trained HMM bundle to compressed file."""
-    out_dir = os.path.dirname(path)
-    if out_dir:
-        os.makedirs(out_dir, exist_ok=True)
-    with gzip.open(path, "wb", compresslevel=5) as f:
-        pickle.dump(bundle, f, protocol=pickle.HIGHEST_PROTOCOL)
+    """Replace the saved bundle only after compression and writing succeed."""
+    target = os.path.abspath(path)
+    directory = os.path.dirname(target)
+    os.makedirs(directory, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb", dir=directory, prefix=".hmm-", suffix=".tmp", delete=False,
+        ) as raw:
+            temporary = raw.name
+            with gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=5) as compressed:
+                pickle.dump(bundle, compressed, protocol=pickle.HIGHEST_PROTOCOL)
+            # Closing the GZip stream writes its trailer before flushing the file.
+            raw.flush()
+            os.fsync(raw.fileno())
+        os.replace(temporary, target)
+        temporary = None
+    finally:
+        if temporary is not None:
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
 
 
 def load_hmm_bundle(path: str) -> Dict[str, Any]:

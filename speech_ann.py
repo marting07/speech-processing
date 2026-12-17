@@ -71,7 +71,8 @@ def prepare_ann_dataset(
         fingerprint = hashlib.sha256(repr(mat.shape).encode("ascii") + b"\0" + canonical.tobytes()).hexdigest()
         labels_by_fingerprint[fingerprint].add(label)
 
-    if speaker_ids and all(speaker_ids) and any(len(labels) > 1 for labels in labels_by_fingerprint.values()):
+    # Validate the labeling independently of which split protocol is available.
+    if any(len(labels) > 1 for labels in labels_by_fingerprint.values()):
         raise ValueError("The same feature sequence has conflicting labels")
     if idx_to_label is None:
         idx_to_label = dict(enumerate(sorted(set(labels))))
