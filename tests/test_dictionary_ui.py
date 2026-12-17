@@ -12,7 +12,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import numpy as np
 
 from dictionary_store import DictionaryCorruptionError, load_dictionary
-from speech_recognition_app import SpeechRecognitionApp
+from speech_recognition_app import QApplication, SpeechRecognitionApp
 
 
 class DictionaryUITests(unittest.TestCase):
@@ -113,6 +113,59 @@ class DictionaryUITests(unittest.TestCase):
         self.assertEqual(self.path.read_text(encoding="utf-8"), "[]")
         owner._show_dictionary_error.assert_called_once()
         information.assert_not_called()
+
+    def test_qt_save_rejects_incompatible_preset_and_keeps_dictionary_usable(self):
+        self.qt_app = QApplication.instance() or QApplication([])
+        window = SpeechRecognitionApp()
+        self.addCleanup(window.close)
+        window.dictionary_file = str(self.path)
+        window.audio_data = np.sin(2 * np.pi * 440 * np.arange(800) / window.fs)
+        window.segments = [(0, 800)]
+        window.segment_pick_combo.setCurrentText("auto-best")
+        with (patch("speech_recognition_app.QInputDialog.getText", return_value=("seis", True)),
+              patch("speech_recognition_app.QMessageBox.warning") as warning,
+              patch("speech_recognition_app.QMessageBox.information") as information):
+            window.save_btn.click()
+            original = self.path.read_bytes()
+            information.assert_called_once()
+            information.reset_mock()
+
+            window.preset_combo.setCurrentText("Noisy Room")
+            window.apply_preset_btn.click()
+            with patch("dictionary_store.os.replace") as replace:
+                window.save_btn.click()
+                replace.assert_not_called()
+            self.assertEqual(self.path.read_bytes(), original)
+            warning.assert_called_once()
+            message = warning.call_args.args[2]
+            self.assertIn("frame_ms", message)
+            self.assertIn("hop_ms", message)
+            self.assertIn("dictionary was not changed", message)
+            self.assertIn("Restore the prior preset", message)
+            self.assertIn("different working directory", message)
+            information.assert_not_called()
+
+            window.compare_btn.click()
+            self.assertIn("Closest match: seis", information.call_args.args[2])
+            information.reset_mock()
+            window.preset_combo.setCurrentText("Quiet Room (Recommended)")
+            window.apply_preset_btn.click()
+            window.save_btn.click()
+            self.assertEqual(len(load_dictionary(self.path)), 2)
+            information.assert_called_once()
+            warning.assert_called_once()
+
+    def test_save_segment_allows_different_feature_types(self):
+        owner = self.segment_owner()
+        with (patch("speech_recognition_app.QInputDialog.getText", return_value=("seis", True)),
+              patch("speech_recognition_app.QMessageBox.warning") as warning,
+              patch("speech_recognition_app.QMessageBox.information") as information):
+            SpeechRecognitionApp.save_segment(owner)
+            owner.feature_combo = SimpleNamespace(currentText=lambda: "bark")
+            SpeechRecognitionApp.save_segment(owner)
+        self.assertEqual([entry["feature_type"] for entry in load_dictionary(self.path)], ["mfcc", "bark"])
+        self.assertEqual(information.call_count, 2)
+        warning.assert_not_called()
 
     def test_import_failure_reports_error_without_success(self):
         for error in (DictionaryCorruptionError("invalid"), OSError("write failed")):
