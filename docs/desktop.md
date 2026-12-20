@@ -22,6 +22,19 @@ closed, **Up/Down** follow the sidebar order and **Home/End** go to the first
 or last view. Leaving live Kalman stops capture. Resizing alone does not
 change mode, record audio or replace a laboratory copy.
 
+## Which settings affect recognition?
+
+The five laboratory pages show their scope below the active view. Changing
+an experimental tracker in **Signal Laboratory** does not change **Compare**,
+the dictionary profile or **Voice analysis**. **Formant validation** reads
+published tables, not your session. The three synthesis pages have their own
+inputs and outputs; their playback controls do not train a recognizer.
+
+Use [Voice analysis](#voice-analysis) for the fixed comparison and
+[Signal Laboratory](signal_laboratory.md) to vary parameters. The experimental
+CNN remains a separate command. For manual microphone and playback checks,
+see the [device checklist](compatibility_iv5.md#dispositivos-físicos).
+
 ## Basic Workflow
 
 Choose a mode from the sidebar, the compact selector in a narrow window, or

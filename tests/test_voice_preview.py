@@ -78,7 +78,9 @@ import sys, numpy as np
 from speech_processing.voice import preview, AudioSession
 preview(AudioSession.capture(1, "Silence", np.zeros(320)))
 blocked = {"PyQt6", "matplotlib", "sounddevice", "speech_processing.app",
-           "speech_processing.recognition", "experiments"}
+           "speech_processing.recognition", "experiments", "scripts",
+           "signal_lab.innovation_kalman", "signal_lab.consensus_variants",
+           "signal_lab.robust_lpc", "signal_lab.vocoder_latent", "signal_lab.voicing_onset"}
 if blocked.intersection(sys.modules):
     raise RuntimeError(sorted(blocked.intersection(sys.modules)))
 """], check=True)

@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**I–III e IV.1–IV.3 integradas. IV.4 validada localmente, pendiente de integración.**
+**I–III e IV.1–IV.4 integradas. IV.5 validada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -112,11 +112,17 @@ precisión de reconocimiento ni dispositivos físicos.
   referencias en diez señales sintéticas y reproducción simulada. Pasaron
   840 pruebas locales; frente a `ce09450` coinciden 24 resultados DSP y
   cuatro cruces de persistencia. No se evaluó calidad perceptual.
-- [ ] **Integración de IV.4.** Revisar `codex/stable-signal-adapters-iv-4`
-  tras CI y esperar aprobación antes de fusionar.
-- [ ] **IV.5. Verificar compatibilidad.** Separar los métodos experimentales,
-  comparar resultados y formatos guardados con la base, ejecutar la suite
-  y documentar la comprobación de dispositivos físicos por separado.
+- [x] **Integración de IV.4.** [PR #15](https://github.com/marting07/speech-processing/pull/15)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50597000562).
+  El merge `a65c132` conserva el árbol de `80651a4`.
+- [x] **IV.5. Verificar compatibilidad.** [Evidencia y reproducción](docs/compatibility_iv5.md).
+  Notas de alcance en las cinco vistas de laboratorio. 843 pruebas locales,
+  24 salidas idénticas y cuatro cruces de formatos por referencia frente a
+  `aca5828` y `a65c132`. Se incluyen cinco perfiles, HMM en línea y LPC1.
+  [Dispositivos físicos](docs/compatibility_iv5.md#dispositivos-físicos)
+  pendientes de prueba manual; no forman parte del resultado automático.
+- [ ] **Integración de IV.5.** Revisar `codex/compatibility-iv-5`, confirmar
+  la comparación automatizada en CI y esperar aprobación antes de fusionar.
 
 ### Orden después de la etapa IV
 

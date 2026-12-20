@@ -26,6 +26,15 @@ DOMAINS = (
 ROUTE_ID = {route: i for i, (_, _, route) in enumerate(MODES)}
 DISPLAY_ORDER = tuple(ROUTE_ID[route] for _, routes in DOMAINS for route in routes)
 
+# Describe the active page without changing its controls or the main status.
+LAB_SCOPE = {
+    "signal_lab": "Experimental analysis  |  Changes here do not affect recognition settings.",
+    "formant_results": "Read-only research  |  Published results, not estimates for this recording.",
+    "lpc_lab": "LPC 5.2  |  Continuous reconstruction, separate from Synthesize LPC.",
+    "glottal_lab": "Glottal sources 5.3  |  Pitch is imposed, not measured from speech.",
+    "vocoder_lab": "Vocoder 5.4  |  LPC1 reconstruction from parameters, not the residual.",
+}
+
 STYLE = """
 QWidget#workspace { background: #f1f5f6; }
 QWidget#rail { background: #102d38; }
@@ -207,6 +216,9 @@ class Workspace(QWidget):
         self.feedback = q.QLabel(objectName="feedback")
         self.feedback.setWordWrap(True)
         body.addWidget(self.feedback)
+        self.scope = q.QLabel(objectName="summary")
+        self.scope.setWordWrap(True)
+        body.addWidget(self.scope)
         self.stack.currentChanged.connect(self.sync)
 
     def set_session(self, session):
@@ -249,6 +261,9 @@ class Workspace(QWidget):
             self.snapshots.hide()
         for widget in (self.transport, self.feedback, self.summary):
             widget.setVisible(index < 5)
+        note = LAB_SCOPE.get(MODES[index][2], "")
+        self.scope.setText(note)
+        self.scope.setVisible(bool(note))
         self.sync_snapshots()
         self.stack.updateGeometry()
         self.viewport.verticalScrollBar().setValue(0)
