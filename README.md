@@ -12,6 +12,7 @@ Desktop app for recording speech, segmenting isolated words, extracting features
   - `HMM Persisted Recognition`
   - [`Signal Laboratory`](docs/signal_laboratory.md): synthetic signals, PCM WAV import/export, interactive transform views and numerical checks. Independent of recognition inputs and models.
   - [`Formant validation 4.12`](docs/formant_closure_412.md): read-only comparison of fixed and adaptive tracking over five vowels. Uses aggregate development results, not a microphone or a local speech corpus.
+  - [`LPC Analysis and Synthesis`](docs/lpc_synthesis_52.md): compare and play the original, continuous residual and reconstruction on one time axis. Try a generated vowel, PCM WAV or recording snapshot. Toggle 16-bit residual and click **Apply settings** to inspect quantization error. Separate from **Synthesize LPC**.
 - Record audio from microphone.
 - Segment speech with short-time methods (`energy`, `zcr`, `energy_zcr`, `entropy`).
 - Segmentation uses adaptive robust thresholds + feature smoothing + hysteresis/hangover + post-merge/min-duration cleanup.

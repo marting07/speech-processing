@@ -206,6 +206,17 @@ class SpeechRecognitionApp(QMainWindow):
         mode_menu.addAction("Signal Laboratory", self._switch_to_signal_lab)
         self.formant_results = None
         mode_menu.addAction("Formant validation 4.12", self._switch_to_formant_results)
+        self.lpc_lab = None
+        mode_menu.addAction("LPC Analysis and Synthesis", self._switch_to_lpc_lab)
+
+    def _switch_to_lpc_lab(self):
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        if self.lpc_lab is None:
+            from signal_lab.lpc_synthesis_view import SynthesisLab
+            self.lpc_lab = SynthesisLab(lambda: (self.audio_data, self.fs))
+            self.mode_stack.addWidget(self.lpc_lab)
+        self.mode_stack.setCurrentWidget(self.lpc_lab)
 
     def _switch_to_formant_results(self):
         if self.rt_running:

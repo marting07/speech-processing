@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Fase 4 cerrada. Próxima prioridad: fase 5, análisis y síntesis avanzada.**
+**Fase 4 cerrada. Etapas 5.1 y 5.2 evaluadas. Próxima propuesta: 5.3, excitación glotal.**
 El laboratorio permite escuchar, visualizar y verificar la matemática de la
 voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
 [guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
@@ -47,11 +47,21 @@ parámetros ni resultados. Las fases futuras son propuestas, no entregas.
 - [x] Vista comparativa en `Mode > Formant validation 4.12`, controles de
   regresión y guía de reproducción. Cerrar sin cambiar los predeterminados.
 
+## Fase 5: análisis y síntesis
+
+- [x] [5.1: filtro inverso y residual continuo](docs/lpc_synthesis_52.md).
+- [x] [5.2: reconstrucción y control de cuantización](docs/lpc_synthesis_52.md).
+  Las 720 señales sintéticas y 100 grabaciones de desarrollo cumplen los
+  criterios numéricos. Vista y reproducción independiente en
+  `Mode > LPC Analysis and Synthesis`. Sin evaluación perceptual.
+- [ ] 5.3: comparar excitaciones glotales controladas con el residual real
+  manteniendo fijo el filtro. Separar periodicidad, energía y calidad audible.
+
 ## Continuidad propuesta
 
 | Fase | Alcance | Evidencia para cerrar |
 |---|---|---|
-| 5. Análisis y síntesis avanzada | Aprovechar la síntesis LPC existente. Empezar con filtro inverso, residual y resíntesis; después excitación glotal, vocoder LPC, cepstral y de fase, PSOLA. | Comparar original, residual y reconstrucción en el mismo tiempo; medir error, estabilidad y continuidad, además de escuchar. |
+| 5. Análisis y síntesis avanzada | Excitación glotal, vocoder LPC, síntesis cepstral y de fase, PSOLA. | Comparar contra el residual completo de 5.2; medir error, estabilidad y continuidad, además de escuchar. |
 | 6. Mejoramiento de voz | Sustracción espectral, Wiener, LMS, NLMS, RLS y Kalman. Separar métodos que necesitan referencia de ruido. | Medir ruido residual, distorsión de señal limpia y, por separado, reconocimiento con modelos fijos. |
 | 7. Transformación | Modificar tono, duración y formantes de forma independiente. | Medir cambio objetivo y conservación de las dimensiones no modificadas. |
 | 8. Reconocimiento continuo | HMM concatenados, Viterbi, modelos fonéticos, N-gramas y búsqueda en haz. | Corpus autorizado de secuencias con transcripción, particiones documentadas y WER/CER frente a un control. |
