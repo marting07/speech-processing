@@ -1,0 +1,3 @@
+path,better,same,worse,net,min_vowel_delta,min_snr_delta,no_mae_loss,jump_delta,max_role_jump_delta,fallback_delta,replicate
+4.5,14,215,11,3,-2,-5,1,-8,0,10,0
+D,10,220,10,3,-1,-2,0,-4,0,11,0

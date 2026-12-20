@@ -1,0 +1,9 @@
+scope,event,frames,configurations,both_detected,f3_jump,f3_order_change,f2_candidate_loss,f2_candidate_gain,f2_candidate_kept,f2_candidate_miss,f3_candidate_loss,f3_candidate_gain,f3_candidate_kept,f3_candidate_miss,f3_union_loss,f3_union_gain,f3_union_kept,f3_union_miss,f3_result_loss,f3_result_gain,f3_result_kept,f3_result_miss,before_lpc12,before_admitted,before_feasible,before_local,before_dp,before_final,before_f3_lpc12,before_f3_admitted,before_f3_feasible,before_joint,before_f3_dp,before_f3_final,before_f2_at_f3,before_f3_at_f2,after_lpc12,after_admitted,after_feasible,after_local,after_dp,after_final,after_f3_lpc12,after_f3_admitted,after_f3_feasible,after_joint,after_f3_dp,after_f3_final,after_f2_at_f3,after_f3_at_f2
+all,loss,241,23,241,128,127,43,2,194,2,19,117,18,87,4,113,79,45,20,0,0,221,237,238,238,109,237,241,37,83,83,81,18,20,0,0,196,196,196,15,0,0,135,192,168,158,5,0,97,0
+all,gain,1,1,1,0,0,0,0,1,0,1,0,0,0,0,0,1,0,1,0,0,0,1,1,1,0,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,1,0,1,1,1,0,0,0,0
+all,kept,389,31,389,138,231,0,0,389,0,55,48,81,205,13,126,157,93,47,70,69,203,389,389,389,343,388,389,136,170,170,170,81,116,0,0,389,389,389,235,389,389,129,283,283,283,123,139,0,0
+all,miss,41,9,39,4,21,12,0,22,7,0,26,3,12,0,22,9,10,0,0,0,41,34,34,34,3,2,0,3,9,9,9,0,0,6,0,22,22,22,1,0,0,29,31,18,18,0,0,16,0
+local,loss,231,23,231,122,122,40,2,187,2,19,111,18,83,3,107,77,44,19,0,0,212,227,228,228,103,227,231,37,80,80,78,17,19,0,0,189,189,189,14,0,0,129,184,161,152,5,0,92,0
+local,gain,1,1,1,0,0,0,0,1,0,1,0,0,0,0,0,1,0,1,0,0,0,1,1,1,0,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,1,0,1,1,1,0,0,0,0
+local,kept,372,31,372,133,221,0,0,372,0,52,46,79,195,12,122,151,87,47,69,67,189,372,372,372,326,371,372,131,163,163,163,78,114,0,0,372,372,372,223,372,372,125,273,273,273,120,136,0,0
+local,miss,38,8,36,4,21,11,0,20,7,0,24,3,11,0,20,9,9,0,0,0,38,31,31,31,3,1,0,3,9,9,9,0,0,6,0,20,20,20,1,0,0,27,29,17,17,0,0,15,0

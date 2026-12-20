@@ -1,0 +1,11 @@
+role,group,nuclei
+F2,abstain,6
+F2,control,9
+F2,lost,2
+F2,other,1
+F3,abstain,4
+F3,control,6
+F3,lost,2
+joint,abstain,4
+joint,control,6
+joint,lost,2

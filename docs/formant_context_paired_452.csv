@@ -1,0 +1,4 @@
+group,left,right,both,nuclei
+control,0,0,0,6
+lost,0,5,5,1
+lost,3,3,2,1

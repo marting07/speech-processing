@@ -1,0 +1,5 @@
+formant,group,frames,continuity,local,neither_improves,ties,point_better,mean_point,mean_local,mean_edge_f1,mean_edge_f2,mean_edge_f3,mean_gap
+2,both_hit,3,0,1,2,0,0,0.470077,0.470077,0.0,0.027204,0.0,0.497281
+2,lost,8,4,0,4,0,6,-0.601223,-0.770997,0.0,3.485272,0.98188,3.696154
+2,both_miss,3,0,1,2,0,0,1.575073,2.578395,0.569757,-0.232356,0.0,2.915797
+3,lost,8,4,0,4,0,6,-0.601223,-0.770997,0.0,3.485272,0.98188,3.696154

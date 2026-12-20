@@ -1,0 +1,5 @@
+group,snr,method,clips,frames,detected,adjacent,jumps,joint100,mae_f1,mae_f2,mae_f3
+dev,original,local,50,4900,1632,1476,493,,,,
+dev,original,measured,50,4900,1632,1476,174,,,,
+dev,original,smoothed,50,4900,1632,1476,174,,,,
+dev,original,fusion,50,4900,1632,1476,207,,,,

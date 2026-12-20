@@ -1,0 +1,37 @@
+split,bank,control,passed,failed,conditions
+explore,LPC-E,Burg,0,8,weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D
+explore,LPC-E,LPC-B,0,12,weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+explore,LPC-E,LPC-C,0,10,weak:1:4.5 weak:1:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+explore,LPC-F,Burg,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+explore,LPC-F,LPC-B,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+explore,LPC-F,LPC-C,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+explore,LPC-G,Burg,0,14,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+explore,LPC-G,LPC-B,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+explore,LPC-G,LPC-C,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+explore,LPC-H,Burg,0,9,weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:D
+explore,LPC-H,LPC-B,0,13,weak:0:4.5 weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+explore,LPC-H,LPC-C,0,13,weak:0:4.5 weak:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5
+all,LPC-E,Burg,0,10,weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D
+all,LPC-E,LPC-B,0,12,weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+all,LPC-E,LPC-C,0,8,weak:1:4.5 weak:1:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+all,LPC-F,Burg,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+all,LPC-F,LPC-B,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+all,LPC-F,LPC-C,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+all,LPC-G,Burg,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+all,LPC-G,LPC-B,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+all,LPC-G,LPC-C,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+all,LPC-H,Burg,0,10,weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D
+all,LPC-H,LPC-B,0,12,weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+all,LPC-H,LPC-C,0,14,weak:0:4.5 weak:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-E,Burg,0,12,weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-E,LPC-B,0,10,weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-E,LPC-C,0,7,weak:3:4.5 weak:3:D weak:4:4.5 weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-F,Burg,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-F,LPC-B,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-F,LPC-C,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-G,Burg,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-G,LPC-B,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-G,LPC-C,0,16,weak:0:4.5 weak:0:D zero:0:4.5 zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-H,Burg,0,12,weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-H,LPC-B,0,14,weak:0:D zero:0:4.5 weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D
+contrast,LPC-H,LPC-C,0,15,weak:0:4.5 weak:0:D zero:0:D weak:1:4.5 weak:1:D weak:2:4.5 weak:2:D weak:3:4.5 weak:3:D weak:4:4.5 weak:4:D weak:32:4.5 weak:32:D zero:32:4.5 zero:32:D

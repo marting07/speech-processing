@@ -1,0 +1,25 @@
+split,bank,selector,policy,passed,failed,reasons
+explore,Burg,4.5,R,0,8,weak:0:f3+joint+mae_f2+mae_f3 zero:0:f3+joint+mae_f2+mae_f3 weak:1:f3+joint+mae_f2+mae_f3 weak:2:f3+joint+mae_f2 weak:3:f3+joint+mae_f2+mae_f3 weak:4:f3+joint+mae_f2+mae_f3 weak:32:f3+mae_f1+mae_f2+mae_f3 zero:32:f3+joint+mae_f1+mae_f2+mae_f3
+explore,Burg,4.5,Q,0,6,weak:0:mae_f1 zero:0:mae_f1 weak:1:mae_f1 weak:2:jumps weak:32:f3+mae_f1+mae_f2+mae_f3 zero:32:f3+mae_f1+mae_f3
+explore,Burg,4.5,QR,0,2,weak:32:f3+joint+mae_f1+mae_f2+mae_f3 zero:32:f3+joint+mae_f1+mae_f2+mae_f3
+explore,LPC-E,4.5,R,0,8,weak:0:f3+joint+mae_f2+mae_f3 zero:0:f3+joint+mae_f2+mae_f3 weak:1:f3+joint+mae_f2+mae_f3 weak:2:f3+joint+mae_f2+mae_f3 weak:3:f3+joint+mae_f2+mae_f3 weak:4:f3+joint+jumps+mae_f2+mae_f3 weak:32:f3+joint+jumps+mae_f1+mae_f2+mae_f3 zero:32:f3+joint+jumps+mae_f1+mae_f2+mae_f3
+explore,LPC-E,4.5,Q,0,7,weak:0:mae_f1 weak:1:mae_f1 weak:2:mae_f1 weak:3:mae_f1 weak:4:mae_f1 weak:32:joint+jumps+mae_f1+mae_f2+mae_f3 zero:32:f3+joint+mae_f1+mae_f3
+explore,LPC-E,4.5,QR,0,2,weak:32:f3+joint+mae_f1+mae_f2+mae_f3 zero:32:f3+joint+jumps+mae_f1+mae_f2+mae_f3
+explore,Burg,D,R,0,8,weak:0:f3+joint+mae_f2+mae_f3 zero:0:f3+joint+mae_f2+mae_f3 weak:1:f3+joint+jumps+mae_f2+mae_f3 weak:2:f3+joint+jumps+mae_f2 weak:3:f3+joint+mae_f2+mae_f3 weak:4:f3+joint+mae_f2+mae_f3 weak:32:f3+joint+mae_f1+mae_f2+mae_f3 zero:32:f3+joint+jumps+mae_f1+mae_f2+mae_f3
+explore,Burg,D,Q,0,6,weak:0:mae_f1 zero:0:mae_f1 weak:1:jumps+mae_f1 weak:2:jumps weak:32:f3+joint+jumps+mae_f1+mae_f2+mae_f3 zero:32:f3+joint+mae_f1+mae_f3
+explore,Burg,D,QR,0,4,weak:1:jumps weak:2:jumps weak:32:f3+joint+mae_f1+mae_f2+mae_f3 zero:32:f3+mae_f1+mae_f2+mae_f3
+explore,LPC-E,D,R,0,8,weak:0:f3+joint+mae_f2+mae_f3 zero:0:f3+joint+mae_f2+mae_f3 weak:1:f3+joint+mae_f2+mae_f3 weak:2:f3+joint+mae_f2+mae_f3 weak:3:f3+joint+mae_f2+mae_f3 weak:4:f3+joint+jumps+mae_f2+mae_f3 weak:32:f3+joint+mae_f1+mae_f2+mae_f3 zero:32:f3+joint+jumps+mae_f1+mae_f2+mae_f3
+explore,LPC-E,D,Q,0,7,weak:0:mae_f1 weak:1:mae_f1 weak:2:mae_f1 weak:3:mae_f1 weak:4:mae_f1 weak:32:f3+joint+mae_f1+mae_f2+mae_f3 zero:32:f3+joint+mae_f1+mae_f3
+explore,LPC-E,D,QR,0,3,weak:0:mae_f3 weak:32:f3+joint+jumps+mae_f1+mae_f2+mae_f3 zero:32:f3+mae_f1+mae_f2+mae_f3
+contrast,Burg,4.5,R,0,8,weak:0:f3+joint+mae_f1+mae_f2+mae_f3 zero:0:f3+joint+mae_f1+mae_f2+mae_f3 weak:1:f3+joint+mae_f1+mae_f2+mae_f3 weak:2:f3+joint+mae_f1+mae_f2+mae_f3 weak:3:f3+joint+mae_f1+mae_f2+mae_f3 weak:4:f3+joint+mae_f1+mae_f2+mae_f3 weak:32:f3+joint+mae_f3 zero:32:f3+joint+mae_f1+mae_f2+mae_f3
+contrast,Burg,4.5,Q,0,7,zero:0:mae_f1 weak:1:mae_f1 weak:2:mae_f1 weak:3:jumps+mae_f1 weak:4:mae_f1 weak:32:f3+joint+mae_f1+mae_f2+mae_f3 zero:32:mae_f1+mae_f3
+contrast,Burg,4.5,QR,0,8,weak:0:mae_f1 zero:0:mae_f1 weak:1:mae_f1 weak:2:mae_f1 weak:3:jumps+mae_f1 weak:4:mae_f1 weak:32:f3+joint+mae_f2 zero:32:f3+mae_f1+mae_f3
+contrast,LPC-E,4.5,R,0,8,weak:0:f3+joint+mae_f1+mae_f2+mae_f3 zero:0:f3+joint+mae_f2+mae_f3 weak:1:f3+joint+mae_f1+mae_f2+mae_f3 weak:2:f3+joint+mae_f1+mae_f2+mae_f3 weak:3:f3+joint+mae_f1+mae_f2+mae_f3 weak:4:f3+joint+mae_f1+mae_f2+mae_f3 weak:32:f3+joint+jumps+mae_f1+mae_f2+mae_f3 zero:32:joint+mae_f1+mae_f2+mae_f3
+contrast,LPC-E,4.5,Q,0,2,weak:32:f3+joint+mae_f1+mae_f2+mae_f3 zero:32:mae_f3
+contrast,LPC-E,4.5,QR,0,8,weak:0:mae_f1 zero:0:mae_f3 weak:1:mae_f1 weak:2:mae_f1 weak:3:f3+joint+mae_f1 weak:4:f3+joint+mae_f1 weak:32:f3+joint+jumps+mae_f1+mae_f2+mae_f3 zero:32:mae_f1+mae_f2+mae_f3
+contrast,Burg,D,R,0,8,weak:0:f3+joint+mae_f1+mae_f2+mae_f3 zero:0:f3+joint+mae_f2+mae_f3 weak:1:f3+joint+mae_f1+mae_f2+mae_f3 weak:2:f3+joint+mae_f1+mae_f2+mae_f3 weak:3:f3+joint+mae_f1+mae_f2+mae_f3 weak:4:f3+joint+mae_f1+mae_f2+mae_f3 weak:32:f3+joint+mae_f3 zero:32:f3+joint+mae_f1+mae_f2+mae_f3
+contrast,Burg,D,Q,0,5,zero:0:mae_f1 weak:3:mae_f1 weak:4:mae_f1 weak:32:f3+joint+mae_f1+mae_f3 zero:32:mae_f1+mae_f3
+contrast,Burg,D,QR,0,7,weak:0:mae_f1 weak:1:mae_f1 weak:2:mae_f1 weak:3:mae_f1 weak:4:mae_f1 weak:32:f3+joint+mae_f2+mae_f3 zero:32:f3+mae_f1+mae_f3
+contrast,LPC-E,D,R,0,8,weak:0:f3+joint+mae_f1+mae_f2+mae_f3 zero:0:f3+joint+mae_f2+mae_f3 weak:1:f3+joint+mae_f1+mae_f2+mae_f3 weak:2:f3+joint+mae_f1+mae_f2+mae_f3 weak:3:f3+joint+mae_f1+mae_f2+mae_f3 weak:4:f3+joint+mae_f1+mae_f2+mae_f3 weak:32:f3+joint+jumps+mae_f1+mae_f2+mae_f3 zero:32:joint+jumps+mae_f1+mae_f2+mae_f3
+contrast,LPC-E,D,Q,0,3,weak:4:jumps weak:32:f3+joint+mae_f1+mae_f2+mae_f3 zero:32:f3+joint+mae_f3
+contrast,LPC-E,D,QR,0,8,weak:0:mae_f1+mae_f3 zero:0:mae_f3 weak:1:mae_f1 weak:2:mae_f1 weak:3:f3+joint+mae_f1 weak:4:f3+joint+mae_f1 weak:32:f3+joint+jumps+mae_f1+mae_f2+mae_f3 zero:32:joint+mae_f1+mae_f2+mae_f3
