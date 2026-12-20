@@ -69,6 +69,10 @@ It starts with synthetic vowels and needs no microphone or dictionary.
 with the three 5.5 references. Inspect the [convergence curve](docs/griffin_lim_56.md)
 and listen to the same interval without changing recognition settings.
 
+**Synthesis → PSOLA pitch and duration...** changes pitch and length
+independently on a copy. Compare [pitch marks and waveforms](docs/psola_57.md)
+on five synthetic vowels or your own selection.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
