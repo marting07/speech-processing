@@ -1,0 +1,13 @@
+sheet,method,vowels,percent
+consensus,4.5,5,49.524
+consensus,A,5,50.952
+consensus,E,5,49.524
+consensus,F,5,49.524
+reader_a,4.5,5,55.333
+reader_a,A,5,54.167
+reader_a,E,5,50.333
+reader_a,F,5,52.833
+reader_b,4.5,5,54.222
+reader_b,A,5,54.222
+reader_b,E,5,54.222
+reader_b,F,5,54.222

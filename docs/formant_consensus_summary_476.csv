@@ -1,0 +1,5 @@
+scope,group,frames,configurations,mean_gap,median_gap,tied_minima,F1_changed,F2_changed,F3_changed,dp_same_f2,dp_same_triple,leader_width,leader_contrast,leader_mdl,leader_range,leader_support,leader_tie,leader_none
+all,missed,181,23,0.7391678077557131,0.6203862697748438,0,1,181,118,0,0,21,79,5,0,76,0,0
+all,rescued,154,28,0.49278716295683683,0.38564229191567123,0,1,154,100,154,45,6,61,3,0,84,0,0
+local,missed,175,23,0.7385604411310237,0.6239618446996689,0,1,175,112,0,0,21,77,4,0,73,0,0
+local,rescued,149,28,0.49505881725866685,0.38525882653168947,0,1,149,97,149,44,6,59,3,0,81,0,0

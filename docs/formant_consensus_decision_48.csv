@@ -1,0 +1,5 @@
+method,better,same,worse,net,jump_delta,no_mae_loss,min_vowel_delta,min_snr_delta,replicate
+A,9,217,14,-5,-18,0,-8,-5,0
+B,33,170,37,-5,-61,1,-20,-15,0
+C,16,199,25,-19,-20,1,-9,-13,0
+D,36,149,55,1,-82,1,-19,-3,0

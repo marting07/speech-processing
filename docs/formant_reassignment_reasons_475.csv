@@ -1,0 +1,11 @@
+scope,event,failure,frames,lpc12,admitted,feasible,joint,local,dp,f2_at_f3,f3_at_f2
+all,loss,absent,18,0,0,0,0,0,0,10,0
+all,loss,dp_loss,15,15,15,15,10,15,0,3,0
+all,loss,local_and_dp,181,181,181,181,148,0,0,70,0
+all,loss,wide,27,0,0,0,0,0,0,14,0
+all,gain,local_and_dp,1,1,1,1,1,0,0,0,0
+local,loss,absent,17,0,0,0,0,0,0,9,0
+local,loss,dp_loss,14,14,14,14,9,14,0,3,0
+local,loss,local_and_dp,175,175,175,175,143,0,0,66,0
+local,loss,wide,25,0,0,0,0,0,0,14,0
+local,gain,local_and_dp,1,1,1,1,1,0,0,0,0
