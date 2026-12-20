@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**En curso: consolidación I. Fase 4 cerrada y 5.4.4 evaluada.**
+**Consolidación I y fase 4 cerradas. 5.4.4 evaluada. Próxima etapa: 5.4.5.**
 El laboratorio permite escuchar, visualizar y verificar la matemática de la
 voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
 [guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
@@ -29,9 +29,10 @@ parámetros ni resultados. Las fases futuras son propuestas, no entregas.
 - [x] Comprobar ambas suites en árboles limpios: 195 pruebas de reconocimiento
   y 745 del laboratorio, con 145 en común. La unión conserva los 795 casos
   y añade [una prueba de los diez modos](tests/test_unified_modes.py).
-- [ ] Revisar el [PR de integración](https://github.com/marting07/speech-processing/pulls?q=is%3Apr+head%3Acodex%2Funified-speech-platform),
-  confirmar CI y aprobar la incorporación a `main`. Conservar ambos historiales
-  al fusionar. La publicación de la rama por sí sola no cierra esta etapa.
+- [x] Incorporar el [PR #7](https://github.com/marting07/speech-processing/pull/7)
+  a `main` tras la aprobación y la [verificación en Linux](https://github.com/marting07/speech-processing/actions/runs/50580982163).
+  El merge `987b237` conserva ambos historiales y su árbol coincide exactamente
+  con el commit aprobado `ea47b8a`. Pasaron las 796 pruebas locales.
 
 Para repetir la verificación en cada referencia, usar un árbol limpio sin
 datos privados y el mismo entorno de Python 3.13 con las dependencias del proyecto:
