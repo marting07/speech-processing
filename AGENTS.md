@@ -34,6 +34,10 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 - `signal_lab/psola.py`: [5.7](docs/psola_57.md) changes pitch and duration
   from samples and ratios only. Keep reference F0, LPC and formant scoring
   in the benchmark, not in the transform or `app/psola_dialog.py`.
+- `signal_lab/spectral_subtraction.py`: [6.1](docs/enhancement_61.md) accepts
+  mixture and noise-only calibration, never clean references. Keep
+  `app/subtraction_dialog.py` opt-in and separate from recognition.
+  [Blind listening](docs/listening_phase5.md) responses stay private.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction

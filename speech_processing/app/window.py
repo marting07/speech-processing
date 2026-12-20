@@ -147,6 +147,8 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         synthesis.addAction("Cepstral synthesis...").triggered.connect(self.show_cepstral)
         synthesis.addAction("Griffin-Lim phase recovery...").triggered.connect(self.show_griffin_lim)
         synthesis.addAction("PSOLA pitch and duration...").triggered.connect(self.show_psola)
+        enhancement = self.menuBar().addMenu("Enhancement")
+        enhancement.addAction("Spectral subtraction...").triggered.connect(self.show_subtraction)
         self.setCentralWidget(self.workspace)
         self.mode_stack = self.workspace.stack
         for index, (_, _, route) in enumerate(MODES[:5]):
@@ -159,6 +161,13 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         available = self.screen().availableGeometry()
         self.resize(min(1220, available.width()-40), min(830, available.height()-70))
         self.plot_waveform()
+
+    def show_subtraction(self):
+        from .subtraction_dialog import SubtractionDialog
+
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        SubtractionDialog(self.session, self).open()
 
     def show_psola(self):
         from .psola_dialog import PsolaDialog
