@@ -31,6 +31,35 @@ synthetic audio for testing the interface, not a recognition benchmark.
 6. Record or import a query and segment it. Choose the same **Feature**, select
    **Backend** (`dtw`, `hmm-discrete`, `hmm-continuous`) and click **Compare**.
 
+## Shared audio session
+
+1. In a main mode use **Example**, **Record** or **Open WAV**. The header
+   shows the source revision, rate, duration and segment count. Use
+   **Segment** if you want to send just one region.
+2. Open **Signal Laboratory**, **LPC Analysis and Synthesis**, **Glottal
+   Excitation** or **LPC Vocoder**. The session controls appear in the header
+   only when there is input. **Formant validation 4.12** remains read-only.
+3. Select **Whole recording** or a numbered interval. Use **8000 Hz** to
+   match the desktop samples, or **Original** for a WAV at a different
+   rate. Original means decoded mono before resampling, not the stereo file.
+   The vocoder always uses the working signal at 8 kHz.
+4. Click **Copy to lab** to replace this view's input. Inspect the session
+   number and interval in its title. Switching modes or selecting another
+   interval does not itself update a copy. The older **Use current recording**
+   controls still take the whole working signal regardless of these choices.
+
+The lab keeps its own analysis settings and limits: the signal view displays
+up to two seconds at a time; glottal excitation and the vocoder need at least
+40 ms and use at most the first two seconds of the copy. No features, labels
+or synthetic reference values are transferred. A lab edit never changes the
+recording or another view's copy.
+
+Replacing the input starts a new in-memory revision and clears segments,
+desktop LPC synthesis and previous query results. Changing segment boundaries
+also invalidates dependent results. Cancelled or failed input leaves the
+session intact. Models, indexes, dictionary entries and lab copies are not
+replaced. Closing the application ends the session; nothing is auto-saved.
+
 ## Kalman Following Mode
 
 1. Open menu **Mode → Kalman Speech Following**.

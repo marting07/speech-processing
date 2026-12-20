@@ -70,6 +70,31 @@ times, energy = compute_energy_trajectory(x, 8000)
 estimate = kalman_filter_1d(energy)
 ```
 
+## IV.2 | Sesión de audio
+
+[`data.session.AudioSession`](../speech_processing/data/session.py) conserva
+la fuente mono decodificada, la frecuencia nativa, la señal de trabajo a
+8 kHz, el tipo de conversión y la revisión. No abre archivos ni importa Qt
+o el laboratorio. La ventana proporciona `analysis_audio` al importar WAV.
+A 8 kHz se comparte el mismo búfer de solo lectura; a otra frecuencia se
+convierte una vez antes de publicar la sesión. La asignación heredada a
+`audio_data` transfiere el arreglo de trabajo y lo marca de solo lectura.
+
+Los segmentos no se solapan y usan intervalos [a, b) en muestras a 8 kHz.
+Para una copia nativa a frecuencia F se proyectan ambos extremos con
+`ceil(i * F / 8000)` y se limita el final al tamaño de la fuente. Así
+cada muestra pertenece a un solo intervalo adyacente, incluso a 44,1 kHz.
+Las etiquetas en segundos son informativas; no se redondean los índices
+a partir de ellas. Cambiar los límites conserva la revisión de la fuente.
+
+El [selector de copias](desktop.md#shared-audio-session) no comparte memoria
+mutable ni transporta matrices de características. `app.window.copy_to_lab`
+reutiliza la ruta de importación de cada vista, incluida `SignalLab._replace`
+para el análisis sin referencia. El vocoder recibe la rejilla de trabajo.
+Las pruebas de [sesión](../tests/test_audio_session.py) complementan las de
+[paridad](../tests/test_architecture_parity.py). No se modifican el importador
+MSWC ni los perfiles identificados en [IV.1](algorithm_audit_iv1.md).
+
 ## Repetir la validación
 
 Usar Python 3.13 con las dependencias del proyecto. No se requieren corpus,

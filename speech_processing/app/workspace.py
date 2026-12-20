@@ -110,10 +110,31 @@ class Workspace(QWidget):
         header = q.QHBoxLayout()
         self.heading = q.QLabel(objectName="heading")
         self.summary = q.QLabel(objectName="summary")
+        # Qt computes the initial minimum size before the first resizeEvent.
+        # Start compact so the rail and picker never compete for that space.
+        self.navigation.hide()
+        self.heading.hide()
         header.addWidget(self.heading)
         header.addWidget(self.picker)
         header.addStretch()
         header.addWidget(self.summary)
+        self.snapshots = q.QWidget(objectName="transport")
+        choices = q.QHBoxLayout(self.snapshots)
+        choices.setContentsMargins(0, 0, 0, 0)
+        self.session_label = q.QLabel(objectName="summary")
+        self.region = q.QComboBox()
+        self.region.setAccessibleName("Session interval")
+        self.rate = q.QComboBox()
+        self.rate.setAccessibleName("Snapshot sample rate")
+        self.vocoder_rate = q.QLabel(objectName="summary")
+        self.copy_audio = q.QPushButton("Copy to lab")
+        self.copy_audio.setProperty("primary", True)
+        self.copy_audio.setToolTip("Replace this view's input with an independent session snapshot")
+        self.copy_audio.clicked.connect(owner.copy_to_lab)
+        for widget in (self.session_label, self.region, self.rate, self.vocoder_rate, self.copy_audio):
+            choices.addWidget(widget)
+        header.addWidget(self.snapshots)
+        self.snapshots.hide()
         body.addLayout(header)
         self.transport = QWidget(objectName="transport")
         self.tools = q.QHBoxLayout(self.transport)
@@ -130,6 +151,28 @@ class Workspace(QWidget):
         body.addWidget(self.feedback)
         self.stack.currentChanged.connect(self.sync)
 
+    def set_session(self, session):
+        self.session_label.setText(f"Session {session.revision}")
+        self.region.clear()
+        self.region.addItem("Whole recording", None)
+        for i, (a, b) in enumerate(session.segments):
+            self.region.addItem(f"{i+1}: {a/session.fs:.3f} - {b/session.fs:.3f} s", i)
+        self.rate.clear()
+        self.rate.addItem(f"{session.fs} Hz", False)
+        self.vocoder_rate.setText(f"{session.fs} Hz")
+        if session.native_fs != session.fs:
+            self.rate.addItem(f"Original {session.native_fs} Hz", True)
+        self.sync_snapshots()
+
+    def sync_snapshots(self):
+        route = MODES[self.stack.currentWidget().property("route")][2]
+        vocoder = route == "vocoder_lab"
+        self.snapshots.setVisible(self.region.count() > 0 and route in
+                                  ("signal_lab", "lpc_lab", "glottal_lab", "vocoder_lab"))
+        self.rate.setEnabled(not vocoder and self.rate.count() > 1)
+        self.rate.setVisible(not vocoder)
+        self.vocoder_rate.setVisible(vocoder)
+
     def activate(self, index):
         self.actions[index].trigger()
         self.sync()  # Restore the picker if a lazy page failed to load.
@@ -141,8 +184,12 @@ class Workspace(QWidget):
         self.picker.setCurrentIndex(index)
         for i, button in enumerate(self.buttons):
             button.setChecked(i == index)
+        # Never size the header with both sets of controls visible, even briefly.
+        if index < 5:
+            self.snapshots.hide()
         for widget in (self.transport, self.feedback, self.summary):
             widget.setVisible(index < 5)
+        self.sync_snapshots()
         self.stack.updateGeometry()
         self.viewport.verticalScrollBar().setValue(0)
         self.viewport.horizontalScrollBar().setValue(0)
@@ -150,9 +197,14 @@ class Workspace(QWidget):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         compact = event.size().width() < self.navigation.width() + 850
-        self.navigation.setVisible(not compact)
-        self.heading.setVisible(not compact)
-        self.picker.setVisible(compact)
+        if compact:
+            self.navigation.hide()
+            self.heading.hide()
+            self.picker.show()
+        else:
+            self.picker.hide()
+            self.heading.show()
+            self.navigation.show()
 
 
 class ActiveStack(q.QStackedWidget if q else object):

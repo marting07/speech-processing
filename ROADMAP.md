@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**I–III integradas. IV.1 auditada. Siguiente: IV.2, sesión de audio compartida.**
+**I–III e IV.1 integradas. IV.2 validada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -83,13 +83,17 @@ precisión de reconocimiento ni dispositivos físicos.
   de operaciones comunes. 822 pruebas locales (cuatro nuevas) y controles
   congelados hasta 5.4.5 verificados en una copia sin datos privados.
   Se conservan los perfiles de extracción, remuestreo, tramas y síntesis LPC.
-- [ ] **Integración de IV.1.** Revisar `codex/algorithm-audit-iv-1` y fusionar
-  solo tras confirmar CI y recibir aprobación explícita, según el
+- [x] **Integración de IV.1.** [PR #12](https://github.com/marting07/speech-processing/pull/12)
+  en `main` tras revisión y CI. El merge `955e22f` conserva el árbol de `7742433`.
+- [x] **IV.2. Sesión de audio compartida.** [Guía](docs/desktop.md#shared-audio-session)
+  y [contrato](docs/architecture.md#iv2--sesión-de-audio). Mantener la
+  fuente mono nativa, la señal a 8 kHz y los segmentos en muestras.
+  Copia explícita a cuatro vistas sin cambiar el laboratorio congelado.
+  [Ocho pruebas nuevas](tests/test_audio_session.py), 830 locales en total;
+  24 resultados idénticos y cuatro cruces de persistencia frente a `955e22f`.
+- [ ] **Integración de IV.2.** Revisar `codex/shared-audio-session-iv-2` y
+  fusionar solo tras CI y aprobación según el
   [flujo de versionamiento](AGENTS.md#git-workflow-for-every-stage).
-- [ ] **IV.2. Diseñar la sesión de audio.** Identificar señal original,
-  frecuencia de trabajo, conversión y límites en muestras. Probar que un
-  cambio de fuente invalida solo resultados derivados y que cancelar conserva
-  la sesión. Mantener independientes las copias del laboratorio.
 - [ ] **IV.3. Organizar por dominios.** Análisis, reconocimiento, seguimiento,
   síntesis e investigación. Comprobar acceso a los diez modos, compatibilidad
   del menú y navegación compacta sin duplicar vistas.
