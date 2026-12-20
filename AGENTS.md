@@ -38,6 +38,9 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
   mixture and noise-only calibration, never clean references. Keep
   `app/subtraction_dialog.py` opt-in and separate from recognition.
   [Blind listening](docs/listening_phase5.md) responses stay private.
+- `signal_lab/wiener.py`: [6.2](docs/wiener_62.md) estimates local power
+  offline. Keep 6.1 frozen and compare on the same mixture and calibration.
+  `app/wiener_dialog.py` uses clean synthetic audio only for scoring and playback.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction
