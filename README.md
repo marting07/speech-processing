@@ -51,14 +51,16 @@ and [recognition guides](docs/recognition/README.md).
 
 ## Architecture
 
-- `speech_recognition_app.py`: PyQt6 UI and user interaction flow only.
-- `speech_dsp.py`: digital signal processing and feature extraction logic.
-- `speech_hmm.py`: HMM recognition backends (discrete and continuous).
-- `speech_proximity.py`: proximity index abstractions, persistence, and DTW-based indexed query.
-- `dataset_tools.py`: MSWC ingestion and audio loading/resampling utilities.
-- `speech_ann.py`: from-scratch ANN (MLP) training/evaluation/inference.
-- `extraction_config.py`: shared extraction profiles, dictionary compatibility checks, and saved-model DSP dispatch.
-- `speech_hmm_persist.py`: persisted HMM bundle training/save/load/query.
+The [module map and migration checks](docs/architecture.md) describe the
+new import paths and the compatibility entry points retained at the root.
+
+- [app](speech_processing/app/): Qt layouts, actions and mode routing.
+- [dsp](speech_processing/dsp/): preprocessing, segmentation and features.
+- [data](speech_processing/data/): audio I/O, MSWC, dictionary I/O and schemas.
+- [recognition](speech_processing/recognition/): extraction contracts, DTW, HMM, ANN and indexes.
+- [tracking](speech_processing/tracking/) and [synthesis](speech_processing/synthesis/): Kalman and desktop LPC.
+- [experiments](experiments/): isolated benchmarks and CNN. Frozen laboratory
+  modules and reproduction scripts retain their original paths.
 
 ## Recognition Docs
 
@@ -70,8 +72,6 @@ and [recognition guides](docs/recognition/README.md).
   - `docs/recognition/ann_recognition.md`
   - `docs/recognition/hmm_persisted.md`
   - `docs/recognition/extraction_contract.md`
-- `dictionary_store.py`: dictionary schema creation, persistence, and lookup helpers.
-- `audio_io.py`: audio capture/playback adapter over `sounddevice`.
 
 ## Processing Defaults
 
@@ -99,7 +99,11 @@ pip install -r requirements.txt
 
 ## Run
 
+From the project root, use either entry point with the same working directory:
+
 ```bash
+python3 -m speech_processing
+# Equivalent legacy command:
 python3 speech_recognition_app.py
 ```
 
