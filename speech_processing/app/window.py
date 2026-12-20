@@ -4,7 +4,7 @@ import sys
 import os
 from pickle import PicklingError
 import time
-from typing import List, Tuple, Optional
+from typing import List, Optional
 
 import numpy as np
 
@@ -39,6 +39,7 @@ from ..tracking.kalman import compute_energy_trajectory, kalman_filter_1d, LiveE
 from ..synthesis.lpc import synthesize_lpc_speech
 from ..data.dictionary import DictionaryCorruptionError, append_entry, load_dictionary
 from ..data.records import build_entry
+from ..data.session import AudioSession
 from ..recognition.online import compare
 from ..recognition.templates import find_best_match_label
 from speech_processing.recognition.hmm import recognize_with_hmm_discrete, recognize_with_hmm_continuous
@@ -86,8 +87,9 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         self.setWindowTitle("Speech Recognition Framework")
         self.fs = DEFAULT_FS
         self.record_duration = 3.0  # seconds
-        self.audio_data: np.ndarray = np.array([])
-        self.segments: List[Tuple[int, int]] = []
+        self.session: Optional[AudioSession] = None
+        self._empty_audio = np.array([])
+        self._segments = []
         self.dictionary_file = "speech_dictionary.json"
         self.lpc_synth_audio: np.ndarray = np.array([])
         self.rt_stream = None
@@ -105,6 +107,39 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         self.hmm_persist_bundle: Optional[dict] = None
         self.init_ui()
 
+    @property
+    def audio_data(self):
+        return self.session.samples if self.session is not None else self._empty_audio
+
+    @audio_data.setter
+    def audio_data(self, samples):
+        # Preserve identity for legacy assignments of a working-rate recording.
+        self._replace_input(samples, "Recording", take_ownership=True)
+
+    @property
+    def segments(self):
+        return self._segments
+
+    @segments.setter
+    def segments(self, regions):
+        if self.session is None:
+            if regions:
+                raise ValueError("Segments require audio.")
+            return
+        updated = self.session.with_segments(regions)
+        if updated.segments != self.session.segments:
+            self.session = updated
+            self._segments = list(updated.segments)
+            self._invalidate_query()
+            self.workspace.set_session(updated)
+
+    def _invalidate_query(self):
+        self.lpc_synth_audio = np.array([])
+        for label in (self.ann_status_label, self.hmm_p_status_label, self.prox_status_label):
+            if label.property("queryResult") == label.text():
+                label.setText("Input changed. Select a segment for a new query.")
+                label.setProperty("queryResult", None)
+
     def init_ui(self):
         """Initialize all GUI components with mode switching."""
         self.workspace = Workspace(self)
@@ -121,12 +156,39 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         self.resize(min(1220, available.width()-40), min(830, available.height()-70))
         self.plot_waveform()
 
+    def copy_to_lab(self):
+        """Transfer once, without linking the laboratory's controls or results."""
+        from signal_lab.sources import Audio
+
+        if self.session is None:
+            return
+        view = self.mode_stack.currentWidget()
+        region = self.workspace.region.currentData()
+        native = self.workspace.rate.currentData() and view is not self.vocoder_lab
+        samples, fs = self.session.snapshot(region, native=native)
+        description = f"Session {self.session.revision} / {self.workspace.region.currentText()}"
+        try:
+            if view is self.signal_lab:
+                # Use the frozen view's WAV replacement path, not its generator.
+                view._replace(Audio(samples, fs, description), 0.)
+            elif view is self.lpc_lab or view is self.glottal_lab:
+                view.load(Audio(samples, fs, description))
+            elif view is self.vocoder_lab:
+                view.load(samples, fs, description)
+        except (ValueError, ArithmeticError) as error:
+            QMessageBox.warning(self, "Session snapshot", str(error))
+
+    def _working_snapshot(self):
+        if self.session is None:
+            return np.array([]), self.fs
+        return self.session.snapshot()
+
     def _switch_to_vocoder_lab(self):
         if self.rt_running:
             self.stop_realtime_kalman()
         if self.vocoder_lab is None:
             from signal_lab.vocoder_view import VocoderLab
-            self.vocoder_lab = VocoderLab(lambda: (self.audio_data, self.fs))
+            self.vocoder_lab = VocoderLab(self._working_snapshot)
             self.vocoder_lab.setProperty("route", 9)
             self.mode_stack.addWidget(self.vocoder_lab)
         self.mode_stack.setCurrentWidget(self.vocoder_lab)
@@ -136,7 +198,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
             self.stop_realtime_kalman()
         if self.glottal_lab is None:
             from signal_lab.glottal_view import GlottalLab
-            self.glottal_lab = GlottalLab(lambda: (self.audio_data, self.fs))
+            self.glottal_lab = GlottalLab(self._working_snapshot)
             self.glottal_lab.setProperty("route", 8)
             self.mode_stack.addWidget(self.glottal_lab)
         self.mode_stack.setCurrentWidget(self.glottal_lab)
@@ -146,7 +208,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
             self.stop_realtime_kalman()
         if self.lpc_lab is None:
             from signal_lab.lpc_synthesis_view import SynthesisLab
-            self.lpc_lab = SynthesisLab(lambda: (self.audio_data, self.fs))
+            self.lpc_lab = SynthesisLab(self._working_snapshot)
             self.lpc_lab.setProperty("route", 7)
             self.mode_stack.addWidget(self.lpc_lab)
         self.mode_stack.setCurrentWidget(self.lpc_lab)
@@ -702,6 +764,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         self.prox_status_label.setText(
             f"Best match: {matches[0]['label']} (DTW={matches[0]['distance']:.3f}) in {self.prox_last_query_ms:.1f} ms."
         )
+        self.prox_status_label.setProperty("queryResult", self.prox_status_label.text())
         self.prox_refresh_stats()
 
         alignment = result.get("lsh_alignment")
@@ -922,6 +985,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         vec = feature_matrix_to_vector(feats)
         label, conf = classify_query_vector(self.ann_model, vec)
         self.ann_status_label.setText(f"ANN prediction: {label} (confidence={conf:.3f}).")
+        self.ann_status_label.setProperty("queryResult", self.ann_status_label.text())
         QMessageBox.information(self, "ANN Recognition", f"Predicted label: {label}\nConfidence: {conf:.3f}")
 
     def hmm_p_train(self):
@@ -1028,6 +1092,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         self.hmm_p_status_label.setText(
             f"Persisted HMM prediction: {label} (score={score:.3f})."
         )
+        self.hmm_p_status_label.setProperty("queryResult", self.hmm_p_status_label.text())
         QMessageBox.information(
             self,
             "Persisted HMM Recognition",
@@ -1294,13 +1359,15 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
             pass
         super().closeEvent(event)
 
-    def _replace_input(self, samples, source):
-        if samples.ndim != 1 or not samples.size or not np.isfinite(samples).all():
-            raise ValueError("Expected finite mono audio.")
-        self.audio_data = samples
-        self.segments = []
-        self.lpc_synth_audio = np.array([])
-        self.status_label.setText(f"{source}  |  {len(samples)/self.fs:.2f} s at {self.fs} Hz")
+    def _replace_input(self, samples, source, native_fs=DEFAULT_FS, *, convert=None, take_ownership=False):
+        revision = self.session.revision + 1 if self.session else 1
+        session = AudioSession.capture(revision, source, samples, native_fs, convert=convert,
+                                       take_ownership=take_ownership)
+        self.session = session
+        self._segments = []
+        self._invalidate_query()
+        self.workspace.set_session(session)
+        self.status_label.setText(f"{source}  |  {len(session.samples)/self.fs:.2f} s at {self.fs} Hz")
         self.plot_waveform()
 
     def open_wav(self):
@@ -1312,7 +1379,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
             return
         try:
             audio = load_wav(path)
-            self._replace_input(analysis_audio(audio.samples, audio.fs), "WAV imported")
+            self._replace_input(audio.samples, "WAV", audio.fs, convert=analysis_audio)
         except (OSError, ValueError) as exc:
             QMessageBox.warning(self, "WAV import", str(exc))
 
@@ -1336,7 +1403,10 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
             recording = record_audio(self.fs, self.record_duration)
             if recording.ndim != 1 or recording.size == 0 or not np.isfinite(recording).all():
                 raise AudioIOError("Recording did not contain valid mono audio.")
-            SpeechRecognitionApp._replace_input(self, recording, "Recorded")
+            # Retain the legacy assignment contract without sharing the device buffer.
+            self.audio_data = np.frombuffer(recording.tobytes(), dtype=recording.dtype)
+            self.segments = []
+            self.lpc_synth_audio = np.array([])
         except AudioIOError as exc:
             self.status_label.setText("Recording failed. Input unchanged.")
             QMessageBox.critical(self, "Recording Error", str(exc))
@@ -1402,8 +1472,13 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         self._show_waveform()
         n = len(self.audio_data)
         count = len(self.segments)
+        prefix = ""
+        if self.session:
+            prefix = f"{self.session.source} {self.session.revision}  /  "
+            if self.session.native_fs != self.fs:
+                prefix += f"{self.session.native_fs} to "
         self.workspace.summary.setText(
-            f"{self.fs} Hz   /   {n/self.fs:.2f} s   /   {count} segment{'s' if count != 1 else ''}"
+            f"{prefix}{self.fs} Hz   /   {n/self.fs:.2f} s   /   {count} segment{'s' if count != 1 else ''}"
         )
         for index in (3, 4):
             preview = self.mode_stack.widget(index).preview
