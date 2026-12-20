@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I–IV y 5.5 integradas. 5.6 validada localmente, pendiente de integración.**
+**Consolidación I–IV, 5.5 y 5.6 integradas. 5.7 evaluada, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -127,8 +127,9 @@ precisión de reconocimiento ni dispositivos físicos.
 
 ### Orden después de la etapa IV
 
-Tras integrar 5.6, continuar con 5.7 (PSOLA).
-Después continuar con las fases 6 a 10.
+Tras integrar 5.7, completar la escucha pendiente de síntesis y continuar
+con 6.1 (sustracción espectral con pares sintéticos limpios y ruidosos).
+Después continuar con el resto de las fases 6 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
 
@@ -220,8 +221,19 @@ implementación y dejar las preguntas no críticas en pendientes.
   picos superiores a uno. Dos CSV idénticos y referencias de 5.5 congeladas.
   861 pruebas locales y paridad con `aca5828` y `ceed39c`. Sin voz real ni
   escucha. CEP1 y la fase original no intervienen en la estimación.
-- [ ] **Integración de 5.6.** Revisar `codex/griffin-lim-5-6` y confirmar
-  CI y aprobación antes de fusionar.
+- [x] **Integración de 5.6.** [PR #18](https://github.com/marting07/speech-processing/pull/18)
+  tras revisión, reproducción exacta del CSV, nueve pruebas específicas y
+  [CI](https://github.com/marting07/speech-processing/actions/runs/50601207545).
+  El merge `cf80720` conserva el árbol de `9b8ca83`.
+- [x] [5.7: TD-PSOLA](docs/psola_57.md). Siete rutas sobre 720 señales;
+  dos CSV idénticos. Se cumplieron los 21 objetivos globales de F0.
+  F3 sigue siendo sensible al ruido y hay detecciones tempranas al
+  alargar. CEP1 y Griffin-Lim congelados. No se evaluó calidad perceptiva.
+- [ ] **Integración de 5.7.** Revisar `codex/psola-5-7`, confirmar CI y
+  obtener aprobación antes de fusionar.
+- [ ] **Escucha de cierre de fase 5.** Comparación ciega y con ganancia
+  común frente al original y al residual completo. Registrar por separado
+  naturalidad, transitorios y continuidad, sin ajustar sobre la escucha.
 
 ## Continuidad propuesta
 
@@ -256,3 +268,11 @@ reservas consumidas. La web de captación queda aplazada.
    visuales de agentes con anotaciones fonéticas humanas.
 5. Actualizar esta hoja al cerrar una etapa. Una incorporación a la interfaz o
    un cambio de predeterminado requiere decisión explícita y pruebas propias.
+
+## Tarea final de interfaz
+
+- [ ] Aplicar el tema de [martinruiz.me](https://martinruiz.me) **sin verde**
+  a la aplicación y al laboratorio. Extraer la paleta vigente, centralizar
+  colores y revisar menús, controles, foco, estados y gráficas de todos los
+  modos. Comprobar contraste, etiquetas completas en vista compacta y
+  distinción de curvas sin depender solo del color. No cambiar el DSP.

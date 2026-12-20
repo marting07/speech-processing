@@ -31,6 +31,9 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 - `signal_lab/griffin_lim.py`: [5.6](docs/griffin_lim_56.md) estimates phase
   from linear magnitudes and length only. Load `app/griffin_lim_dialog.py`
   on demand. Keep CEP1 and the other controls outside the iteration loop.
+- `signal_lab/psola.py`: [5.7](docs/psola_57.md) changes pitch and duration
+  from samples and ratios only. Keep reference F0, LPC and formant scoring
+  in the benchmark, not in the transform or `app/psola_dialog.py`.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction

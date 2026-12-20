@@ -113,6 +113,22 @@ The RMS error compares waveforms, not spectrograms. Use **Play original**
 and **Play selection** at the same gain. **Stop**, changing either selector
 or closing stops playback. [Algorithm, validation and limits](griffin_lim_56.md).
 
+## PSOLA pitch and duration
+
+Open **Synthesis → PSOLA pitch and duration...**. The offline preview
+stops live tracking. Start with a synthetic vowel or the first two seconds
+of a copied 8 kHz recording or segment (minimum 40 ms). Both plots use
+milliseconds from the selection start and a shared amplitude scale.
+
+1. Leave **Duration** at 1.00 and set **Pitch** to 1.25. The lower waveform
+   should have more closely spaced voiced marks, not a shorter time axis.
+2. Set **Pitch** to 1.00 and **Duration** to 0.80. Check the output length.
+   Both factors allow 0.80 to 1.25. If no voiced marks are found, only
+   duration changes. **Reset to 1.00** restores both factors.
+3. Compare **Play original** with **Play PSOLA** at a shared gain. Changing
+   a control, changing the selection or closing stops playback. Nothing
+   is saved or sent to recognition. See [results and limits](psola_57.md).
+
 ## Shared audio session
 
 1. In a main mode use **Example**, **Record** or **Open WAV**. The header
