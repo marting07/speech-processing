@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**I–III e IV.1 integradas. IV.2 validada localmente, pendiente de integración.**
+**I–III, IV.1 e IV.2 integradas. IV.3 validada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -91,12 +91,19 @@ precisión de reconocimiento ni dispositivos físicos.
   Copia explícita a cuatro vistas sin cambiar el laboratorio congelado.
   [Ocho pruebas nuevas](tests/test_audio_session.py), 830 locales en total;
   24 resultados idénticos y cuatro cruces de persistencia frente a `955e22f`.
-- [ ] **Integración de IV.2.** Revisar `codex/shared-audio-session-iv-2` y
+- [x] **Integración de IV.2.** [PR #13](https://github.com/marting07/speech-processing/pull/13)
+  en `main` tras revisión y CI. El merge `049443b` conserva el árbol de `44e2f7f`.
+- [x] **IV.3. Organizar por dominios.** [Guía](docs/desktop.md#navigation-by-domain).
+  Análisis, reconocimiento, seguimiento, síntesis e investigación en la
+  barra lateral y el selector compacto, sin reordenar el menú `Mode`.
+  [Cuatro pruebas nuevas](tests/test_domain_navigation.py): acceso a los
+  diez modos, teclado y ratón, sesión y copias, carga fallida y cierre
+  de la captura simulada. 834 pruebas locales, 24 resultados DSP idénticos
+  y cuatro cruces de persistencia compatibles frente a `049443b`. Sin
+  incorporar algoritmos de IV.4.
+- [ ] **Integración de IV.3.** Revisar `codex/domain-navigation-iv-3` y
   fusionar solo tras CI y aprobación según el
   [flujo de versionamiento](AGENTS.md#git-workflow-for-every-stage).
-- [ ] **IV.3. Organizar por dominios.** Análisis, reconocimiento, seguimiento,
-  síntesis e investigación. Comprobar acceso a los diez modos, compatibilidad
-  del menú y navegación compacta sin duplicar vistas.
 - [ ] **IV.4. Exponer métodos estables.** Evaluar la incorporación de pitch,
   formantes y vocoder con adaptadores, sin copiar algoritmos. Exigir paridad
   contra sus referencias y aprobación antes de cambiar valores por defecto.

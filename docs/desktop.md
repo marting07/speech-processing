@@ -2,6 +2,26 @@
 
 [Quick start](../README.md) · [Recognition algorithms](recognition/README.md) · [Signal Laboratory](signal_laboratory.md)
 
+## Navigation by domain
+
+The sidebar and the compact selector group the same ten views by task.
+The **Mode** menu keeps its original names and order. The initial page is
+**Speech Recognition**, labeled **DTW / Online HMM** in the sidebar.
+
+| Domain | Sidebar entries | Input |
+|---|---|---|
+| Analysis | Signal laboratory | Generator, WAV or explicit session copy |
+| Recognition | DTW / Online HMM, Proximity index, Neural network, Saved HMM | Shared recording and segments |
+| Tracking | Kalman energy | Shared recording or live microphone |
+| Synthesis | LPC synthesis, Glottal excitation, LPC vocoder | Independent sources or explicit session copies |
+| Research | Formant validation | Read-only results, no audio transfer |
+
+In a narrow window, focus the selector and press **Space** to open the
+grouped menu. **Escape** dismisses it without switching. With the selector
+closed, **Up/Down** follow the sidebar order and **Home/End** go to the first
+or last view. Leaving live Kalman stops capture. Resizing alone does not
+change mode, record audio or replace a laboratory copy.
+
 ## Basic Workflow
 
 Choose a mode from the sidebar, the compact selector in a narrow window, or

@@ -36,24 +36,25 @@ profile. [Dictionary safety](docs/desktop.md#dictionary-safety) · [Saved DSP se
 
 ## Choose a mode
 
-Use the sidebar, compact selector or **Mode** menu. The first five modes
-share input and segments at 8 kHz. Laboratory pages have independent controls.
+The [sidebar and compact selector](docs/desktop.md#navigation-by-domain)
+group ten modes by task. **Mode** keeps the original names and order.
+Recognition and tracking share input and segments at 8 kHz.
 To analyze the same recording, open **Signal Laboratory**, choose the whole
 recording or a segment and click **Copy to lab**. The [session guide](docs/desktop.md#shared-audio-session)
 explains how to use the original WAV rate and keep lab copies independent.
 
-| Mode | Use it for |
-|---|---|
-| [Speech Recognition](docs/desktop.md#basic-workflow) | Segmentation, MFCC/Bark/LPC/wavelet, DTW or HMM trained at comparison time. |
-| [Kalman Speech Following](docs/desktop.md#kalman-following-mode) | Offline or live energy tracking, not word recognition. |
-| [Indexed Proximity Recognition](docs/desktop.md#indexed-proximity-recognition-mode) | Candidate search, DTW ranking, LSH alignments and MSWC import. |
-| [ANN Recognition](docs/desktop.md#ann-recognition-mode) | Train, test and save a multilayer perceptron. |
-| [HMM Persisted Recognition](docs/desktop.md#hmm-persisted-recognition-mode) | Train or load discrete and continuous HMM bundles. |
-| [Signal Laboratory](docs/signal_laboratory.md) | Generate signals, import/export WAV, inspect transforms, pitch and formants. |
-| [Formant validation 4.12](docs/formant_closure_412.md) | Inspect aggregate results for five vowels, read-only. |
-| [LPC Analysis and Synthesis](docs/lpc_synthesis_52.md) | Compare continuous residual and reconstruction with the input. |
-| [Glottal Excitation](docs/glottal_53.md) | Compare impulse, Rosenberg and mixed sources. |
-| [LPC Vocoder](docs/vocoder_54.md) | Reconstruct from parameters without transmitting the residual. |
+| Domain | Mode | Use it for |
+|---|---|---|
+| Analysis | [Signal Laboratory](docs/signal_laboratory.md) | Generate signals, import/export WAV, inspect transforms, pitch and formants. |
+| Recognition | [Speech Recognition](docs/desktop.md#basic-workflow) | Segmentation, MFCC/Bark/LPC/wavelet, DTW or HMM trained at comparison time. |
+| Recognition | [Indexed Proximity Recognition](docs/desktop.md#indexed-proximity-recognition-mode) | Candidate search, DTW ranking, LSH alignments and MSWC import. |
+| Recognition | [ANN Recognition](docs/desktop.md#ann-recognition-mode) | Train, test and save a multilayer perceptron. |
+| Recognition | [HMM Persisted Recognition](docs/desktop.md#hmm-persisted-recognition-mode) | Train or load discrete and continuous HMM bundles. |
+| Tracking | [Kalman Speech Following](docs/desktop.md#kalman-following-mode) | Offline or live energy tracking, not word recognition. |
+| Synthesis | [LPC Analysis and Synthesis](docs/lpc_synthesis_52.md) | Compare continuous residual and reconstruction with the input. |
+| Synthesis | [Glottal Excitation](docs/glottal_53.md) | Compare impulse, Rosenberg and mixed sources. |
+| Synthesis | [LPC Vocoder](docs/vocoder_54.md) | Reconstruct from parameters without transmitting the residual. |
+| Research | [Formant validation 4.12](docs/formant_closure_412.md) | Inspect aggregate results for five vowels, read-only. |
 
 The [experimental CNN command](docs/desktop.md#experimental-cnn-recognize-one-local-recording)
 is separate from the desktop and requires a trusted local checkpoint.
