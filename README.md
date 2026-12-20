@@ -65,6 +65,10 @@ Open **Synthesis → Cepstral synthesis...** for a [5.5 comparison](docs/cepstra
 of full cepstrum with original phase, parameter-only CEP1 and LPC with residual.
 It starts with synthetic vowels and needs no microphone or dictionary.
 
+**Synthesis → Griffin-Lim phase recovery...** compares six iteration counts
+with the three 5.5 references. Inspect the [convergence curve](docs/griffin_lim_56.md)
+and listen to the same interval without changing recognition settings.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)

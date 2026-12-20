@@ -28,6 +28,9 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 - `signal_lab/cepstral.py`: [5.5](docs/cepstral_55.md), loaded on demand by
   `app/cepstral_dialog.py` via Synthesis, not a Mode route. Keep the full-phase
   control separate from CEP1. Never feed reference phase into its decoder.
+- `signal_lab/griffin_lim.py`: [5.6](docs/griffin_lim_56.md) estimates phase
+  from linear magnitudes and length only. Load `app/griffin_lim_dialog.py`
+  on demand. Keep CEP1 and the other controls outside the iteration loop.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction

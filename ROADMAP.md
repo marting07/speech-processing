@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I–IV integrada. 5.5 validada localmente, pendiente de integración.**
+**Consolidación I–IV y 5.5 integradas. 5.6 validada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -127,7 +127,7 @@ precisión de reconocimiento ni dispositivos físicos.
 
 ### Orden después de la etapa IV
 
-Tras integrar 5.5, continuar con 5.6 (reconstrucción de fase) y 5.7 (PSOLA).
+Tras integrar 5.6, continuar con 5.7 (PSOLA).
 Después continuar con las fases 6 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
@@ -211,8 +211,17 @@ implementación y dejar las preguntas no críticas en pendientes.
   atenuar. Comparación experimental en **Synthesis → Cepstral synthesis...**.
   852 pruebas locales y paridad con `aca5828` y `93dfe0c`. Sin escucha ni
   datos reales. No sustituye los métodos anteriores.
-- [ ] **Integración de 5.5.** Revisar `codex/cepstral-synthesis-5-5` y
-  confirmar CI y aprobación antes de fusionar.
+- [x] **Integración de 5.5.** [PR #17](https://github.com/marting07/speech-processing/pull/17)
+  tras revisión, repetición del CSV y [CI](https://github.com/marting07/speech-processing/actions/runs/50600238640).
+  El merge `ceed39c` conserva el árbol de `4e55b79`.
+- [x] [5.6: reconstrucción de fase con Griffin-Lim](docs/griffin_lim_56.md).
+  En las 720 señales disminuyó el error espectral de GL0 a GL32, no el
+  RMS temporal mediano. En GL32, 14.813/15.120 aciertos de F0 y 22/720
+  picos superiores a uno. Dos CSV idénticos y referencias de 5.5 congeladas.
+  861 pruebas locales y paridad con `aca5828` y `ceed39c`. Sin voz real ni
+  escucha. CEP1 y la fase original no intervienen en la estimación.
+- [ ] **Integración de 5.6.** Revisar `codex/griffin-lim-5-6` y confirmar
+  CI y aprobación antes de fusionar.
 
 ## Continuidad propuesta
 

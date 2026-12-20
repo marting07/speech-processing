@@ -17,6 +17,8 @@ class UnifiedModesTest(unittest.TestCase):
         self.qt_app = QApplication.instance() or QApplication([])
         window = SpeechRecognitionApp()
         self.addCleanup(window.close)
+        # LIFO: let the five lazy pages finish queued draws before Qt deletes their canvases.
+        self.addCleanup(self.qt_app.processEvents)
         stack = window.mode_stack
         original = ("Speech Recognition", "Kalman Speech Following",
                     "Indexed Proximity Recognition", "ANN Recognition",

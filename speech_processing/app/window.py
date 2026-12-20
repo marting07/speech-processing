@@ -145,6 +145,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         self.workspace = Workspace(self)
         synthesis = self.menuBar().addMenu("Synthesis")
         synthesis.addAction("Cepstral synthesis...").triggered.connect(self.show_cepstral)
+        synthesis.addAction("Griffin-Lim phase recovery...").triggered.connect(self.show_griffin_lim)
         self.setCentralWidget(self.workspace)
         self.mode_stack = self.workspace.stack
         for index, (_, _, route) in enumerate(MODES[:5]):
@@ -157,6 +158,13 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         available = self.screen().availableGeometry()
         self.resize(min(1220, available.width()-40), min(830, available.height()-70))
         self.plot_waveform()
+
+    def show_griffin_lim(self):
+        from .griffin_lim_dialog import GriffinLimDialog
+
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        GriffinLimDialog(self.session, self).open()
 
     def show_cepstral(self):
         from .cepstral_dialog import CepstralDialog
