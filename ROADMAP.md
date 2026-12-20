@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Fase 4 cerrada. Etapas 5.1 a 5.4 evaluadas. Próxima propuesta: 5.4.1, picos y transiciones.**
+**Fase 4 cerrada. Etapa 5.4.1 evaluada. Próxima propuesta: 5.4.2, protección de picos.**
 El laboratorio permite escuchar, visualizar y verificar la matemática de la
 voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
 [guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
@@ -62,8 +62,13 @@ parámetros ni resultados. Las fases futuras son propuestas, no entregas.
   sonoro/sordo, síntesis desde parámetros y control adaptativo de nivel.
   En 820 señales sin transmitir el residual, el error mediano de nivel
   bajó en los cuatro paneles. Vista en `Mode > LPC Vocoder`.
-- [ ] 5.4.1: investigar los ocho picos por encima de escala unitaria y
-  las activaciones sonoras durante el ataque. Mantener 5.4 como control.
+- [x] [5.4.1: picos y transiciones](docs/vocoder_audit_541.md). Ocho clips
+  fuera de escala; quitar la interpolación introduce dos casos reales.
+  De 241 activaciones anticipadas, 237 desaparecen al retirar la vocal
+  sintética. Mantener 5.4 congelada.
+- [ ] 5.4.2: comparar atenuación global mínima y protección local suave
+  frente a 5.4. Medir nivel y continuidad en ambas direcciones sin cambiar
+  la clasificación de sonoridad.
 
 ## Continuidad propuesta
 
