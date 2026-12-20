@@ -22,6 +22,9 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
   entry points, not alternative implementations. See [architecture](docs/architecture.md).
 - `app/workspace.py`: routes and viewport. `app/pages.py`: layouts.
   `app/window.py`: actions and state. Keep DSP independent of Qt and devices.
+- `voice.py`: opt-in adapter to fixed laboratory profiles, loaded by
+  `app/voice_dialog.py`. Keep it outside recognition and legacy LPC synthesis.
+  Verify [profile parity](tests/test_voice_preview.py) on synthetic inputs.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction

@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**I–III, IV.1 e IV.2 integradas. IV.3 validada localmente, pendiente de integración.**
+**I–III e IV.1–IV.3 integradas. IV.4 validada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -101,12 +101,19 @@ precisión de reconocimiento ni dispositivos físicos.
   de la captura simulada. 834 pruebas locales, 24 resultados DSP idénticos
   y cuatro cruces de persistencia compatibles frente a `049443b`. Sin
   incorporar algoritmos de IV.4.
-- [ ] **Integración de IV.3.** Revisar `codex/domain-navigation-iv-3` y
-  fusionar solo tras CI y aprobación según el
-  [flujo de versionamiento](AGENTS.md#git-workflow-for-every-stage).
-- [ ] **IV.4. Exponer métodos estables.** Evaluar la incorporación de pitch,
-  formantes y vocoder con adaptadores, sin copiar algoritmos. Exigir paridad
-  contra sus referencias y aprobación antes de cambiar valores por defecto.
+- [x] **Integración de IV.3.** [PR #14](https://github.com/marting07/speech-processing/pull/14)
+  en `main` tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50594836003).
+  El merge `ce09450` conserva el árbol aprobado de `2cadce9`.
+- [x] **IV.4. Exponer métodos estables.** [Voice analysis](docs/desktop.md#voice-analysis)
+  usa un [adaptador](speech_processing/voice.py) sobre la copia de sesión:
+  F0 3.1, formantes 4.5 y vocoder LPC1 5.4. Sin cambios a los perfiles
+  predeterminados, síntesis anterior, modelos ni experimentos.
+  [Seis pruebas](tests/test_voice_preview.py) incluyen paridad con las tres
+  referencias en diez señales sintéticas y reproducción simulada. Pasaron
+  840 pruebas locales; frente a `ce09450` coinciden 24 resultados DSP y
+  cuatro cruces de persistencia. No se evaluó calidad perceptual.
+- [ ] **Integración de IV.4.** Revisar `codex/stable-signal-adapters-iv-4`
+  tras CI y esperar aprobación antes de fusionar.
 - [ ] **IV.5. Verificar compatibilidad.** Separar los métodos experimentales,
   comparar resultados y formatos guardados con la base, ejecutar la suite
   y documentar la comprobación de dispositivos físicos por separado.
