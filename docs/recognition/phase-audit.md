@@ -1,5 +1,9 @@
 # Auditoría funcional del reconocimiento de palabras aisladas
 
+Nota de consolidación: la tabla recoge la auditoría histórica. En la versión
+integrada, [HMM persistido](hmm_persisted.md) ya escribe de forma atómica;
+la limitación de escritura sigue vigente para ANN e índices.
+
 ## Cambios por etapa
 
 | Etapa | Qué se comprobó y corrigió | Límite |

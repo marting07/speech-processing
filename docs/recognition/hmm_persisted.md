@@ -27,7 +27,7 @@ Process:
    sequences by label. Reject mixed profiles; explicitly acknowledge legacy
    defaults when metadata is incomplete. See [the saved extraction contract](extraction_contract.md).
 2. If discrete:
-   - train shared codebook with from-scratch k-means
+   - train the shared codebook with from-scratch k-means using only nonempty sequences with at least two frames, as in online HMM
    - quantize sequences
    - train one discrete HMM per label
 3. If continuous:
@@ -39,6 +39,9 @@ Outputs:
 - Bundle dict containing model parameters per label.
 
 ## Persistence
+
+The writer syncs a temporary file and atomically replaces the target. Load only
+trusted bundles: the gzip payload is deserialized with Python pickle.
 
 - Save/load compressed bundle (`.hmm.gz`) with:
   - model type

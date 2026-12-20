@@ -19,7 +19,7 @@ Both use left-right topology:
 
 ## Discrete HMM Pipeline
 
-1. Gather all training frames from dictionary sequences.
+1. Gather frames only from nonempty training sequences with at least two frames. Omit labels with no eligible sequence.
 2. Learn codebook with from-scratch k-means (`_kmeans_codebook`).
 3. Quantize each feature frame to symbol index (`_quantize_sequence`).
 4. Train one HMM per label via Baum-Welch (`_train_discrete_hmm`):

@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Fase 4 cerrada. Etapa 5.4.4 evaluada. Próxima propuesta: 5.4.5, fase latente.**
+**En curso: consolidación I. Fase 4 cerrada y 5.4.4 evaluada.**
 El laboratorio permite escuchar, visualizar y verificar la matemática de la
 voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
 [guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
@@ -10,6 +10,51 @@ Una etapa **evaluada** tiene resultados reproducibles, no necesariamente una
 mejora ni una función en la interfaz. **Congelada** significa que los
 experimentos la usan como referencia y no sobrescriben su implementación,
 parámetros ni resultados. Las fases futuras son propuestas, no entregas.
+
+## Plan de consolidación
+
+### I. Unificar los historiales y comprobar compatibilidad
+
+- [x] Respaldar los dos puntos de partida con etiquetas anotadas en GitHub:
+  `backup/stage-I-main-2d0b312` para `main` y `backup/stage-I-lab-6962dc4`
+  para `codex/signal-laboratory`. La segunda etiqueta conserva también el
+  entorno de código anterior a la integración para reproducir los experimentos.
+- [x] Integrar en `codex/unified-speech-platform` desde el extremo remoto de
+  `main`. El commit `b7c6551` conserva ambos padres. Mantener los controles
+  de entrada, diccionario, extracción y modelos de `main`, junto con las
+  cinco vistas de carga diferida del laboratorio. No mover módulos en esta etapa.
+- [x] Verificar que los archivos de `signal_lab/`, los scripts del laboratorio
+  y los resultados congelados coinciden con el respaldo. No regenerar datos,
+  reentrenar modelos ni volver a evaluar reservas.
+- [x] Comprobar ambas suites en árboles limpios: 195 pruebas de reconocimiento
+  y 745 del laboratorio, con 145 en común. La unión conserva los 795 casos
+  y añade [una prueba de los diez modos](tests/test_unified_modes.py).
+- [ ] Revisar el [PR de integración](https://github.com/marting07/speech-processing/pulls?q=is%3Apr+head%3Acodex%2Funified-speech-platform),
+  confirmar CI y aprobar la incorporación a `main`. Conservar ambos historiales
+  al fusionar. La publicación de la rama por sí sola no cierra esta etapa.
+
+Para repetir la verificación en cada referencia, usar un árbol limpio sin
+datos privados y el mismo entorno de Python 3.13 con las dependencias del proyecto:
+
+```bash
+QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg python3 -B -m unittest discover -s tests -q
+```
+
+Esta comprobación valida compatibilidad de software, no calidad perceptual,
+precisión de reconocimiento ni dispositivos físicos.
+
+### Orden después de la integración
+
+1. **Cerrar 5.4 con 5.4.5**: validar la fase latente frente a 011 y registrar
+   el resultado, incluso si es negativo. No se planifica 5.4.6.
+2. **II. Arquitectura**: separar aplicación, DSP, reconocimiento, síntesis,
+   seguimiento y experimentos por módulos. Migrar por partes con pruebas de
+   paridad y sin romper rutas públicas, scripts o archivos guardados.
+3. **III. Interfaz**: consolidar navegación y controles comunes; verificar los
+   diez modos y los recorridos de grabación, importación y análisis.
+4. Retomar la fase 5 (síntesis cepstral, fase y PSOLA) y seguir con 6 a 9.
+   Para nuevas etapas, limitar a tres las iteraciones posteriores a la
+   implementación y dejar las preguntas no críticas en pendientes.
 
 ## Laboratorio: trabajo realizado
 
@@ -90,7 +135,7 @@ parámetros ni resultados. Las fases futuras son propuestas, no entregas.
 | 7. Transformación | Modificar tono, duración y formantes de forma independiente. | Medir cambio objetivo y conservación de las dimensiones no modificadas. |
 | 8. Reconocimiento continuo | HMM concatenados, Viterbi, modelos fonéticos, N-gramas y búsqueda en haz. | Corpus autorizado de secuencias con transcripción, particiones documentadas y WER/CER frente a un control. |
 | 9. Hablantes | Identificación y verificación con VQ, GMM, GMM-UBM y supervectores. | Separar sesiones de inscripción y prueba; medir identificación, FAR, FRR y EER sin ajustar sobre prueba. |
-| 10. Integración | Consolidar modos, documentación, persistencia y pruebas de extremo a extremo. | Reproducir los experimentos y comprobar compatibilidad de archivos y flujos existentes. |
+| 10. Verificación final | Revisar las fases 5 a 9 sobre la plataforma ya consolidada. | Reproducir los experimentos y comprobar compatibilidad de archivos y flujos existentes. |
 
 ## Línea paralela: palabras aisladas
 

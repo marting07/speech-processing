@@ -10,6 +10,8 @@ This folder documents each recognition system in this project at implementation 
 4. [ANN Recognition (From Scratch)](./ann_recognition.md)
 5. [HMM Persisted (Pre-trained Bundles)](./hmm_persisted.md)
 6. [Saved Feature Extraction Contract](./extraction_contract.md)
+7. [Shared recognition benchmark](./shared_benchmark.md)
+8. [Isolated Spanish digits: temporal CNN, DTW and continuous HMM](./mozilla-cv7-isolated-digits.md)
 
 ## Shared Experimental Protocol
 

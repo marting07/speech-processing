@@ -50,6 +50,17 @@ Normalization:
 
 ## Class-Preserving Train/Test Split
 
+`create_ann_evaluation_split` uses **speaker groups (v2)** when every usable
+entry has a nonempty `speaker_id`. Shuffle sorted speaker IDs with the split
+seed. Hold out whole groups, skipping any that would remove a label from
+training. After reaching the target size, accept only groups adding test
+labels. Neither the exact ratio nor full test coverage is guaranteed.
+An identical recording fingerprint assigned to different speakers is rejected.
+In either protocol, identical feature matrices with conflicting labels are invalid.
+
+If any speaker ID is missing, the following **recording-only split (v1)**
+applies to the entire dataset:
+
 `stratified_train_test_split_indices(y, test_ratio, seed)` is handwritten using
 NumPy indexing and seeded shuffling, without a machine-learning splitting library.
 `create_ann_evaluation_split(dataset, test_ratio, seed)` applies it to unique
@@ -100,7 +111,8 @@ lists and equivalent structured MFCC rows have the same identity. Nonfinite
 features and mixed dimensions are rejected before training.
 
 The model's optional `evaluation_split` contains:
-- metadata version (`1`)
+- metadata version (`1` or `2`); v2 also stores a signature of the
+  recording-to-speaker assignments, checked along with speaker disjointness on reload
 - ordered `train_ids` and `test_ids`, including duplicate multiplicity
 - the training-time test ratio and split seed (`13` in the UI).
 
@@ -115,17 +127,15 @@ The model's optional `evaluation_split` contains:
    order and evaluate only those records using the saved normalization.
 
 Dictionary reordering, JSON formatting changes, equivalent MFCC schema changes,
-annotations, and entries of other feature types do not invalidate the experiment.
+unrelated annotations, and entries of other feature types do not invalidate the experiment.
 Adding/removing usable records of the selected type, changing labels or feature
 matrices, and changing duplicate counts do invalidate it. **Test ANN** then clears
 stale metrics and asks you to restore the original records or retrain. It never
 silently scores a reduced or newly sampled test set.
 
-This is an utterance/record split, not a speaker-independent split. Exact
-duplicates with the same label and full feature matrix are grouped, but alternate
-preprocessing of the same recording and different utterances by the same speaker
-are not identified as a common group. Separate speaker/source-level partitioning
-is required for those experiments. Repeatedly tuning settings against this test
+Version 1 does not establish speaker independence. Version 2 depends on
+verified speaker metadata; neither protocol infers a shared source from
+alternate preprocessing of a recording. Repeatedly tuning settings against this test
 set also compromises its independence; use a separate validation set for tuning.
 
 ## Inference

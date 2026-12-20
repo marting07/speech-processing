@@ -1,6 +1,8 @@
 # Speech Processing Demo (PyQt6)
 
-Desktop app for recording speech, segmenting isolated words, extracting features, and doing template-based recognition with DTW.
+Desktop app for speech analysis and synthesis, Kalman tracking and isolated-word recognition.
+See the [consolidation roadmap](ROADMAP.md), [Signal Laboratory](docs/signal_laboratory.md)
+and [recognition guides](docs/recognition/README.md).
 
 ## Features
 
@@ -154,7 +156,7 @@ Note: the microset can be very large; keep caps for practical imports and gradua
 
 1. Open menu **Mode -> ANN Recognition**.
 2. Select feature type and ANN hyperparameters (hidden units, epochs, learning rate, test ratio).
-3. Click **Train ANN** (trained from dictionary entries of selected feature type). A handwritten stratified split keeps every label in training and exact duplicate feature records together; labels with only one distinct record are training-only. The output layer covers the full vocabulary. Immediate test metrics use the disjoint training-time split, or show `n/a` if no test examples are available.
+3. Click **Train ANN** to train on dictionary entries of the selected feature type. With complete `speaker_id` metadata, the split holds out whole speakers. Otherwise it stratifies by label and groups exact duplicate records; speakers may overlap. Both paths retain every label in training. Test metrics show `n/a` if no examples can be held out.
 4. Click **Test ANN** to reuse the exact saved held-out records and label mapping, never a new split. Changing the test-ratio control only affects future training. Dictionary reordering is safe, but adding/removing/changing usable records of the model's feature type requires restoring the experiment snapshot or retraining. See [persisted experiment details](docs/recognition/ann_recognition.md#persisted-experiment-identity).
 5. Use **Save ANN Model** / **Load ANN Model** to persist weights, normalization, vocabulary, split fingerprints, and DSP extraction settings. Models without split metadata must be retrained to enable **Test ANN**. Keep a copy of the experiment dictionary; its feature data is not embedded in the model.
 6. Record + segment a new utterance and click **Classify Selected Segment**.
