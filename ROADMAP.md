@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I y fase 4 cerradas. 5.4.4 evaluada. Próxima etapa: 5.4.5.**
+**Consolidación I, fase 4 y vocoder 5.4 cerrados. Próxima etapa: II, arquitectura.**
 El laboratorio permite escuchar, visualizar y verificar la matemática de la
 voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
 [guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
@@ -46,8 +46,8 @@ precisión de reconocimiento ni dispositivos físicos.
 
 ### Orden después de la integración
 
-1. **Cerrar 5.4 con 5.4.5**: validar la fase latente frente a 011 y registrar
-   el resultado, incluso si es negativo. No se planifica 5.4.6.
+1. **5.4 cerrada con 5.4.5**: fase latente validada como experimento.
+   Se mantiene LPC1 en la interfaz. No se planifica 5.4.6.
 2. **II. Arquitectura**: separar aplicación, DSP, reconocimiento, síntesis,
    seguimiento y experimentos por módulos. Migrar por partes con pruebas de
    paridad y sin romper rutas públicas, scripts o archivos guardados.
@@ -124,8 +124,11 @@ precisión de reconocimiento ni dispositivos físicos.
   Con la fase de 5.4 y el balance y divisor de C, se recuperaron 23/23
   pérdidas sintéticas y 13/14 reales, pero surgió otro exceso sintético.
   Sin cambio del vocoder ni de C.
-- [ ] 5.4.5: separar fase latente de sonoridad en un paquete experimental
-  autónomo, verificar paridad con 011 y evaluar aparte la protección global.
+- [x] [5.4.5: fase latente](docs/vocoder_latent_545.md). LPH1 reproduce
+  exactamente 011 en 720 señales sintéticas y 100 grabaciones de desarrollo,
+  sin bytes adicionales. La atenuación global corrige 7 y 2 excesos sin
+  cambiar aciertos de F0. Frente a 5.4: un acierto sintético más y empate
+  en desarrollo. Sin cambio de formato ni de comportamiento de la aplicación.
 
 ## Continuidad propuesta
 
