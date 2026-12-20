@@ -10,6 +10,7 @@ Desktop app for recording speech, segmenting isolated words, extracting features
   - `Indexed Proximity Recognition`
   - `ANN Recognition`
   - `HMM Persisted Recognition`
+  - [`Signal Laboratory`](docs/signal_laboratory.md): synthetic signals, PCM WAV import/export, interactive transform views and numerical checks. Independent of recognition inputs and models.
 - Record audio from microphone.
 - Segment speech with short-time methods (`energy`, `zcr`, `energy_zcr`, `entropy`).
 - Segmentation uses adaptive robust thresholds + feature smoothing + hysteresis/hangover + post-merge/min-duration cleanup.
@@ -50,6 +51,7 @@ Desktop app for recording speech, segmenting isolated words, extracting features
 - `speech_proximity.py`: proximity index abstractions, persistence, and DTW-based indexed query.
 - `dataset_tools.py`: MSWC ingestion and audio loading/resampling utilities.
 - `speech_ann.py`: from-scratch ANN (MLP) training/evaluation/inference.
+- `extraction_config.py`: shared extraction profiles, dictionary compatibility checks, and saved-model DSP dispatch.
 - `speech_hmm_persist.py`: persisted HMM bundle training/save/load/query.
 
 ## Recognition Docs
@@ -61,6 +63,7 @@ Desktop app for recording speech, segmenting isolated words, extracting features
   - `docs/recognition/proximity_indexes.md`
   - `docs/recognition/ann_recognition.md`
   - `docs/recognition/hmm_persisted.md`
+  - `docs/recognition/extraction_contract.md`
 - `dictionary_store.py`: dictionary schema creation, persistence, and lookup helpers.
 - `audio_io.py`: audio capture/playback adapter over `sounddevice`.
 
@@ -147,9 +150,9 @@ Note: the microset can be very large; keep caps for practical imports and gradua
 
 1. Open menu **Mode -> ANN Recognition**.
 2. Select feature type and ANN hyperparameters (hidden units, epochs, learning rate, test ratio).
-3. Click **Train ANN** (trained from dictionary entries of selected feature type).
-4. Click **Test ANN** to evaluate on held-out split.
-5. Use **Save ANN Model** / **Load ANN Model** for persistence.
+3. Click **Train ANN** (trained from dictionary entries of selected feature type). A handwritten stratified split keeps every label in training and exact duplicate feature records together; labels with only one distinct record are training-only. The output layer covers the full vocabulary. Immediate test metrics use the disjoint training-time split, or show `n/a` if no test examples are available.
+4. Click **Test ANN** to reuse the exact saved held-out records and label mapping, never a new split. Changing the test-ratio control only affects future training. Dictionary reordering is safe, but adding/removing/changing usable records of the model's feature type requires restoring the experiment snapshot or retraining. See [persisted experiment details](docs/recognition/ann_recognition.md#persisted-experiment-identity).
+5. Use **Save ANN Model** / **Load ANN Model** to persist weights, normalization, vocabulary, split fingerprints, and DSP extraction settings. Models without split metadata must be retrained to enable **Test ANN**. Keep a copy of the experiment dictionary; its feature data is not embedded in the model.
 6. Record + segment a new utterance and click **Classify Selected Segment**.
 
 ## HMM Persisted Recognition Mode
@@ -159,6 +162,12 @@ Note: the microset can be very large; keep caps for practical imports and gradua
 3. Click **Train Persisted HMM** to build per-label models from dictionary.
 4. Save/load bundles with **Save HMM Bundle** / **Load HMM Bundle**.
 5. Record + segment a new utterance and click **Classify Selected Segment**.
+
+### Saved DSP Settings (ANN And Persisted HMM)
+
+Both trainers reject mixed extraction profiles and save the dictionary-derived sampling rate, frame/hop lengths, pre-emphasis, window, and feature-specific parameters. The **Model DSP** label shows these settings after training/loading. Live classification uses them even if you change DSP controls afterward; sampling-rate mismatches are rejected rather than silently resampled. Segmentation still uses its normal UI settings.
+
+Incomplete legacy dictionary metadata requires confirmation before training with documented assumptions, which remain visible in saved models. Models with no saved extraction profile remain loadable but require explicit consent to use current DSP settings for each live query. Retrain from verified metadata to remove this uncertainty. See [the extraction contract and migration rules](docs/recognition/extraction_contract.md).
 
 ## Recommended Ranges (UI Labels)
 
@@ -183,3 +192,30 @@ The app writes `speech_dictionary.json` in the project root.
 - Recognition supports current entries and older legacy MFCC-only entries.
 
 Each entry stores metadata, `feature_type`, spectrogram, selected feature matrix, and extraction settings (including pre-emphasis).
+
+### Dictionary Safety
+
+- Saves write a temporary file in the dictionary's directory, flush and sync it, then atomically replace the destination. Failed writes leave the previous dictionary unchanged.
+- Existing file permissions and legacy MFCC entries are preserved.
+- A missing file is treated as a new dictionary. An empty, truncated, non-UTF-8, or invalid file raises `DictionaryCorruptionError`; saving and importing will not overwrite it. The UI displays an error instead of reporting success.
+- Recovery accepts a complete JSON array of entry objects followed by stray trailing text. It does not guess missing brackets or salvage incomplete arrays. Back up damaged files before repairing them or restoring a known-good copy.
+- A hard process exit can leave a hidden `.speech_dictionary.json.*.tmp` file. It is never loaded as the dictionary; ordinary failure paths remove their temporary files.
+- Atomic replacement prevents partially published JSON; it does not coordinate concurrent writers. Run only one dictionary-writing app/import process at a time.
+
+## Regression Tests
+
+With the project dependencies installed, run:
+
+```bash
+QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s tests -v
+```
+
+These tests use temporary dictionaries and synthetic audio, not your real dictionary or MSWC folder. They cover corruption handling, serialization/write/sync/replace failures, process exit during a write, legacy compatibility, MSWC ingestion, and UI error handling.
+
+ANN regression tests cover complete-vocabulary output sizing, class-preserving splits, singleton and duplicate handling, persisted held-out membership and label encoding, save/load metric reproduction, dictionary reordering/change detection, legacy models, and UI reporting when test samples are unavailable. No machine-learning libraries are used for the splitter or ANN.
+
+Extraction-contract tests cover MFCC/Bark/LPC/wavelet profile recovery, custom feature parameters, mixed-profile rejection, sampling-rate and width checks, legacy assumptions, model persistence, and model-owned UI query extraction.
+
+Continuous-HMM regression tests also check pooled posterior-weighted variance, zero occupancy, large-offset numerical stability, online recognition, and persisted model round-trips. Existing continuous bundles must be retrained and saved to use the corrected variance calculation; their file format and stored features are unchanged. See [the HMM training guide](docs/recognition/hmm_online.md#continuous-gaussian-updates-from-scratch).
+
+Continuous-HMM likelihoods and training posteriors are now calculated directly in log space using handwritten log-sum-exp. Regression tests compare them with independent state-path enumeration and cover underflowing emissions and long 15-dimensional queries. Loaded bundles immediately use the corrected scorer; retrain and save models to replace parameters learned by the earlier trainer. See [the log-domain implementation guide](docs/recognition/hmm_online.md#continuous-likelihood-and-posteriors-in-log-space).

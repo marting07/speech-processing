@@ -2,30 +2,43 @@
 
 ## Purpose
 
-PyQt6 desktop app for speech recording, segmentation, feature extraction, and recognition with DTW/HMM backends plus Kalman speech-following mode.
+PyQt6 desktop app for speech recording, segmentation, feature extraction, and isolated-word recognition with multiple backends: DTW, online HMM, indexed proximity search, ANN, persisted HMM, plus Kalman speech-following mode.
 
 ## File Map
 
 - UI and mode routing: `speech_recognition_app.py`
 - DSP and feature extraction: `speech_dsp.py`
-- Recognition backends: `speech_hmm.py`
+- Online HMM backends: `speech_hmm.py`
+- Indexed proximity backends + persistence: `speech_proximity.py`
+- ANN backend (from scratch): `speech_ann.py`
+- Persisted HMM backend: `speech_hmm_persist.py`
+- Dataset import tooling (MSWC -> dictionary): `dataset_tools.py`
 - Dictionary persistence/schema helpers: `dictionary_store.py`
 - Audio I/O adapter: `audio_io.py`
 - Dictionary data: `speech_dictionary.json`
+- Local dataset root: `mswc_microset/`
+- Recognition system docs: `docs/recognition/`
 
 ## Run
 
 - `python3 speech_recognition_app.py`
+- `python3 -m py_compile speech_recognition_app.py speech_dsp.py speech_hmm.py speech_proximity.py speech_ann.py speech_hmm_persist.py dataset_tools.py dictionary_store.py audio_io.py`
 
 ## Current Workflow Decisions
 
 - Mode switch is menu-driven:
   - `Speech Recognition`
   - `Kalman Speech Following`
+  - `Indexed Proximity Recognition`
+  - `ANN Recognition`
+  - `HMM Persisted Recognition`
 - Recognition backends supported in UI:
   - `dtw`
   - `hmm-discrete`
   - `hmm-continuous`
+- Indexed proximity mode uses candidate filtering via chosen index (`bktree`, `fqt`, `fixed_height_fqt`, `permutation`, `lsh`) and DTW for final ranking.
+- `Import MSWC -> Dictionary (MFCC)` expects dataset under `mswc_microset/`; use language/per-label/language caps for controlled ingest.
+- ANN and Persisted HMM training buttons operate on dictionary entries (filtered by selected feature type), not directly on raw dataset folders.
 - Segment selection strategy is explicit:
   - `manual`
   - `auto-best` (default for save/compare automation flows)
@@ -51,3 +64,4 @@ PyQt6 desktop app for speech recording, segmentation, feature extraction, and re
 
 - Keep backward compatibility with existing entries in `speech_dictionary.json` (including legacy MFCC-only records).
 - New saves should continue to include extraction settings and selected feature matrices alongside spectrogram metadata.
+- `dictionary_store.py` now recovers gracefully from partially written JSON tails to reduce import/training interruptions after interrupted writes.
