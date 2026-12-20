@@ -149,6 +149,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         synthesis.addAction("PSOLA pitch and duration...").triggered.connect(self.show_psola)
         enhancement = self.menuBar().addMenu("Enhancement")
         enhancement.addAction("Spectral subtraction...").triggered.connect(self.show_subtraction)
+        enhancement.addAction("Wiener comparison...").triggered.connect(self.show_wiener)
         self.setCentralWidget(self.workspace)
         self.mode_stack = self.workspace.stack
         for index, (_, _, route) in enumerate(MODES[:5]):
@@ -161,6 +162,13 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         available = self.screen().availableGeometry()
         self.resize(min(1220, available.width()-40), min(830, available.height()-70))
         self.plot_waveform()
+
+    def show_wiener(self):
+        from .wiener_dialog import WienerDialog
+
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        WienerDialog(self.session, self).open()
 
     def show_subtraction(self):
         from .subtraction_dialog import SubtractionDialog

@@ -152,6 +152,21 @@ inputs. Switching source, noise, level or rule stops playback. Closing
 does not save or replace audio, segments, features or recognition defaults.
 See [method and evidence](enhancement_61.md).
 
+## Wiener comparison
+
+Open **Enhancement → Wiener comparison...**. This optional offline view
+uses the same [sources and calibration](#spectral-subtraction) as 6.1.
+Choose **Wiener**, **Magnitude** or **Power** under **Rule**. Switching
+rules reuses all three results, the amplitude scale and playback gain.
+The gain map shows what the selected method retains, not input energy.
+
+For a synthetic vowel, compare **SNR change** (higher is better) and
+**Voice error** (lower is better). The latter measures how much the
+estimated mask changes the clean component. For a session, the first
+400 ms must contain noise only. There is no clean reference, so neither
+metric is available. No filter is applied to the recognizer or saved
+recording. See [paired results and limitations](wiener_62.md).
+
 ## Shared audio session
 
 1. In a main mode use **Example**, **Record** or **Open WAV**. The header

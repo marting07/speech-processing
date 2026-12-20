@@ -82,6 +82,10 @@ subtraction on [paired synthetic mixtures](docs/enhancement_61.md) or a
 session copy with 400 ms of noise alone at the start. It never changes
 the input to recognition.
 
+**Enhancement → Wiener comparison...** compares [local Wiener filtering](docs/wiener_62.md)
+with both subtraction rules on one input. Synthetic examples show SNR
+change and voice distortion; recordings have no clean reference.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)

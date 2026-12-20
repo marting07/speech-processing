@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I–IV y síntesis hasta 5.7 integradas. Escucha humana pendiente.
-6.1 validada localmente, pendiente de integración.**
+**Consolidación I–IV, síntesis hasta 5.7 y 6.1 integradas. Escucha humana
+pendiente. 6.2 validada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -129,8 +129,7 @@ precisión de reconocimiento ni dispositivos físicos.
 ### Orden después de la etapa IV
 
 Completar la escucha humana pendiente de síntesis en paralelo. Tras integrar
-6.1, comparar el filtro de Wiener con las dos reglas de sustracción usando
-los mismos pares y separando ruido residual de distorsión.
+6.2, avanzar a 6.3 (LMS con referencia de ruido sincronizada).
 Después continuar con el resto de las fases 6 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
@@ -249,10 +248,21 @@ implementación y dejar las preguntas no críticas en pendientes.
   12/12 objetivos globales y dos CSV idénticos. Magnitud redujo más ruido
   con mayor error vocal y seis regresiones. Sin resultados de reconocimiento.
   883 pruebas locales y paridad con `aca5828` y `0d8ed76`.
-- [ ] **Integración de 6.1.** Revisar `codex/spectral-subtraction-6-1`,
-  comprobar CI y esperar aprobación antes de fusionar.
-- [ ] **6.2: Wiener.** Definir estimación de señal y ruido sin acceso a
-  la voz limpia. Comparar contra 6.1 sin modificar el panel ni sus controles.
+- [x] **Integración de 6.1.** [PR #20](https://github.com/marting07/speech-processing/pull/20)
+  tras revisión, reproducción exacta del CSV, 11 pruebas específicas y
+  [CI](https://github.com/marting07/speech-processing/actions/runs/50656187559).
+  El merge `d72e522` conserva el árbol de `d61ac4d`.
+- [x] [6.2: Wiener espectral](docs/wiener_62.md). Sin acceso a voz limpia
+  al filtrar. Mejora de SNR en 1.440/1.440 mezclas frente a paso directo
+  y potencia, y en 1.024/1.440 frente a magnitud. Mayor error vocal mediano
+  que potencia. Reproducción de 6.1 y dos ejecuciones idénticas de 6.2.
+  893 pruebas locales. Sin inferencias perceptivas ni de reconocimiento.
+- [ ] **Integración de 6.2.** Revisar `codex/wiener-6-2`, verificar CI y
+  obtener aprobación antes de fusionar.
+- [ ] **6.3: LMS.** Definir un panel de cancelación adaptativa con una
+  referencia sincronizada correlacionada con el ruido, no una copia de la
+  interferencia. Separar convergencia, ruido residual y distorsión de voz.
+  No confundir la referencia adicional con la calibración de 6.1 y 6.2.
 
 ## Continuidad propuesta
 
