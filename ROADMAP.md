@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Fase 4 cerrada. Etapa 5.4.2 evaluada. Próxima propuesta: 5.4.3, sonoridad en el ataque.**
+**Fase 4 cerrada. Etapa 5.4.3 evaluada. Próxima propuesta: 5.4.4, diagnóstico de la salida de C.**
 El laboratorio permite escuchar, visualizar y verificar la matemática de la
 voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
 [guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
@@ -70,8 +70,12 @@ parámetros ni resultados. Las fases futuras son propuestas, no entregas.
   variantes eliminaron los excesos sin perder aciertos de F0. La global
   conservó los cambios relativos de nivel; la local atenuó menos. No se
   modificó el vocoder 5.4 ni la reproducción.
-- [ ] 5.4.3: estudiar la anticipación de sonoridad durante el ataque sin
-  retrasar el inicio vocálico bajo ruido. Conservar 5.4 como referencia.
+- [x] [5.4.3: sonoridad en el ataque](docs/vocoder_onset_543.md).
+  C eliminó 241 anticipaciones sin retrasar las vocales sintéticas, pero
+  perdió aciertos netos de F0 en la salida e introdujo dos excesos nuevos.
+  Ninguna variante sustituye a 5.4.
+- [ ] 5.4.4: mantener C y 5.4 congeladas y aislar los cambios de fase,
+  fundido e historial del filtro en las discrepancias de F0 y amplitud.
 
 ## Continuidad propuesta
 
