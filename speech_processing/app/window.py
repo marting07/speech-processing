@@ -7,9 +7,9 @@ import time
 from typing import List, Tuple, Optional
 
 import numpy as np
-import matplotlib.pyplot as plt
 
 from .pages import DesktopPages
+from .workspace import MODES, Workspace
 from .widgets import (
     QtWidgets, QAction, QTimer, QApplication, QMainWindow, QWidget, QPushButton,
     QHBoxLayout, QVBoxLayout, QComboBox, QLabel, QInputDialog, QMessageBox,
@@ -107,56 +107,19 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
 
     def init_ui(self):
         """Initialize all GUI components with mode switching."""
-        central = QWidget()
-        self.setCentralWidget(central)
-        root_layout = QVBoxLayout(central)
-
-        self.mode_stack = QStackedWidget()
-        root_layout.addWidget(self.mode_stack)
-
-        recognition_page = QWidget()
-        kalman_page = QWidget()
-        proximity_page = QWidget()
-        ann_page = QWidget()
-        hmm_page = QWidget()
-        self.mode_stack.addWidget(recognition_page)
-        self.mode_stack.addWidget(kalman_page)
-        self.mode_stack.addWidget(proximity_page)
-        self.mode_stack.addWidget(ann_page)
-        self.mode_stack.addWidget(hmm_page)
-
-        self._build_recognition_page(recognition_page)
-        self._build_kalman_page(kalman_page)
-        self._build_proximity_page(proximity_page)
-        self._build_ann_page(ann_page)
-        self._build_hmm_persist_page(hmm_page)
-
-        mode_menu = self.menuBar().addMenu("Mode")
-        rec_action = QAction("Speech Recognition", self)
-        rec_action.triggered.connect(self._switch_to_recognition)
-        mode_menu.addAction(rec_action)
-        kalman_action = QAction("Kalman Speech Following", self)
-        kalman_action.triggered.connect(self._switch_to_kalman)
-        mode_menu.addAction(kalman_action)
-        prox_action = QAction("Indexed Proximity Recognition", self)
-        prox_action.triggered.connect(self._switch_to_proximity)
-        mode_menu.addAction(prox_action)
-        ann_action = QAction("ANN Recognition", self)
-        ann_action.triggered.connect(self._switch_to_ann)
-        mode_menu.addAction(ann_action)
-        hmm_p_action = QAction("HMM Persisted Recognition", self)
-        hmm_p_action.triggered.connect(self._switch_to_hmm_persist)
-        mode_menu.addAction(hmm_p_action)
-        self.signal_lab = None
-        mode_menu.addAction("Signal Laboratory", self._switch_to_signal_lab)
-        self.formant_results = None
-        mode_menu.addAction("Formant validation 4.12", self._switch_to_formant_results)
-        self.lpc_lab = None
-        mode_menu.addAction("LPC Analysis and Synthesis", self._switch_to_lpc_lab)
-        self.glottal_lab = None
-        mode_menu.addAction("Glottal Excitation", self._switch_to_glottal_lab)
-        self.vocoder_lab = None
-        mode_menu.addAction("LPC Vocoder", self._switch_to_vocoder_lab)
+        self.workspace = Workspace(self)
+        self.setCentralWidget(self.workspace)
+        self.mode_stack = self.workspace.stack
+        for index, (_, _, route) in enumerate(MODES[:5]):
+            page = QWidget(objectName="original")
+            page.setProperty("route", index)
+            getattr(self, "_build_" + route + "_page")(page)
+            self.mode_stack.addWidget(page)
+        for _, _, route in MODES[5:]:
+            setattr(self, route, None)
+        available = self.screen().availableGeometry()
+        self.resize(min(1220, available.width()-40), min(830, available.height()-70))
+        self.plot_waveform()
 
     def _switch_to_vocoder_lab(self):
         if self.rt_running:
@@ -164,6 +127,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         if self.vocoder_lab is None:
             from signal_lab.vocoder_view import VocoderLab
             self.vocoder_lab = VocoderLab(lambda: (self.audio_data, self.fs))
+            self.vocoder_lab.setProperty("route", 9)
             self.mode_stack.addWidget(self.vocoder_lab)
         self.mode_stack.setCurrentWidget(self.vocoder_lab)
 
@@ -173,6 +137,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         if self.glottal_lab is None:
             from signal_lab.glottal_view import GlottalLab
             self.glottal_lab = GlottalLab(lambda: (self.audio_data, self.fs))
+            self.glottal_lab.setProperty("route", 8)
             self.mode_stack.addWidget(self.glottal_lab)
         self.mode_stack.setCurrentWidget(self.glottal_lab)
 
@@ -182,6 +147,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         if self.lpc_lab is None:
             from signal_lab.lpc_synthesis_view import SynthesisLab
             self.lpc_lab = SynthesisLab(lambda: (self.audio_data, self.fs))
+            self.lpc_lab.setProperty("route", 7)
             self.mode_stack.addWidget(self.lpc_lab)
         self.mode_stack.setCurrentWidget(self.lpc_lab)
 
@@ -195,6 +161,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
             except (OSError, ValueError, KeyError) as exc:
                 QtWidgets.QMessageBox.warning(self, "Formant validation", str(exc))
                 return
+            self.formant_results.setProperty("route", 6)
             self.mode_stack.addWidget(self.formant_results)
         self.mode_stack.setCurrentWidget(self.formant_results)
 
@@ -204,6 +171,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         if self.signal_lab is None:
             from signal_lab.page import SignalLab
             self.signal_lab = SignalLab()
+            self.signal_lab.setProperty("route", 5)
             self.mode_stack.addWidget(self.signal_lab)
         self.mode_stack.setCurrentWidget(self.signal_lab)
 
@@ -263,6 +231,8 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
             self.rt_stream.start()
             self._reset_realtime_kalman_buffers()
             self.rt_running = True
+            for button in self.input_buttons + (self.run_kalman_btn, self.play_kalman_source_btn):
+                button.setEnabled(False)
             self.rt_timer.start()
             self.start_rt_kalman_btn.setEnabled(False)
             self.stop_rt_kalman_btn.setEnabled(True)
@@ -284,6 +254,8 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
                 pass
             self.rt_stream = None
         self.rt_running = False
+        for button in self.input_buttons + (self.run_kalman_btn, self.play_kalman_source_btn):
+            button.setEnabled(True)
         self.start_rt_kalman_btn.setEnabled(True)
         self.stop_rt_kalman_btn.setEnabled(False)
         self.kalman_status_label.setText("Live Kalman stopped.")
@@ -311,14 +283,14 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         self.kalman_ax.clear()
         self.kalman_ax.plot(self.rt_time, self.rt_measured, label="Measured Energy", color="tab:blue", alpha=0.7)
         self.kalman_ax.plot(self.rt_time, self.rt_estimated, label="Kalman Estimate", color="tab:red", linewidth=2.0)
-        self.kalman_ax.set_title(f"Kalman Speech Following (Live) - Confidence {self.rt_confidence:.1f}%")
+        self.kalman_ax.set_title("Live energy tracking")
         self.kalman_ax.set_xlabel("Time (s)")
         self.kalman_ax.set_ylabel("Normalized Energy")
         self.kalman_ax.grid(True, alpha=0.2)
         self.kalman_ax.legend(loc="upper right")
         self.kalman_canvas.draw()
         self.kalman_status_label.setText(
-            f"Live Kalman running: {len(self.rt_estimated)} frames, confidence {self.rt_confidence:.1f}%."
+            f"Live Kalman: {len(self.rt_estimated)} frames. Innovation stability: {self.rt_confidence:.1f}%."
         )
 
     def toggle_advanced_params(self, expanded: bool):
@@ -327,6 +299,13 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         self.advanced_toggle_btn.setText(
             "Hide Advanced Parameters" if expanded else "Show Advanced Parameters"
         )
+        if expanded:
+            # Wait for the scroll area to account for the newly visible rows.
+            QTimer.singleShot(0, self._reveal_parameters)
+
+    def _reveal_parameters(self):
+        if self.params_group.isVisible():
+            self.workspace.viewport.ensureWidgetVisible(self.params_group)
 
     def _current_params(self) -> dict:
         """Read current DSP/segmentation parameters from UI controls."""
@@ -509,11 +488,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
             feature_type=self.prox_feature_combo.currentText(),
             index_type=self.prox_index_combo.currentText(),
         )
-        self.prox_ax.clear()
-        self.prox_ax.set_title("LSH Alignment Constellation")
-        self.prox_ax.set_xlabel("Alignment Position")
-        self.prox_ax.set_ylabel("Feature Row")
-        self.prox_canvas.draw()
+        self._refresh_preview()
         self.prox_status_label.setText(
             f"Initialized empty index ({manager.index_type}, feature={manager.feature_type})."
         )
@@ -1062,6 +1037,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
     def _select_audio_for_view(self) -> np.ndarray:
         """Select whole recording or one detected segment for visualization."""
         if self.audio_data.size == 0:
+            self.status_label.setText("Record, open a WAV or load the example first.")
             return np.array([])
         if not self.segments:
             return self.audio_data
@@ -1200,6 +1176,21 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         except AudioIOError as exc:
             QMessageBox.critical(self, "Playback Error", str(exc))
 
+    def _show_matrix(self, matrix, button, title, ylabel, cmap):
+        """Keep all transforms in the waveform pane and discard the old color bar."""
+        self.figure.clear()
+        self.ax = self.figure.add_subplot(111)
+        image = self.ax.imshow(matrix, origin="lower", aspect="auto", cmap=cmap)
+        self.ax.set(title=title, xlabel="Frame", ylabel=ylabel)
+        self.figure.colorbar(image, ax=self.ax)
+        self.active_view = button
+        self._mark_view()
+        self.canvas.draw_idle()
+
+    def _mark_view(self):
+        for button in self.view_buttons:
+            button.setChecked(button is self.active_view)
+
     def show_spectrogram_view(self):
         """Display spectrogram for selected audio."""
         params = self._current_params()
@@ -1216,14 +1207,8 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         if spec.size == 0:
             QMessageBox.information(self, "No data", "Not enough audio for spectrogram.")
             return
-        plt.figure("Spectrogram")
-        plt.imshow(20 * np.log10(spec.T + 1e-12), origin="lower", aspect="auto", cmap="magma")
-        plt.title("Spectrogram (dB)")
-        plt.xlabel("Frame")
-        plt.ylabel("Frequency bin")
-        plt.colorbar()
-        plt.tight_layout()
-        plt.show()
+        self._show_matrix(20 * np.log10(spec.T + 1e-12), self.show_spec_btn,
+                          "Spectrogram (dB)", "Frequency bin", "magma")
 
     def show_cepstrogram_view(self):
         """Display cepstrogram for selected audio."""
@@ -1241,14 +1226,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         if cep.size == 0:
             QMessageBox.information(self, "No data", "Not enough audio for cepstrogram.")
             return
-        plt.figure("Cepstrogram")
-        plt.imshow(cep.T, origin="lower", aspect="auto", cmap="viridis")
-        plt.title("Cepstrogram")
-        plt.xlabel("Frame")
-        plt.ylabel("Quefrency bin")
-        plt.colorbar()
-        plt.tight_layout()
-        plt.show()
+        self._show_matrix(cep.T, self.show_cep_btn, "Cepstrogram", "Quefrency bin", "viridis")
 
     def show_wavelet_view(self):
         """Display wavelet scalogram-like diagram for selected audio."""
@@ -1268,14 +1246,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         if feats.size == 0:
             QMessageBox.information(self, "No data", "Not enough audio for wavelet diagram.")
             return
-        plt.figure("Wavelet Diagram")
-        plt.imshow(feats.T, origin="lower", aspect="auto", cmap="plasma")
-        plt.title("Wavelet Scalogram (Frame-Scale Energy)")
-        plt.xlabel("Frame")
-        plt.ylabel("Scale index")
-        plt.colorbar()
-        plt.tight_layout()
-        plt.show()
+        self._show_matrix(feats.T, self.show_wavelet_btn, "Wavelet scalogram", "Scale index", "plasma")
 
     def synthesize_lpc_audio(self):
         """Synthesize speech from selected audio using LPC analysis-synthesis."""
@@ -1323,6 +1294,37 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
             pass
         super().closeEvent(event)
 
+    def _replace_input(self, samples, source):
+        if samples.ndim != 1 or not samples.size or not np.isfinite(samples).all():
+            raise ValueError("Expected finite mono audio.")
+        self.audio_data = samples
+        self.segments = []
+        self.lpc_synth_audio = np.array([])
+        self.status_label.setText(f"{source}  |  {len(samples)/self.fs:.2f} s at {self.fs} Hz")
+        self.plot_waveform()
+
+    def open_wav(self):
+        from signal_lab.formants import analysis_audio
+        from signal_lab.sources import load_wav
+
+        path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Open recording", "", "PCM WAV (*.wav *.WAV)")
+        if not path:
+            return
+        try:
+            audio = load_wav(path)
+            self._replace_input(analysis_audio(audio.samples, audio.fs), "WAV imported")
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "WAV import", str(exc))
+
+    def load_example(self):
+        from signal_lab.controlled_speech import Condition, synthesize
+
+        first = synthesize(Condition("a", "frication", 1., 115, 1., 0), 470001)
+        second = synthesize(Condition("i", "burst", 1., 205, 1., 0), 470002)
+        gap = np.zeros(self.fs // 2)
+        samples = np.concatenate((gap[:1600], first, gap, second, gap[:1600]))
+        self._replace_input(.8*samples/np.max(np.abs(samples)), "Synthetic example")
+
     def record_audio(self):
         """Record audio from the microphone and plot the waveform."""
         if not is_available():
@@ -1334,14 +1336,12 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
             recording = record_audio(self.fs, self.record_duration)
             if recording.ndim != 1 or recording.size == 0 or not np.isfinite(recording).all():
                 raise AudioIOError("Recording did not contain valid mono audio.")
-            self.audio_data = recording
-            self.segments = []
-            self.lpc_synth_audio = np.array([])
-            self.status_label.setText(f"Recorded {len(self.audio_data)/self.fs:.2f} seconds of audio.")
-            self.plot_waveform()
+            SpeechRecognitionApp._replace_input(self, recording, "Recorded")
         except AudioIOError as exc:
+            self.status_label.setText("Recording failed. Input unchanged.")
             QMessageBox.critical(self, "Recording Error", str(exc))
         except Exception as exc:
+            self.status_label.setText("Recording failed.")
             QMessageBox.critical(self, "Recording Error", str(exc))
 
     def play_audio(self):
@@ -1389,24 +1389,62 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         except Exception as exc:
             QMessageBox.critical(self, "Playback Error", str(exc))
 
+    def _show_waveform(self):
+        self.figure.clear()
+        self.ax = self.figure.add_subplot(111)
+        self.active_view = self.waveform_btn
+        self._mark_view()
+        self._draw_input(self.ax)
+        self.canvas.draw_idle()
+
     def plot_waveform(self):
-        """Plot the current audio waveform and segmentation marks."""
-        self.ax.clear()
-        if self.audio_data.size == 0:
-            self.ax.set_title("No audio recorded")
+        """Refresh all input-dependent plots after replacement or segmentation."""
+        self._show_waveform()
+        n = len(self.audio_data)
+        count = len(self.segments)
+        self.workspace.summary.setText(
+            f"{self.fs} Hz   /   {n/self.fs:.2f} s   /   {count} segment{'s' if count != 1 else ''}"
+        )
+        for index in (3, 4):
+            preview = self.mode_stack.widget(index).preview
+            preview.figure.clear()
+            self._draw_input(preview.figure.add_subplot(111))
+            preview.draw_idle()
+        self._refresh_preview()
+        if not self.rt_running:
+            self.kalman_ax.clear()
+            self._draw_input(self.kalman_ax)
+            self.kalman_canvas.draw_idle()
+            self.kalman_status_label.setText(
+                "Input waveform. Choose a source and run the demo, or start live tracking."
+            )
+
+    def _refresh_preview(self):
+        self.prox_ax.clear()
+        if self.prox_index_combo.currentText() == "lsh":
+            self.prox_ax.set_axis_off()
+            self.prox_ax.text(.5, .5, "Query an LSH index to see the alignment.",
+                              transform=self.prox_ax.transAxes, ha="center", color="#395863")
         else:
-            t = np.arange(len(self.audio_data)) / self.fs
-            self.ax.plot(t, self.audio_data, color="blue")
-            self.ax.set_title("Waveform")
-            self.ax.set_xlabel("Time (s)")
-            self.ax.set_ylabel("Amplitude")
+            self._draw_input(self.prox_ax)
+        self.prox_canvas.draw_idle()
+
+    def _draw_input(self, axes):
+        n = len(self.audio_data)
+        if not n:
+            axes.set_axis_off()
+            axes.text(.5, .57, "No audio loaded", transform=axes.transAxes,
+                      ha="center", color="#173d48", fontsize=15, weight="bold")
+            axes.text(.5, .40, "Record, open a PCM WAV or try the example.",
+                      transform=axes.transAxes, ha="center", color="#46616b", fontsize=10)
+        else:
+            axes.plot(np.arange(n)/self.fs, self.audio_data, color="#106c73", linewidth=.85)
+            axes.set(xlabel="Time (s)", ylabel="Amplitude", xlim=(0, n/self.fs))
+            axes.grid(True, color="#dce6e8", linewidth=.6)
             for start, end in self.segments:
-                start_t = start / self.fs
-                end_t = end / self.fs
-                self.ax.axvspan(start_t, end_t, facecolor="orange", alpha=0.2)
-                self.ax.axvline(start_t, color="red", linestyle="--")
-                self.ax.axvline(end_t, color="green", linestyle="--")
-        self.canvas.draw()
+                axes.axvspan(start/self.fs, end/self.fs, facecolor="#efb341", alpha=.22)
+                for edge in (start, end):
+                    axes.axvline(edge/self.fs, color="#b86a14", linestyle="--", linewidth=1)
 
     def segment_audio(self):
         """Run segmentation on the recorded audio using the selected method."""
@@ -1429,6 +1467,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
                 fricative_band_low_hz=params["fricative_band_low_hz"],
             )
             if not self.segments:
+                self.status_label.setText("No segments detected.")
                 QMessageBox.information(self, "Segmentation", "No segments detected.")
             else:
                 self.status_label.setText(f"Detected {len(self.segments)} segment(s).")
@@ -1550,9 +1589,6 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         start, end = self.segments[selected_idx]
         segment_samples = self.audio_data[start:end]
 
-        self.status_label.setText("Comparing selected segment...")
-        self.repaint()
-
         params = self._current_params()
         feature_type = self.feature_combo.currentText()
         try:
@@ -1575,15 +1611,19 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
             return
 
         backend = self.recognition_backend_combo.currentText()
+        self.status_label.setText("Comparing selected segment...")
+        self.repaint()
         best_label, best_distance = compare(records, query_features, feature_type, backend, params)
 
         if best_label is None:
+            self.status_label.setText(f"No comparable {feature_type} entries.")
             QMessageBox.information(
                 self,
                 "No match",
                 f"No comparable entries found for feature type '{feature_type}'.",
             )
         else:
+            self.status_label.setText(f"Closest match: {best_label} ({backend})")
             QMessageBox.information(
                 self,
                 "Recognition Result",

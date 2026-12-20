@@ -17,7 +17,7 @@ and [recognition guides](docs/recognition/README.md).
   - [`LPC Analysis and Synthesis`](docs/lpc_synthesis_52.md): compare and play the original, continuous residual and reconstruction on one time axis. Try a generated vowel, PCM WAV or recording snapshot. Toggle 16-bit residual and click **Apply settings** to inspect quantization error. Separate from **Synthesize LPC**.
   - [`Glottal Excitation`](docs/glottal_53.md): compare the residual, fractional impulse train, Rosenberg pulse and mixed source through the same LPC filters. Adjust target pitch and noise, then listen to each excitation or its filtered output.
   - [`LPC Vocoder`](docs/vocoder_54.md): estimate pitch, voicing and energy from a synthetic example, PCM WAV or recording snapshot. Compare the input and parameter-only reconstruction before and after adaptive level control. No residual is sent to the decoder.
-- Record audio from microphone.
+- Record audio from the microphone, open a PCM WAV or generate a synthetic example.
 - Segment speech with short-time methods (`energy`, `zcr`, `energy_zcr`, `entropy`).
 - Segmentation uses adaptive robust thresholds + feature smoothing + hysteresis/hangover + post-merge/min-duration cleanup.
 - Fricative onsets are handled with high-band energy cues plus onset pre-roll to better keep starts like Spanish `s` (`seis`, `siete`).
@@ -109,16 +109,29 @@ python3 speech_recognition_app.py
 
 ## Basic Workflow
 
-1. Click **Record**.
-2. Click **Segment** (select segmentation method if needed).
-3. Use **Clear Segments** to remove segmentation markers and re-run if needed.
-4. Optionally inspect **Show Spectrogram** / **Show Cepstrogram**.
-5. Optionally inspect **Show Wavelet**.
-6. Optionally run **Synthesize LPC** then **Play LPC**.
-7. Choose **Features** (`mfcc`/`bark`/`lpc`/`wavelet`) and **Segment pick** (`manual` or `auto-best`), then click **Save Segment** and enter a label.
-8. Repeat to build dictionary entries.
-9. Select **Recognition backend** (`dtw`, `hmm-discrete`, `hmm-continuous`).
-10. Use the same **Features** mode and click **Compare** to match a segment against dictionary entries.
+Choose a mode from the sidebar, the compact selector in a narrow window, or
+the **Mode** menu. Recognition, Kalman, proximity, ANN and persisted HMM
+share the input and segment boundaries. The five laboratory pages retain
+their own controls and don't replace that input.
+
+**Try it without a microphone:** in **Speech Recognition**, click **Example**,
+then **Segment** with the default settings. Expect two highlighted regions.
+Choose **Spectrogram** and select **Whole recording**. Switch between
+**Cepstrogram**, **Wavelet** and **Waveform** in the same pane. This is
+synthetic audio for testing the interface, not a recognition benchmark.
+
+1. Click **Record** or **Open WAV**. WAV accepts mono/stereo integer PCM,
+   8–48 kHz, up to 30 seconds and 12 MB. Audio is converted to mono at 8 kHz.
+   Successful replacement clears segments and previous LPC synthesis. No
+   dictionary entry is created automatically.
+2. Choose **Segmentation** and click **Segment**. To retry, use **Clear Segments**;
+   **Show Advanced Parameters** exposes presets and DSP settings.
+3. Optionally run **Synthesize LPC** then **Play LPC**.
+4. Choose **Feature** (`mfcc`/`bark`/`lpc`/`wavelet`) and **Segment selection**
+   (`manual` or `auto-best`), then click **Save Segment** and enter a label.
+5. Repeat to build dictionary entries.
+6. Record or import a query and segment it. Choose the same **Feature**, select
+   **Backend** (`dtw`, `hmm-discrete`, `hmm-continuous`) and click **Compare**.
 
 ## Kalman Following Mode
 
@@ -129,7 +142,7 @@ python3 speech_recognition_app.py
    - Measurement noise `R` (recommended `1e-3` to `1e-1`)
 4. Click **Run Kalman Demo** for offline analysis of selected audio.
 5. Or click **Start Live** to track microphone energy in real time, then **Stop Live**.
-6. In live mode, confidence is shown as a percentage based on the rolling innovation stability.
+6. **Innovation stability** summarizes recent tracking residuals, not a probability of correct recognition. Leaving this mode stops live capture.
 7. Optional: **Play Source**.
 
 ## Indexed Proximity Recognition Mode
@@ -144,11 +157,11 @@ python3 speech_recognition_app.py
 6. Record + segment an utterance in recognition mode, then click **Query Indexed Recognition**.
 7. Distances are always computed with **DTW** on candidate matches.
 8. For `lsh`, the plot renders an alignment constellation image by feature row.
-9. Use **Index Stats** panel to monitor indexed items/labels, feature dimensions, estimated memory, and latest build/load/query timings.
+9. Open **Index statistics** to monitor indexed items/labels, feature dimensions, estimated memory, and latest build/load/query timings.
 
 ### MSWC Import (Inside Proximity Mode)
 
-1. Ensure dataset folder exists at `mswc_microset/` in project root.
+1. Ensure the dataset folder exists at `mswc_microset/` in the project root and expand **MSWC import settings**.
 2. Select language (`es`, `en`, `es+en`).
 3. Set `MSWC max per label` (`0` means all per label).
 4. Set `MSWC max/language` (`0` means no language cap).

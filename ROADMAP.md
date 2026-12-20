@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Etapa II implementada y validada localmente. Pendiente de revisión e integración.**
+**Etapa II integrada. Etapa III validada localmente, pendiente de revisión e integración.**
 El laboratorio permite escuchar, visualizar y verificar la matemática de la
 voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
 [guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
@@ -57,16 +57,28 @@ precisión de reconocimiento ni dispositivos físicos.
   cruzadas con diccionario sintético, ANN, dos HMM y cinco tipos de índice.
 - [x] Verificar 804 pruebas en la base, 812 en la rama modular, la auditoría
   matemática y la cadena de controles del laboratorio hasta 5.4.5.
-- [ ] Revisar e integrar la rama `codex/modular-architecture-stage-ii`
-  tras confirmar CI. No cerrar la etapa por la sola publicación del PR.
+- [x] Integrar el [PR #10](https://github.com/marting07/speech-processing/pull/10)
+  en `main` tras confirmar CI. El merge `9c1eb21` conserva el árbol de `409abd8`.
 
-### Orden después de la etapa II
+### III. Interfaz de escritorio
 
-1. **III. Interfaz**: consolidar navegación y controles comunes; verificar los
-   diez modos y los recorridos de grabación, importación y análisis.
-2. Retomar la fase 5 (síntesis cepstral, fase y PSOLA) y seguir con 6 a 9.
-   Para nuevas etapas, limitar a tres las iteraciones posteriores a la
-   implementación y dejar las preguntas no críticas en pendientes.
+- [x] Unificar la navegación de los diez modos y conservar el menú y la
+  carga diferida del laboratorio. Comprobar ventanas compactas y amplias.
+- [x] Compartir grabación, WAV, ejemplo, reproducción y segmentación entre
+  los cinco modos principales. Integrar las vistas de análisis en un panel.
+  [Recorrido sin micrófono](README.md#basic-workflow).
+- [x] Añadir [seis pruebas de escritorio](tests/test_desktop_workspace.py):
+  captura simulada, navegación, importación segura, análisis, persistencia
+  temporal y comparación. 818 pruebas locales; 24 salidas idénticas y
+  cuatro cruces de escritura/lectura compatibles con la etapa II.
+- [ ] Revisar e integrar `codex/unified-desktop-stage-iii` tras confirmar CI.
+  Las pruebas sin pantalla no sustituyen una comprobación con hardware real.
+
+### Orden después de la etapa III
+
+Retomar la fase 5 (síntesis cepstral, fase y PSOLA) y seguir con 6 a 9.
+Para nuevas etapas, limitar a tres las iteraciones posteriores a la
+implementación y dejar las preguntas no críticas en pendientes.
 
 ## Laboratorio: trabajo realizado
 
