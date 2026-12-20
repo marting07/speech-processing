@@ -36,9 +36,10 @@ parámetros ni resultados. Las fases futuras son propuestas, no entregas.
   El futuro no alteró la pasada directa. Con poco ruido dominó el pasado
   en explosiones tempranas y el centro al agregar las seis tramas y ambos
   inicios. No cambiar los parámetros de forma global.
-- [ ] 4.11: registrar antes de medir tres estrategias experimentales:
-  adaptación de R, de Q y conjunta por innovaciones. Comparar con los
-  controles congelados sin usar referencias verdaderas durante inferencia.
+- [x] [4.11: Kalman adaptativo](docs/formant_innovation_411.md). R, Q y QR
+  evaluados frente al fijo. Q mejoró la transición de /i/ con ruido bajo,
+  pero perdió aciertos a ruido completo con entrada débil. Ninguna variante
+  supera el criterio previo. Mantener el filtro fijo y pasar a 4.12.
 - [ ] 4.12: evaluar en las cinco vocales, limpio y ruido; separar desarrollo
   sintético y voz real autorizada con cobertura y calidad de anotación
   documentadas. Comparar acierto conjunto, MAE por formante, detección y
