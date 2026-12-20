@@ -84,7 +84,7 @@ class DesktopSessionTests(unittest.TestCase):
 
     def setUp(self):
         self.w = window.SpeechRecognitionApp()
-        self.addCleanup(self.w.close)
+        self.addCleanup(self.close_window)
         self.ui = self.w.workspace
         self.w.resize(800, 600)
         self.w.show()
@@ -92,6 +92,12 @@ class DesktopSessionTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.path = Path(self.tmp.name)/"synthetic.wav"
         self.w.dictionary_file = str(Path(self.tmp.name)/"unused.json")
+
+    def close_window(self):
+        # Finish scheduled canvas draws while the corresponding Qt objects exist.
+        self.app.processEvents()
+        self.w.close()
+        self.app.processEvents()
 
     def switch(self, index):
         self.ui.activate(index)

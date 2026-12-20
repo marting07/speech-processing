@@ -110,6 +110,10 @@ class Workspace(QWidget):
         header = q.QHBoxLayout()
         self.heading = q.QLabel(objectName="heading")
         self.summary = q.QLabel(objectName="summary")
+        # Qt computes the initial minimum size before the first resizeEvent.
+        # Start compact so the rail and picker never compete for that space.
+        self.navigation.hide()
+        self.heading.hide()
         header.addWidget(self.heading)
         header.addWidget(self.picker)
         header.addStretch()
@@ -193,9 +197,14 @@ class Workspace(QWidget):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         compact = event.size().width() < self.navigation.width() + 850
-        self.navigation.setVisible(not compact)
-        self.heading.setVisible(not compact)
-        self.picker.setVisible(compact)
+        if compact:
+            self.navigation.hide()
+            self.heading.hide()
+            self.picker.show()
+        else:
+            self.picker.hide()
+            self.heading.show()
+            self.navigation.show()
 
 
 class ActiveStack(q.QStackedWidget if q else object):
