@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y 6.1 integradas. Escucha humana
-pendiente. 6.2 integrada. 6.3 evaluada localmente, pendiente de integración.**
+pendiente. 6.2 y 6.3 integradas. 6.4 evaluada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -129,7 +129,7 @@ precisión de reconocimiento ni dispositivos físicos.
 ### Orden después de la etapa IV
 
 Completar la escucha humana pendiente de síntesis en paralelo. Tras integrar
-6.3, avanzar a 6.4 (NLMS frente a LMS en los mismos pares).
+6.4, avanzar a 6.5 (RLS frente a LMS y NLMS en los mismos pares).
 Después continuar con el resto de las fases 6 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
@@ -265,11 +265,19 @@ implementación y dejar las preguntas no críticas en pendientes.
   y dos referencias por mezcla. Se cumplieron 6/6 objetivos de adaptación,
   pero 5/6 de SNR: 226 regresiones con ruido coloreado a 20 dB. Sin
   ajustes posteriores. Dos CSV idénticos y 901 pruebas locales.
-- [ ] **Integración de 6.3.** Revisar `codex/lms-6-3`, comprobar CI y
+- [x] **Integración de 6.3.** [PR #22](https://github.com/marting07/speech-processing/pull/22)
+  tras revisión, reproducción exacta del CSV, ocho pruebas específicas y
+  [CI](https://github.com/marting07/speech-processing/actions/runs/50673658904).
+  El merge `ceb2746` conserva el árbol de `dd6ed3e`.
+- [x] [6.4: NLMS](docs/nlms_64.md). Reproducción de 6.3 y dos ejecuciones
+  idénticas. Se cumplieron 5/6 objetivos de SNR y 6/6 de adaptación.
+  A 20 dB recuperó 8 de 248 pérdidas de LMS e introdujo otras 35. No
+  sustituye a LMS. 909 pruebas locales.
+- [ ] **Integración de 6.4.** Revisar `codex/nlms-6-4`, comprobar CI y
   esperar aprobación antes de fusionar.
-- [ ] **6.4: NLMS.** Comparar con LMS congelado sobre el mismo panel.
-  Fijar paso normalizado y protección de energía nula antes de medir.
-  Examinar por separado el error vocal y las regresiones a 20 dB.
+- [ ] **6.5: RLS.** Fijar olvido e inicialización antes de medir. Comparar
+  con LMS y NLMS congelados en el mismo panel. Verificar estabilidad
+  numérica, adaptación inicial y distorsión vocal, especialmente a 20 dB.
 
 ## Continuidad propuesta
 
