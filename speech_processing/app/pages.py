@@ -6,8 +6,8 @@ from ..dsp.defaults import (
 from ..dsp.segmentation import FRICATIVE_BAND_LOW_HZ, ONSET_PREROLL_MS
 from ..recognition.proximity import INDEX_TYPES
 from .widgets import (
-    Figure, FigureCanvas, QComboBox, QDoubleSpinBox, QFormLayout, QGridLayout,
-    QGroupBox, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSpinBox,
+    Figure, FigureCanvas, QComboBox, QDoubleSpinBox, QGridLayout,
+    QGroupBox, QHBoxLayout, QLabel, QPushButton, QSpinBox,
     QToolButton, QVBoxLayout, QWidget,
 )
 
@@ -19,21 +19,10 @@ class DesktopPages:
         """Build speech processing/recognition page."""
         root_layout = QVBoxLayout(page)
 
-        self.figure = Figure(figsize=(6, 3))
+        self.figure = Figure(figsize=(6, 3), layout="constrained")
         self.canvas = FigureCanvas(self.figure)
-        root_layout.addWidget(self.canvas, stretch=3)
+        self.canvas.setMinimumHeight(185)
         self.ax = self.figure.add_subplot(111)
-        self.ax.set_title("Waveform")
-        self.ax.set_xlabel("Time (s)")
-        self.ax.set_ylabel("Amplitude")
-
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        root_layout.addWidget(scroll, stretch=2)
-        panel = QWidget()
-        scroll.setWidget(panel)
-        panel_layout = QVBoxLayout(panel)
-
         self.record_btn = QPushButton("Record")
         self.record_btn.clicked.connect(self.record_audio)
 
@@ -78,42 +67,60 @@ class DesktopPages:
         self.play_lpc_btn = QPushButton("Play LPC")
         self.play_lpc_btn.clicked.connect(self.play_lpc_audio)
 
-        for btn in [
-            self.record_btn, self.segment_btn, self.clear_segments_btn,
-            self.save_btn, self.play_btn, self.compare_btn,
-            self.show_spec_btn, self.show_cep_btn, self.show_wavelet_btn,
-            self.lpc_synth_btn, self.play_lpc_btn,
-        ]:
-            btn.setMinimumWidth(120)
+        self.record_btn.setObjectName("record")
+        self.segment_btn.setObjectName("segment")
+        self.open_wav_btn = QPushButton("Open WAV")
+        self.open_wav_btn.clicked.connect(self.open_wav)
+        self.example_btn = QPushButton("Example")
+        self.example_btn.setToolTip("Load two synthetic syllables into the workspace")
+        self.example_btn.clicked.connect(self.load_example)
+        self.input_buttons = (self.record_btn, self.open_wav_btn, self.example_btn, self.play_btn)
+        for btn in self.input_buttons:
+            self.workspace.tools.addWidget(btn)
+        self.workspace.tools.addStretch()
+        self.workspace.tools.addWidget(self.segment_btn)
+        self.workspace.tools.addWidget(self.clear_segments_btn)
 
-        actions_group = QGroupBox("Actions")
-        actions_layout = QGridLayout(actions_group)
-        actions_layout.addWidget(self.record_btn, 0, 0)
-        actions_layout.addWidget(self.segment_btn, 0, 1)
-        actions_layout.addWidget(self.clear_segments_btn, 0, 2)
-        actions_layout.addWidget(self.play_btn, 0, 3)
-        actions_layout.addWidget(self.save_btn, 1, 0)
-        actions_layout.addWidget(self.compare_btn, 1, 1)
-        actions_layout.addWidget(self.show_spec_btn, 1, 2)
-        actions_layout.addWidget(self.show_cep_btn, 1, 3)
-        actions_layout.addWidget(self.show_wavelet_btn, 2, 0)
-        actions_layout.addWidget(self.lpc_synth_btn, 2, 1)
-        actions_layout.addWidget(self.play_lpc_btn, 2, 2)
-        panel_layout.addWidget(actions_group)
+        views = QHBoxLayout()
+        self.waveform_btn = QPushButton("Waveform")
+        self.waveform_btn.clicked.connect(self._show_waveform)
+        self.view_buttons = (self.waveform_btn, self.show_spec_btn, self.show_cep_btn, self.show_wavelet_btn)
+        for btn, text in zip(self.view_buttons, ("Waveform", "Spectrogram", "Cepstrogram", "Wavelet")):
+            btn.setText(text)
+            btn.setCheckable(True)
+            btn.clicked.connect(self._mark_view)
+            views.addWidget(btn)
+        views.addStretch()
+        root_layout.addLayout(views)
+        root_layout.addWidget(self.canvas, 1)
 
-        mode_group = QGroupBox("Modes")
-        mode_layout = QFormLayout(mode_group)
-        mode_layout.addRow("Segmentation method", self.method_combo)
-        mode_layout.addRow("Feature extraction", self.feature_combo)
-        mode_layout.addRow("Segment selection", self.segment_pick_combo)
-        mode_layout.addRow("Recognition backend", self.recognition_backend_combo)
-        panel_layout.addWidget(mode_group)
+        groups = QHBoxLayout()
+        mode_group = QGroupBox("Analysis settings")
+        mode_layout = QGridLayout(mode_group)
+        for i, (title, field) in enumerate((
+            ("Segmentation", self.method_combo), ("Feature", self.feature_combo),
+            ("Segment selection", self.segment_pick_combo), ("Backend", self.recognition_backend_combo),
+        )):
+            row, column = divmod(i, 2)
+            label = QLabel(title)
+            label.setBuddy(field)
+            mode_layout.addWidget(label, row*2, column)
+            mode_layout.addWidget(field, row*2+1, column)
+        groups.addWidget(mode_group, 3)
+        actions = QGroupBox("Selected segment")
+        buttons = QGridLayout(actions)
+        self.compare_btn.setProperty("primary", True)
+        for i, btn in enumerate((self.save_btn, self.compare_btn, self.lpc_synth_btn, self.play_lpc_btn)):
+            buttons.addWidget(btn, i//2, i%2)
+        groups.addWidget(actions, 2)
+        root_layout.addLayout(groups)
 
         self.advanced_toggle_btn = QToolButton()
+        self.advanced_toggle_btn.setObjectName("advanced")
         self.advanced_toggle_btn.setText("Show Advanced Parameters")
         self.advanced_toggle_btn.setCheckable(True)
         self.advanced_toggle_btn.toggled.connect(self.toggle_advanced_params)
-        panel_layout.addWidget(self.advanced_toggle_btn)
+        root_layout.addWidget(self.advanced_toggle_btn)
 
         params_group = QGroupBox("DSP Parameters")
         self.params_group = params_group
@@ -253,19 +260,18 @@ class DesktopPages:
         self.hmm_iters_spin.setValue(10)
         params_layout.addWidget(self.hmm_iters_spin, row, 1)
         params_layout.addWidget(QLabel("Rec: 5-15"), row, 2)
-        panel_layout.addWidget(params_group)
+        root_layout.addWidget(params_group)
         self.params_group.setVisible(False)
 
-        self.status_label = QLabel("")
-        self.status_label.setWordWrap(True)
-        panel_layout.addWidget(self.status_label)
+        self.status_label = self.workspace.feedback
 
     def _build_kalman_page(self, page: QWidget):
         """Build Kalman speech-following demo page."""
         layout = QVBoxLayout(page)
 
-        self.kalman_figure = Figure(figsize=(6, 3))
+        self.kalman_figure = Figure(figsize=(6, 3), layout="constrained")
         self.kalman_canvas = FigureCanvas(self.kalman_figure)
+        self.kalman_canvas.setMinimumHeight(195)
         layout.addWidget(self.kalman_canvas, stretch=3)
         self.kalman_ax = self.kalman_figure.add_subplot(111)
         self.kalman_ax.set_title("Kalman Speech Following")
@@ -274,7 +280,7 @@ class DesktopPages:
 
         controls_group = QGroupBox("Kalman Demo Controls")
         controls_layout = QGridLayout(controls_group)
-        layout.addWidget(controls_group, stretch=1)
+        layout.addWidget(controls_group)
 
         controls_layout.addWidget(QLabel("Source"), 0, 0)
         self.kalman_source_combo = QComboBox()
@@ -300,6 +306,7 @@ class DesktopPages:
         controls_layout.addWidget(QLabel("Rec: 1e-3 to 1e-1"), 2, 2)
 
         self.run_kalman_btn = QPushButton("Run Kalman Demo")
+        self.run_kalman_btn.setProperty("primary", True)
         self.run_kalman_btn.clicked.connect(self.run_kalman_demo)
         controls_layout.addWidget(self.run_kalman_btn, 3, 0)
 
@@ -324,8 +331,9 @@ class DesktopPages:
         """Build indexed proximity recognition page."""
         layout = QVBoxLayout(page)
 
-        self.prox_figure = Figure(figsize=(6, 3))
+        self.prox_figure = Figure(figsize=(6, 3), layout="constrained")
         self.prox_canvas = FigureCanvas(self.prox_figure)
+        self.prox_canvas.setMinimumHeight(152)
         layout.addWidget(self.prox_canvas, stretch=3)
         self.prox_ax = self.prox_figure.add_subplot(111)
         self.prox_ax.set_title("LSH Alignment Constellation")
@@ -334,7 +342,7 @@ class DesktopPages:
 
         controls_group = QGroupBox("Proximity Index Controls")
         controls = QGridLayout(controls_group)
-        layout.addWidget(controls_group, stretch=1)
+        layout.addWidget(controls_group)
 
         controls.addWidget(QLabel("Feature type"), 0, 0)
         self.prox_feature_combo = QComboBox()
@@ -344,6 +352,8 @@ class DesktopPages:
         controls.addWidget(QLabel("Index type"), 1, 0)
         self.prox_index_combo = QComboBox()
         self.prox_index_combo.addItems(list(INDEX_TYPES))
+        self.prox_index_combo.currentTextChanged.connect(self._refresh_preview)
+        self.prox_feature_combo.currentTextChanged.connect(self._refresh_preview)
         controls.addWidget(self.prox_index_combo, 1, 1)
 
         controls.addWidget(QLabel("Top-k"), 2, 0)
@@ -381,30 +391,36 @@ class DesktopPages:
         controls.addWidget(self.prox_load_btn, 5, 1)
 
         self.prox_query_btn = QPushButton("Query Indexed Recognition")
+        self.prox_query_btn.setProperty("primary", True)
         self.prox_query_btn.clicked.connect(self.prox_query_index)
         controls.addWidget(self.prox_query_btn, 5, 2)
 
-        controls.addWidget(QLabel("MSWC language"), 6, 0)
+        self.import_toggle = QPushButton("MSWC import settings")
+        self.import_toggle.setCheckable(True)
+        self.import_panel = QGroupBox("MSWC dictionary import")
+        self.import_toggle.toggled.connect(self.import_panel.setVisible)
+        self.import_panel.hide()
+        controls = QGridLayout(self.import_panel)
+        controls.addWidget(QLabel("Language"), 0, 0)
         self.mswc_lang_combo = QComboBox()
         self.mswc_lang_combo.addItems(["es", "en", "es+en"])
-        controls.addWidget(self.mswc_lang_combo, 6, 1)
-        controls.addWidget(QLabel("Max/label (0=all)"), 6, 2)
+        controls.addWidget(self.mswc_lang_combo, 0, 1)
 
-        controls.addWidget(QLabel("MSWC max per label"), 7, 0)
+        controls.addWidget(QLabel("Max per label (0 = all)"), 1, 0)
         self.mswc_limit_spin = QSpinBox()
         self.mswc_limit_spin.setRange(0, 5000)
         self.mswc_limit_spin.setValue(20)
-        controls.addWidget(self.mswc_limit_spin, 7, 1)
+        controls.addWidget(self.mswc_limit_spin, 1, 1)
 
-        controls.addWidget(QLabel("MSWC max/language"), 8, 0)
+        controls.addWidget(QLabel("Max per language (0 = all)"), 2, 0)
         self.mswc_lang_cap_spin = QSpinBox()
         self.mswc_lang_cap_spin.setRange(0, 50000)
         self.mswc_lang_cap_spin.setValue(2000)
-        controls.addWidget(self.mswc_lang_cap_spin, 8, 1)
+        controls.addWidget(self.mswc_lang_cap_spin, 2, 1)
 
         self.import_mswc_btn = QPushButton("Import MSWC -> Dictionary (MFCC)")
         self.import_mswc_btn.clicked.connect(self.import_mswc_dataset)
-        controls.addWidget(self.import_mswc_btn, 9, 0, 1, 3)
+        controls.addWidget(self.import_mswc_btn, 3, 0, 1, 2)
 
         self.prox_status_label = QLabel(
             "Initialize or load an index, add dictionary words, then query with a segmented utterance."
@@ -413,6 +429,15 @@ class DesktopPages:
         layout.addWidget(self.prox_status_label)
 
         stats_group = QGroupBox("Index Stats")
+        footer = QHBoxLayout()
+        self.stats_toggle = QPushButton("Index statistics")
+        self.stats_toggle.setCheckable(True)
+        self.stats_toggle.toggled.connect(stats_group.setVisible)
+        stats_group.hide()
+        footer.addWidget(self.stats_toggle)
+        footer.addWidget(self.import_toggle)
+        footer.addStretch()
+        layout.addLayout(footer)
         stats_layout = QVBoxLayout(stats_group)
         self.prox_stats_label = QLabel("No index loaded.")
         self.prox_stats_label.setWordWrap(True)
@@ -421,6 +446,12 @@ class DesktopPages:
         self.prox_refresh_stats_btn.clicked.connect(self.prox_refresh_stats)
         stats_layout.addWidget(self.prox_refresh_stats_btn)
         layout.addWidget(stats_group)
+        layout.addWidget(self.import_panel)
+
+    def _add_preview(self, page):
+        page.preview = FigureCanvas(Figure(figsize=(6, 2), layout="constrained"))
+        page.preview.setMinimumHeight(150)
+        page.layout().addWidget(page.preview, 1)
 
     def _build_ann_page(self, page: QWidget):
         """Build ANN recognition/training page."""
@@ -474,6 +505,7 @@ class DesktopPages:
         controls.addWidget(self.ann_test_btn, 5, 1)
 
         self.ann_classify_btn = QPushButton("Classify Selected Segment")
+        self.ann_classify_btn.setProperty("primary", True)
         self.ann_classify_btn.clicked.connect(self.ann_classify_segment)
         controls.addWidget(self.ann_classify_btn, 5, 2)
 
@@ -491,6 +523,7 @@ class DesktopPages:
         self.ann_config_label = QLabel("Model DSP settings will appear after training/loading.")
         self.ann_config_label.setWordWrap(True)
         layout.addWidget(self.ann_config_label)
+        self._add_preview(page)
 
     def _build_hmm_persist_page(self, page: QWidget):
         """Build persisted-HMM training/inference page."""
@@ -532,6 +565,7 @@ class DesktopPages:
         controls.addWidget(self.hmm_p_train_btn, 5, 0)
 
         self.hmm_p_classify_btn = QPushButton("Classify Selected Segment")
+        self.hmm_p_classify_btn.setProperty("primary", True)
         self.hmm_p_classify_btn.clicked.connect(self.hmm_p_classify_segment)
         controls.addWidget(self.hmm_p_classify_btn, 5, 1)
 
@@ -549,3 +583,4 @@ class DesktopPages:
         self.hmm_p_config_label = QLabel("Model DSP settings will appear after training/loading.")
         self.hmm_p_config_label.setWordWrap(True)
         layout.addWidget(self.hmm_p_config_label)
+        self._add_preview(page)
