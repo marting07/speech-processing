@@ -160,10 +160,12 @@ class Workspace(QWidget):
         layout.addWidget(self.navigation)
 
         body = q.QVBoxLayout()
+        self.body = body
         body.setContentsMargins(14, 10, 14, 8)
         body.setSpacing(7)
         layout.addLayout(body, 1)
         header = q.QHBoxLayout()
+        self.header = header
         self.heading = q.QLabel(objectName="heading")
         self.summary = q.QLabel(objectName="summary")
         # Qt computes the initial minimum size before the first resizeEvent.
@@ -251,6 +253,19 @@ class Workspace(QWidget):
         self.stack.updateGeometry()
         self.viewport.verticalScrollBar().setValue(0)
         self.viewport.horizontalScrollBar().setValue(0)
+
+    def minimumSizeHint(self):
+        size = super().minimumSizeHint()
+        # The window manager clamps resize requests before resizeEvent runs.
+        # The wide rail and title are optional, so reserve only compact space.
+        if not self.navigation.isHidden():
+            header = self.header.minimumSize().width() - self.heading.minimumSizeHint().width()
+            compact = header + self.picker.minimumSizeHint().width()
+            margins = self.body.contentsMargins()
+            width = max(compact, self.viewport.minimumSizeHint().width(),
+                        self.tools.minimumSize().width() if not self.transport.isHidden() else 0)
+            size.setWidth(width + margins.left() + margins.right())
+        return size
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

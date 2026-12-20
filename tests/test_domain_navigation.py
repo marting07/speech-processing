@@ -125,6 +125,13 @@ class DomainNavigationTests(unittest.TestCase):
         self.assertIs(self.w.session, session)
         self.assertEqual(self.ui.region.currentIndex(), 1)
         self.assertEqual(self.ui.stack.count(), 10)
+        for index in (7, 2):
+            self.ui.activate(index)
+            self.resize(1200, 680)
+            self.resize(800, 600)
+            self.assert_selected(index)
+            self.assertTrue(self.picker.isVisible())
+            self.assertIs(self.w.session, session)
 
     def test_loading_failure_restores_all_controls_and_leaving_live_stops_stream(self):
         self.resize(1180, 650)
