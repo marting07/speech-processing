@@ -1,66 +1,79 @@
-# Speech Processing AGENTS
+# Speech Processing | Contributor instructions
 
-## Purpose
+One PyQt6 desktop app, with a research laboratory and isolated experiments.
+Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 
-PyQt6 desktop app for speech recording, segmentation, feature extraction, and isolated-word recognition with multiple backends: DTW, online HMM, indexed proximity search, ANN, persisted HMM, plus Kalman speech-following mode.
+## Git workflow for every stage
 
-## File Map
+1. Start a dedicated `codex/` branch from up-to-date `main`. Preserve local
+   work; never commit stage changes directly to `main`.
+2. Implement the stage, run the checks below and verify frozen controls.
+3. Update `ROADMAP.md` and the affected guides. Distinguish local validation
+   from integration into `main`.
+4. Review the diff, commit only the intended files and push the stage branch.
+5. Open a draft PR against `main` with scope, evidence and limitations.
+   Check GitHub Actions for the latest commit and report the PR and status.
+6. Wait for explicit user approval before merging. Recheck the reviewed
+   commit and CI before merging; never bypass required checks.
 
-- Canonical package: `speech_processing/`. Root modules are compatibility
-  entry points; use the owning module for changes. See `docs/architecture.md`.
-- UI, mode routing and layouts: `speech_processing/app/`
-- Preprocessing, segmentation and features: `speech_processing/dsp/`
-- DTW, online and persisted HMM, proximity, ANN and saved profiles: `speech_processing/recognition/`
-- Tracking and synthesis: `speech_processing/tracking/`, `speech_processing/synthesis/`
-- Audio, dictionary persistence/schema and MSWC import: `speech_processing/data/`
-- Benchmarks and CNN: `experiments/`. Keep frozen `signal_lab/` and `scripts/` paths intact.
-- Dictionary data: `speech_dictionary.json`
-- Local dataset root: `mswc_microset/`
-- Recognition system docs: `docs/recognition/`
+## Where to work
 
-## Run
+- Use `speech_processing/` for desktop code. Root modules are compatibility
+  entry points, not alternative implementations. See [architecture](docs/architecture.md).
+- `app/workspace.py`: routes and viewport. `app/pages.py`: layouts.
+  `app/window.py`: actions and state. Keep DSP independent of Qt and devices.
+- `dsp/`: preprocessing, segmentation, features and feature selection.
+  `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
+- `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction
+  contracts. `data/`: audio, dictionaries, record schema and MSWC.
+- `signal_lab/`: laboratory algorithms and views. `experiments/`: benchmarks
+  and CNN, not desktop backends. `scripts/`: reproduction and audits.
+- Use [desktop workflows](docs/desktop.md), [recognition guides](docs/recognition/README.md)
+  and the [IV.1 audit](docs/algorithm_audit_iv1.md) before changing contracts.
 
-- `python3 -m speech_processing` or `python3 speech_recognition_app.py`
-- `QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg python3 -B -m unittest discover -s tests -q`
+## Preserve behavior
 
-## Current Workflow Decisions
+- Keep menu, sidebar and compact picker in sync for all ten modes. The five
+  main modes share input and segments. Load the five lab pages on demand;
+  preserve their independent state and explicit recording snapshots.
+- Keep advanced parameters collapsed at startup and preserve all presets.
+  Segment selection starts in `manual`; `auto-best` is opt-in. Do not
+  silently replace a recording on failed input or persist it on navigation.
+- Desktop defaults: 8 kHz, 30/10 ms frame/hop, pre-emphasis 0.97, LPC 12,
+  wavelet scales 6–24. See [UI ranges](docs/desktop.md#recommended-ranges-ui-labels).
+  Do not infer window coefficients from the string `hamming`: preserve MFCC
+  v1 reads and v2 saves/imports. Keep spectrogram, selected matrix and settings.
+- Compare uses DTW or online discrete/continuous HMM. Proximity indexes
+  filter candidates before DTW. ANN and persisted HMM train from dictionary
+  entries by feature, not raw folders. Honor saved profiles and ANN splits.
+- Keep Kalman offline source choices and live tracking. Stop capture on
+  exit from live mode. Show innovation stability, not a probability.
+- Use `data/dictionary.py` for atomic writes. Recover trailing text only
+  after a complete array of objects. Never overwrite a truncated dictionary.
+  Keep legacy MFCC-only entries readable and avoid concurrent writers.
 
-- Mode switch is menu-driven:
-  - `Speech Recognition`
-  - `Kalman Speech Following`
-  - `Indexed Proximity Recognition`
-  - `ANN Recognition`
-  - `HMM Persisted Recognition`
-- Recognition backends supported in UI:
-  - `dtw`
-  - `hmm-discrete`
-  - `hmm-continuous`
-- Indexed proximity mode uses candidate filtering via chosen index (`bktree`, `fqt`, `fixed_height_fqt`, `permutation`, `lsh`) and DTW for final ranking.
-- `Import MSWC -> Dictionary (MFCC)` expects dataset under `mswc_microset/`; use language/per-label/language caps for controlled ingest.
-- ANN and Persisted HMM training buttons operate on dictionary entries (filtered by selected feature type), not directly on raw dataset folders.
-- Segment selection strategy is explicit:
-  - `manual`
-  - `auto-best` (default for save/compare automation flows)
-- Advanced DSP parameters are shown in a collapsible panel; keep compact startup behavior.
-- Presets are part of the normal flow (`Quiet Room`, `Noisy Room`, `Fast Speech`, `Custom`).
+## Protect research and data
 
-## Defaults And Ranges
+- Implement new mathematical methods from first principles. Do not replace
+  existing NumPy/SciPy compatibility paths without explicit parity checks.
+- Preserve frozen code, protocols, checksums, results and file paths. Use new
+  versioned outputs. Never retune on test data or reuse consumed reserves.
+- Use synthetic inputs and temporary storage in tests. Do not publish audio,
+  identifiers, `speech_dictionary.json`, `mswc_microset/`, `trained_models/`,
+  `proximity_indexes/` or `private_experiments/`. MSWC import writes the
+  dictionary without the manual save profile check. Use a compatible or
+  separate dictionary and limit languages and counts for authorized runs.
 
-- Sampling rate: `8000 Hz`
-- Frame length: `30 ms` (recommended range `20-40 ms`)
-- Hop length: `10 ms` (recommended range `5-15 ms`)
-- Pre-emphasis: `0.97` (recommended range `0.95-0.98`)
-- Threshold ratios (`energy`, `zcr`, `entropy`): typical `0.05-0.20`
-- LPC order: `12` at `8 kHz` (recommended `10-14`)
-- Wavelet scales: `6-24`
+## Verify
 
-## Kalman Mode Notes
+From the project root in the project environment:
 
-- Supports offline source modes (`auto-best segment`, `manual segment`, `whole recording`) and live microphone tracking.
-- Live mode confidence is based on rolling innovation stability; keep this metric visible in UI updates.
+```bash
+python3 -m speech_processing
+QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg python3 -B -m unittest discover -s tests -q
+python3 -B -m scripts.audit_algorithm_overlap
+```
 
-## Data Compatibility Notes
-
-- Keep backward compatibility with existing entries in `speech_dictionary.json` (including legacy MFCC-only records).
-- New saves should continue to include extraction settings and selected feature matrices alongside spectrogram metadata.
-- `dictionary_store.py` now recovers gracefully from partially written JSON tails to reduce import/training interruptions after interrupted writes.
+For migrations, also run the [cross-version checks](docs/architecture.md#repetir-la-validación).
+Distinguish synthetic parity from recognition accuracy, listening quality
+and physical device tests.

@@ -1,10 +1,11 @@
 # Hoja de ruta de Speech Processing
 
-**Etapa II integrada. Etapa III validada localmente, pendiente de revisión e integración.**
-El laboratorio permite escuchar, visualizar y verificar la matemática de la
-voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
-[guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
-[aplicación](README.md) y [sistemas de reconocimiento](docs/recognition/README.md).
+**I–III integradas. IV.1 auditada. Siguiente: IV.2, sesión de audio compartida.**
+
+Una aplicación de escritorio con laboratorio integrado. La investigación
+no sustituye automáticamente las rutas de reconocimiento o síntesis.
+[Inicio rápido](README.md) · [Guía de escritorio](docs/desktop.md) ·
+[Laboratorio](docs/signal_laboratory.md) · [Reconocimiento](docs/recognition/README.md)
 
 Una etapa **evaluada** tiene resultados reproducibles, no necesariamente una
 mejora ni una función en la interfaz. **Congelada** significa que los
@@ -71,12 +72,38 @@ precisión de reconocimiento ni dispositivos físicos.
   captura simulada, navegación, importación segura, análisis, persistencia
   temporal y comparación. 818 pruebas locales; 24 salidas idénticas y
   cuatro cruces de escritura/lectura compatibles con la etapa II.
-- [ ] Revisar e integrar `codex/unified-desktop-stage-iii` tras confirmar CI.
-  Las pruebas sin pantalla no sustituyen una comprobación con hardware real.
+- [x] Integrar el [PR #11](https://github.com/marting07/speech-processing/pull/11)
+  tras confirmar CI. El merge `cfd7db5` conserva el árbol de `60de9d8`.
+  La captura simulada no valida micrófono ni reproducción físicos.
 
-### Orden después de la etapa III
+### IV. Consolidación funcional
 
-Retomar la fase 5 (síntesis cepstral, fase y PSOLA) y seguir con 6 a 9.
+- [x] **IV.1. Auditar duplicaciones.** [Inventario, mediciones y decisiones](docs/algorithm_audit_iv1.md).
+  121 archivos y 772 funciones revisados por estructura; contraste sintético
+  de operaciones comunes. 822 pruebas locales (cuatro nuevas) y controles
+  congelados hasta 5.4.5 verificados en una copia sin datos privados.
+  Se conservan los perfiles de extracción, remuestreo, tramas y síntesis LPC.
+- [ ] **Integración de IV.1.** Revisar `codex/algorithm-audit-iv-1` y fusionar
+  solo tras confirmar CI y recibir aprobación explícita, según el
+  [flujo de versionamiento](AGENTS.md#git-workflow-for-every-stage).
+- [ ] **IV.2. Diseñar la sesión de audio.** Identificar señal original,
+  frecuencia de trabajo, conversión y límites en muestras. Probar que un
+  cambio de fuente invalida solo resultados derivados y que cancelar conserva
+  la sesión. Mantener independientes las copias del laboratorio.
+- [ ] **IV.3. Organizar por dominios.** Análisis, reconocimiento, seguimiento,
+  síntesis e investigación. Comprobar acceso a los diez modos, compatibilidad
+  del menú y navegación compacta sin duplicar vistas.
+- [ ] **IV.4. Exponer métodos estables.** Evaluar la incorporación de pitch,
+  formantes y vocoder con adaptadores, sin copiar algoritmos. Exigir paridad
+  contra sus referencias y aprobación antes de cambiar valores por defecto.
+- [ ] **IV.5. Verificar compatibilidad.** Separar los métodos experimentales,
+  comparar resultados y formatos guardados con la base, ejecutar la suite
+  y documentar la comprobación de dispositivos físicos por separado.
+
+### Orden después de la etapa IV
+
+Retomar la fase 5 con 5.5 (síntesis cepstral), reconstrucción de fase y PSOLA.
+Después continuar con las fases 6 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
 
