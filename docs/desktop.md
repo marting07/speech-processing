@@ -100,6 +100,19 @@ envelope, regardless of the waveform selected. Playback uses a shared
 gain; metrics use the unattenuated signals. Closing the dialog does not
 save a packet or change the session. See the [method and results](cepstral_55.md).
 
+## Griffin-Lim phase recovery
+
+Open **Synthesis → Griffin-Lim phase recovery...**. Choose a synthetic vowel
+or a working-rate session copy as in [5.5](#cepstral-synthesis). Opening
+this offline comparison stops live tracking. No playback starts automatically.
+
+Choose GL0 (noise phase), GL1, GL4, GL8, GL16 or GL32. The curve measures
+the magnitude error after reanalyzing each reconstruction. Selecting CEP1,
+full cepstrum with phase or LPC 5.2 adds that reference as a dashed line.
+The RMS error compares waveforms, not spectrograms. Use **Play original**
+and **Play selection** at the same gain. **Stop**, changing either selector
+or closing stops playback. [Algorithm, validation and limits](griffin_lim_56.md).
+
 ## Shared audio session
 
 1. In a main mode use **Example**, **Record** or **Open WAV**. The header
