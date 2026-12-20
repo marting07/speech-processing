@@ -203,6 +203,65 @@ class SpeechRecognitionApp(QMainWindow):
         hmm_p_action = QAction("HMM Persisted Recognition", self)
         hmm_p_action.triggered.connect(self._switch_to_hmm_persist)
         mode_menu.addAction(hmm_p_action)
+        self.signal_lab = None
+        mode_menu.addAction("Signal Laboratory", self._switch_to_signal_lab)
+        self.formant_results = None
+        mode_menu.addAction("Formant validation 4.12", self._switch_to_formant_results)
+        self.lpc_lab = None
+        mode_menu.addAction("LPC Analysis and Synthesis", self._switch_to_lpc_lab)
+        self.glottal_lab = None
+        mode_menu.addAction("Glottal Excitation", self._switch_to_glottal_lab)
+        self.vocoder_lab = None
+        mode_menu.addAction("LPC Vocoder", self._switch_to_vocoder_lab)
+
+    def _switch_to_vocoder_lab(self):
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        if self.vocoder_lab is None:
+            from signal_lab.vocoder_view import VocoderLab
+            self.vocoder_lab = VocoderLab(lambda: (self.audio_data, self.fs))
+            self.mode_stack.addWidget(self.vocoder_lab)
+        self.mode_stack.setCurrentWidget(self.vocoder_lab)
+
+    def _switch_to_glottal_lab(self):
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        if self.glottal_lab is None:
+            from signal_lab.glottal_view import GlottalLab
+            self.glottal_lab = GlottalLab(lambda: (self.audio_data, self.fs))
+            self.mode_stack.addWidget(self.glottal_lab)
+        self.mode_stack.setCurrentWidget(self.glottal_lab)
+
+    def _switch_to_lpc_lab(self):
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        if self.lpc_lab is None:
+            from signal_lab.lpc_synthesis_view import SynthesisLab
+            self.lpc_lab = SynthesisLab(lambda: (self.audio_data, self.fs))
+            self.mode_stack.addWidget(self.lpc_lab)
+        self.mode_stack.setCurrentWidget(self.lpc_lab)
+
+    def _switch_to_formant_results(self):
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        if self.formant_results is None:
+            from signal_lab.formant_results_view import FormantResults
+            try:
+                self.formant_results = FormantResults()
+            except (OSError, ValueError, KeyError) as exc:
+                QtWidgets.QMessageBox.warning(self, "Formant validation", str(exc))
+                return
+            self.mode_stack.addWidget(self.formant_results)
+        self.mode_stack.setCurrentWidget(self.formant_results)
+
+    def _switch_to_signal_lab(self):
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        if self.signal_lab is None:
+            from signal_lab.page import SignalLab
+            self.signal_lab = SignalLab()
+            self.mode_stack.addWidget(self.signal_lab)
+        self.mode_stack.setCurrentWidget(self.signal_lab)
 
     def _build_recognition_page(self, page: QWidget):
         """Build speech processing/recognition page."""

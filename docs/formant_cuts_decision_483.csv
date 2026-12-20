@@ -1,0 +1,5 @@
+path,policy,better,same,worse,net,min_vowel_delta,min_snr_delta,no_mae_loss,jump_delta,max_role_jump_delta,fallback_delta,replicate
+4.5,independent,25,175,40,-20,-15,-21,0,-8,0,19,0
+4.5,spare_f2,20,195,25,-10,-6,-15,0,-7,0,15,0
+D,independent,27,179,34,-12,-17,-15,0,-6,0,22,0
+D,spare_f2,17,200,23,-10,-10,-16,0,-4,0,13,0

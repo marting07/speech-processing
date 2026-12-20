@@ -1,0 +1,2 @@
+nuclei,feasible,frames,valid,joint_possible,local_joint,dp_joint,f2_at_f3,f3_at_f2,both_above,both_below,better_inside,worse_boundary,strict_loss,isolated_hits,isolated_nuclei,mean_local_inside,mean_local_outside,mean_inner,mean_boundary,mean_outer,mean_gap
+2,2,8,8,8,6,0,4,4,4,4,2,1,2,8,2,-2.404893,2.033933,-0.346657,2.961271,1.839803,4.083457

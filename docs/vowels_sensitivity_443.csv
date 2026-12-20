@@ -1,0 +1,7 @@
+panel,sheet,entry_db_miss_n,entry_db_within_hit_range,exit_db_miss_n,exit_db_within_hit_range,all_n,all_gains,all_losses,prior_internal_n,prior_internal_gains,prior_internal_losses,both_internal_n,both_internal_gains,both_internal_losses
+uno,consensus,8,6,8,8,1,1,0,1,1,0,0,0,0
+uno,reader_a,9,7,9,9,1,1,0,1,1,0,0,0,0
+uno,reader_b,9,6,9,9,1,1,0,1,1,0,0,0,0
+five,consensus,3,3,3,3,4,0,4,2,0,2,1,0,1
+five,reader_a,2,2,2,2,4,0,4,2,0,2,1,0,1
+five,reader_b,3,3,3,3,4,0,4,2,0,2,1,0,1

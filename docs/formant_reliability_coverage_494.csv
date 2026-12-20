@@ -1,0 +1,9 @@
+selector,bank,split,total,missing,update,restart,singleton
+4.5,LPC-B,explore,1920,4,1424,363,129
+4.5,LPC-B,contrast,960,1,700,193,66
+4.5,LPC-C,explore,1920,5,1411,373,131
+4.5,LPC-C,contrast,960,2,698,193,67
+D,LPC-B,explore,1920,4,1480,325,111
+D,LPC-B,contrast,960,1,720,184,55
+D,LPC-C,explore,1920,5,1470,339,106
+D,LPC-C,contrast,960,2,726,182,50

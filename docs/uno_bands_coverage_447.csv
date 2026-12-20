@@ -1,0 +1,10 @@
+sheet,ms,clips,both,pairs,median_gap_ms,gap_windows,controls,post446_none,post446_full,post446_partial
+agreement,10,30,24,24,29.0,24,1,24,0,0
+agreement,15,30,24,23,29,20,1,20,0,3
+agreement,20,30,24,21,29,17,0,15,0,6
+reader_a,10,30,27,27,28,26,2,26,0,1
+reader_a,15,30,27,26,30.5,22,1,22,0,4
+reader_a,20,30,27,26,30.5,21,1,21,0,5
+reader_b,10,30,27,27,24,27,5,27,0,0
+reader_b,15,30,27,26,24.5,23,2,23,0,3
+reader_b,20,30,27,24,24.5,17,1,17,0,7

@@ -1,0 +1,7 @@
+panel,sheet,clips,steps,marked,marked_no_steps,inside_steps,inside_clips,contained_steps,discordant_steps,exit_by_bounds,crosses,paired,adjacent,nasal_known,ends_in_n
+uno,agreement,30,262,25,0,52,24,0,18,23,16,16,16,15,0
+uno,reader_a,30,262,27,0,58,26,2,0,25,25,25,25,,
+uno,reader_b,30,262,28,1,68,26,0,0,25,25,25,25,,
+five,agreement,12,94,8,0,20,8,0,11,8,3,3,3,,
+five,reader_a,12,94,8,0,23,8,0,0,8,8,8,8,,
+five,reader_b,12,94,8,0,23,8,0,0,8,8,8,8,,

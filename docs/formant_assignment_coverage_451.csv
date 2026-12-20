@@ -1,0 +1,11 @@
+formant,group,nuclei,frames,smooth_losses,smooth_gains
+2,abstain,6,0,0,0
+2,both_hit,9,33,0,0
+2,lost,2,8,0,0
+2,recovered,0,0,0,0
+2,both_miss,1,3,0,0
+3,abstain,4,0,0,0
+3,both_hit,6,22,0,0
+3,lost,2,8,0,0
+3,recovered,0,0,0,0
+3,both_miss,0,0,0,0

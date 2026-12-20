@@ -1,0 +1,5 @@
+scope,event,frames,local,continuity,neither_improves,tie,blocked,extra,equal,mean_point,mean_local,mean_edge_f1,mean_edge_f2,mean_edge_f3,mean_gap
+all,loss,196,87,21,88,0,0,121,75,0.6383672,2.9046216,0.0,1.5318598,-1.0497022,3.3867793
+all,gain,1,1,0,0,0,0,0,1,0.2833814,0.1924591,0.0,-0.0643923,0.0,0.1280668
+local,loss,189,85,19,85,0,0,118,71,0.6287692,2.9530399,0.0,1.4833325,-1.088775,3.3475974
+local,gain,1,1,0,0,0,0,0,1,0.2833814,0.1924591,0.0,-0.0643923,0.0,0.1280668
