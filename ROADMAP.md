@@ -1,6 +1,7 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I–IV, 5.5 y 5.6 integradas. 5.7 evaluada, pendiente de integración.**
+**Consolidación I–IV y síntesis hasta 5.7 integradas. Escucha humana pendiente.
+6.1 validada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -127,8 +128,9 @@ precisión de reconocimiento ni dispositivos físicos.
 
 ### Orden después de la etapa IV
 
-Tras integrar 5.7, completar la escucha pendiente de síntesis y continuar
-con 6.1 (sustracción espectral con pares sintéticos limpios y ruidosos).
+Completar la escucha humana pendiente de síntesis en paralelo. Tras integrar
+6.1, comparar el filtro de Wiener con las dos reglas de sustracción usando
+los mismos pares y separando ruido residual de distorsión.
 Después continuar con el resto de las fases 6 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
@@ -229,11 +231,28 @@ implementación y dejar las preguntas no críticas en pendientes.
   dos CSV idénticos. Se cumplieron los 21 objetivos globales de F0.
   F3 sigue siendo sensible al ruido y hay detecciones tempranas al
   alargar. CEP1 y Griffin-Lim congelados. No se evaluó calidad perceptiva.
-- [ ] **Integración de 5.7.** Revisar `codex/psola-5-7`, confirmar CI y
-  obtener aprobación antes de fusionar.
+- [x] **Integración de 5.7.** [PR #19](https://github.com/marting07/speech-processing/pull/19)
+  tras revisión, reproducción exacta del CSV, 11 pruebas específicas y
+  [CI](https://github.com/marting07/speech-processing/actions/runs/50602423188).
+  El merge `0d8ed76` conserva el árbol de `b84dbe9`.
+- [x] Preparar la [escucha ciega local](docs/listening_phase5.md). 30
+  estímulos generados sin altavoces, captura ni valoraciones simuladas
+  en los resultados del estudio.
 - [ ] **Escucha de cierre de fase 5.** Comparación ciega y con ganancia
   común frente al original y al residual completo. Registrar por separado
   naturalidad, transitorios y continuidad, sin ajustar sobre la escucha.
+
+### Fase 6 | Mejoramiento de voz
+
+- [x] [6.1: sustracción espectral](docs/enhancement_61.md). Dos reglas,
+  paso directo, 240 controles limpios y 1.440 mezclas sintéticas.
+  12/12 objetivos globales y dos CSV idénticos. Magnitud redujo más ruido
+  con mayor error vocal y seis regresiones. Sin resultados de reconocimiento.
+  883 pruebas locales y paridad con `aca5828` y `0d8ed76`.
+- [ ] **Integración de 6.1.** Revisar `codex/spectral-subtraction-6-1`,
+  comprobar CI y esperar aprobación antes de fusionar.
+- [ ] **6.2: Wiener.** Definir estimación de señal y ruido sin acceso a
+  la voz limpia. Comparar contra 6.1 sin modificar el panel ni sus controles.
 
 ## Continuidad propuesta
 

@@ -129,6 +129,29 @@ milliseconds from the selection start and a shared amplitude scale.
    a control, changing the selection or closing stops playback. Nothing
    is saved or sent to recognition. See [results and limits](psola_57.md).
 
+For the separate offline comparison across synthesis methods, see
+[blind listening](listening_phase5.md). It is not run by the desktop.
+
+## Spectral subtraction
+
+Open **Enhancement → Spectral subtraction...**. This stops live tracking
+without changing mode. Choose a synthetic vowel, white or colored noise,
+0/10/20 dB and magnitude or power subtraction. Read the alignment of the
+mixture and filtered waveforms above the time-frequency gain map. Dark
+means more suppression. The SNR change uses the known synthetic reference.
+
+For **Session / noise first**, first record or import a clip that starts
+with **400 ms of noise only**, then at least 40 ms of speech. The preview
+uses a copy of the first 2 s after calibration, not the selected segment.
+There is no automatic speech detector: speech in the calibration may
+suppress speech in the output. No clean playback or SNR score is available
+on real recordings. A silent calibration leaves the input unchanged.
+
+Playback uses the same attenuation across both rules and the corresponding
+inputs. Switching source, noise, level or rule stops playback. Closing
+does not save or replace audio, segments, features or recognition defaults.
+See [method and evidence](enhancement_61.md).
+
 ## Shared audio session
 
 1. In a main mode use **Example**, **Record** or **Open WAV**. The header

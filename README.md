@@ -73,6 +73,15 @@ and listen to the same interval without changing recognition settings.
 independently on a copy. Compare [pitch marks and waveforms](docs/psola_57.md)
 on five synthetic vowels or your own selection.
 
+For the [blind synthesis exercise](docs/listening_phase5.md), run
+`python3 -B -m scripts.listen_synthesis --check` to prepare 30 synthetic
+items without playing audio or saving responses.
+
+**Enhancement → Spectral subtraction...** compares magnitude and power
+subtraction on [paired synthetic mixtures](docs/enhancement_61.md) or a
+session copy with 400 ms of noise alone at the start. It never changes
+the input to recognition.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
