@@ -38,6 +38,9 @@ profile. [Dictionary safety](docs/desktop.md#dictionary-safety) · [Saved DSP se
 
 Use the sidebar, compact selector or **Mode** menu. The first five modes
 share input and segments at 8 kHz. Laboratory pages have independent controls.
+To analyze the same recording, open **Signal Laboratory**, choose the whole
+recording or a segment and click **Copy to lab**. The [session guide](docs/desktop.md#shared-audio-session)
+explains how to use the original WAV rate and keep lab copies independent.
 
 | Mode | Use it for |
 |---|---|

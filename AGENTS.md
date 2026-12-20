@@ -26,6 +26,10 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction
   contracts. `data/`: audio, dictionaries, record schema and MSWC.
+- `data/session.py`: read-only native and 8 kHz working audio. Replace
+  boundaries as a unit on the working grid; never edit samples or segment
+  lists in place. Use [explicit snapshots](docs/desktop.md#shared-audio-session)
+  for lab views, not a second conversion or references to mutable UI state.
 - `signal_lab/`: laboratory algorithms and views. `experiments/`: benchmarks
   and CNN, not desktop backends. `scripts/`: reproduction and audits.
 - Use [desktop workflows](docs/desktop.md), [recognition guides](docs/recognition/README.md)
