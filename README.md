@@ -61,6 +61,10 @@ explains how to use the original WAV rate and keep lab copies independent.
 The [experimental CNN command](docs/desktop.md#experimental-cnn-recognize-one-local-recording)
 is separate from the desktop and requires a trusted local checkpoint.
 
+Open **Synthesis → Cepstral synthesis...** for a [5.5 comparison](docs/cepstral_55.md)
+of full cepstrum with original phase, parameter-only CEP1 and LPC with residual.
+It starts with synthetic vowels and needs no microphone or dictionary.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)

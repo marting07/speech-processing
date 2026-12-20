@@ -25,6 +25,9 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 - `voice.py`: opt-in adapter to fixed laboratory profiles, loaded by
   `app/voice_dialog.py`. Keep it outside recognition and legacy LPC synthesis.
   Verify [profile parity](tests/test_voice_preview.py) on synthetic inputs.
+- `signal_lab/cepstral.py`: [5.5](docs/cepstral_55.md), loaded on demand by
+  `app/cepstral_dialog.py` via Synthesis, not a Mode route. Keep the full-phase
+  control separate from CEP1. Never feed reference phase into its decoder.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction

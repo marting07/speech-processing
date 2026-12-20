@@ -87,6 +87,19 @@ This offline comparison uses fixed profiles, not the recognition preset.
 It does not replace **Synthesize LPC**, change the current lab pages or
 save audio, features or packets. Use the laboratory for adjustable settings.
 
+## Cepstral synthesis
+
+Open **Synthesis → Cepstral synthesis...** without switching modes. This
+offline experiment stops live tracking. Pick a synthetic vowel or a copy
+of the current recording or segment (8 kHz, 40 ms minimum, first 2 s).
+For a WAV, import it in the main workspace first.
+
+Compare **CEP1 / synthetic source** with **Full cepstrum + phase** and
+**LPC 5.2 + residual**. The slider inspects the input spectrum and CEP1
+envelope, regardless of the waveform selected. Playback uses a shared
+gain; metrics use the unattenuated signals. Closing the dialog does not
+save a packet or change the session. See the [method and results](cepstral_55.md).
+
 ## Shared audio session
 
 1. In a main mode use **Example**, **Record** or **Open WAV**. The header

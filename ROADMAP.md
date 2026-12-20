@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**I–III e IV.1–IV.4 integradas. IV.5 validada localmente, pendiente de integración.**
+**Consolidación I–IV integrada. 5.5 validada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -121,12 +121,13 @@ precisión de reconocimiento ni dispositivos físicos.
   `aca5828` y `a65c132`. Se incluyen cinco perfiles, HMM en línea y LPC1.
   [Dispositivos físicos](docs/compatibility_iv5.md#dispositivos-físicos)
   pendientes de prueba manual; no forman parte del resultado automático.
-- [ ] **Integración de IV.5.** Revisar `codex/compatibility-iv-5`, confirmar
-  la comparación automatizada en CI y esperar aprobación antes de fusionar.
+- [x] **Integración de IV.5.** [PR #16](https://github.com/marting07/speech-processing/pull/16)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50599137066).
+  El merge `93dfe0c` conserva el árbol de `f8fcb69`.
 
 ### Orden después de la etapa IV
 
-Retomar la fase 5 con 5.5 (síntesis cepstral), reconstrucción de fase y PSOLA.
+Tras integrar 5.5, continuar con 5.6 (reconstrucción de fase) y 5.7 (PSOLA).
 Después continuar con las fases 6 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
@@ -203,6 +204,15 @@ implementación y dejar las preguntas no críticas en pendientes.
   sin bytes adicionales. La atenuación global corrige 7 y 2 excesos sin
   cambiar aciertos de F0. Frente a 5.4: un acierto sintético más y empate
   en desarrollo. Sin cambio de formato ni de comportamiento de la aplicación.
+- [x] [5.5: síntesis cepstral](docs/cepstral_55.md). Dos ejecuciones idénticas
+  sobre 720 señales sintéticas. Cepstrum completo con fase y LPC 5.2 cumplen
+  los límites en todas las señales. CEP1, sin la fase original, conserva F0
+  a ±5 % en 14.903/15.120 ventanas; 317 señales superan la escala antes de
+  atenuar. Comparación experimental en **Synthesis → Cepstral synthesis...**.
+  852 pruebas locales y paridad con `aca5828` y `93dfe0c`. Sin escucha ni
+  datos reales. No sustituye los métodos anteriores.
+- [ ] **Integración de 5.5.** Revisar `codex/cepstral-synthesis-5-5` y
+  confirmar CI y aprobación antes de fusionar.
 
 ## Continuidad propuesta
 
