@@ -12,7 +12,7 @@ puntos de entrada compatibles; no mantener una segunda copia de los algoritmos.
 
 | Nombre anterior | Implementación |
 |---|---|
-| `speech_recognition_app` | `app.window` (acciones, estado y navegación), `app.pages` (disposición), `app.widgets` (Qt) |
+| `speech_recognition_app` | `app.window` (acciones y estado), `app.workspace` (navegación y área visible), `app.pages` (disposición), `app.widgets` (Qt) |
 | `speech_dsp` | `dsp.defaults`, `dsp.preprocessing`, `dsp.segmentation`, `dsp.features`, `dsp.selection`, `tracking.kalman`, `synthesis.lpc`, `recognition.dtw` y `data.records` |
 | `dictionary_store` | `data.dictionary` (archivo JSON), `data.records` (esquemas) y `recognition.templates` (búsqueda) |
 | `audio_io`, `dataset_tools`, `mswc_metadata` | `data.audio`, `data.dataset`, `data.mswc` |
@@ -30,6 +30,15 @@ sustituir una dependencia nueva, hacerlo donde se usa.
 
 ## Límites de responsabilidad
 
+- En la etapa III, `app.workspace.MODES` vincula menú, barra lateral y
+  selector compacto a las mismas acciones. La propiedad `route` identifica
+  cada vista aunque las del laboratorio se creen en otro orden. Solo la
+  página activa determina el espacio desplazable.
+- La ventana mantiene una única señal para los cinco modos principales.
+  Al abrir un WAV reutiliza el lector PCM y la conversión a 8 kHz del
+  laboratorio. Solo sustituye la señal al completar la lectura y validación;
+  no guarda automáticamente en el diccionario. La navegación no transfiere
+  el estado de análisis entre laboratorios.
 - El cálculo no importa PyQt, Matplotlib, el micrófono ni los experimentos.
   El adaptador de audio carga el controlador cuando se necesita. Las cinco
   vistas del laboratorio siguen cargándose al seleccionarlas.
