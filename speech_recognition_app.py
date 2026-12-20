@@ -208,6 +208,17 @@ class SpeechRecognitionApp(QMainWindow):
         mode_menu.addAction("Formant validation 4.12", self._switch_to_formant_results)
         self.lpc_lab = None
         mode_menu.addAction("LPC Analysis and Synthesis", self._switch_to_lpc_lab)
+        self.glottal_lab = None
+        mode_menu.addAction("Glottal Excitation", self._switch_to_glottal_lab)
+
+    def _switch_to_glottal_lab(self):
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        if self.glottal_lab is None:
+            from signal_lab.glottal_view import GlottalLab
+            self.glottal_lab = GlottalLab(lambda: (self.audio_data, self.fs))
+            self.mode_stack.addWidget(self.glottal_lab)
+        self.mode_stack.setCurrentWidget(self.glottal_lab)
 
     def _switch_to_lpc_lab(self):
         if self.rt_running:
