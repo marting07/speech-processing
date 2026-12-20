@@ -65,6 +65,9 @@ is separate from the desktop and requires a trusted local checkpoint.
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
 
+[Cross-version checks and device checklist](docs/compatibility_iv5.md)
+describe what CI verifies and what requires a real microphone and speakers.
+
 ```bash
 QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg python -B -m unittest discover -s tests -q
 python -B -m scripts.audit_algorithm_overlap

@@ -10,10 +10,16 @@ import unittest
 import numpy as np
 
 import dictionary_store as store
+import extraction_config as extraction
 import speech_ann as ann
 import speech_dsp as dsp
+import speech_hmm as online
 import speech_hmm_persist as hmm
 from speech_proximity import INDEX_TYPES, ProximityIndexManager
+from signal_lab import vocoder
+
+
+PROFILES = (("mfcc", 1), ("mfcc", 2), ("bark", 1), ("lpc", 1), ("wavelet", 1))
 
 
 def signal():
@@ -21,8 +27,47 @@ def signal():
     return np.where((t > .05) & (t < .25), .4*np.sin(2*np.pi*211*t), 0.)
 
 
+def profile_entry(feature, version):
+    x = signal()
+    config = extraction.default_extraction_config(feature)
+    config.update(version=version, pre_emphasis=.95)
+    entry = store.build_entry(
+        label="tone", fs=8000, segment_seconds=(0., len(x)/8000), feature_type=feature,
+        pre_emphasis=.95, spectrogram=dsp.compute_spectrogram(x, 8000, pre_emphasis=.95),
+        feature_matrix=extraction.extract_with_config(x, 8000, config),
+    )
+    if version == 2:
+        entry["extraction_version"] = version
+    return entry
+
+
+def check_profiles(folder):
+    # Rebuild from the reader's code: check the entire JSON, not just the label.
+    profiles = {}
+    for feature, version in PROFILES:
+        name = f"{feature}{version}"
+        rows = store.load_dictionary(str(folder / f"{name}.json"))
+        if rows != [profile_entry(feature, version)]:
+            raise AssertionError(f"{name}: changed schema, metadata, spectrum or features")
+        records, config, missing = extraction.collect_feature_records(rows, feature)
+        if missing or config["version"] != version or config["pre_emphasis"] != .95:
+            raise AssertionError(f"{name}: extraction settings lost")
+        query = extraction.extract_with_config(signal(), 8000, config)
+        np.testing.assert_array_equal(records[0][1], query, err_msg=name)
+        profiles[name] = config
+    return profiles
+
+
+def write_profiles(folder):
+    for feature, version in PROFILES:
+        store.save_dictionary(str(folder / f"{feature}{version}.json"),
+                              [profile_entry(feature, version)])
+
+
 def write_artifacts(folder):
     folder.mkdir()
+    write_profiles(folder)
+    (folder / "voice.lpc1").write_bytes(vocoder.encode(signal()))
     # Small synthetic matrices keep training deterministic and independent of DSP.
     rows = [{"label": str(i // 4), "mfcc": [[i + j/10, i - j/20] for j in range(6)]}
             for i in range(8)]
@@ -47,7 +92,17 @@ def predictions(folder):
     query = store.extract_entry_feature(rows[1], "mfcc")
     model = ann.load_ann_model(str(folder/"ann.gz"))
     x, y = ann.resolve_ann_test_set(model, rows)
-    scores = {"ann": model.predict_proba(x).tolist(), "labels": y.tolist(),
+    grouped = store.group_feature_sequences_by_label(rows, "mfcc")
+    packet = (folder / "voice.lpc1").read_bytes()
+    if packet != vocoder.encode(signal()):
+        raise AssertionError("LPC1 packet mismatch")
+    scores = {"profiles": check_profiles(folder),
+              "voice": vocoder.decode(packet).output.tolist(),
+              "online-discrete": online.recognize_with_hmm_discrete(
+                  grouped, query, n_states=2, codebook_size=3, n_iters=2),
+              "online-continuous": online.recognize_with_hmm_continuous(
+                  grouped, query, n_states=2, n_iters=2),
+              "ann": model.predict_proba(x).tolist(), "labels": y.tolist(),
               "dtw": store.find_best_match_label(rows, query, "mfcc")}
     for kind in ("discrete", "continuous"):
         bundle = hmm.load_hmm_bundle(str(folder/(kind+".gz")))
@@ -96,17 +151,50 @@ def live_reference():
 
 
 class PersistenceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.folder = Path(tmp.name)/"new"
+        write_artifacts(cls.folder)
+        cls.scores = predictions(cls.folder)
+
     def test_all_legacy_readers_on_synthetic_data(self):
+        result = self.scores
+        self.assertEqual(result["dtw"], ("0", 0.))
+        self.assertEqual(len(result["ann"]), 2)
+        for kind in INDEX_TYPES:
+            self.assertEqual(result[kind]["matches"][0]["distance"], 0.)
+        for kind in ("discrete", "continuous"):
+            self.assertEqual(result[kind][0], "0")
+        self.assertEqual(len(result["profiles"]), 5)
+        self.assertEqual(len(result["voice"]), len(signal()))
+
+    def test_current_dispatch_matches_original_online_hmms(self):
+        from speech_processing.recognition.online import compare
+
+        rows = store.load_dictionary(str(self.folder/"dictionary.json"))
+        records, _, _ = extraction.collect_feature_records(rows, "mfcc")
+        params = {"hmm_states": 2, "codebook_size": 3, "hmm_iters": 2}
+        for kind in ("discrete", "continuous"):
+            result = compare(records, records[1][1], "mfcc", "hmm-" + kind, params)
+            self.assertEqual(result, self.scores["online-" + kind])
+            self.assertIsNotNone(result[0])
+            self.assertTrue(np.isfinite(result[1]))
+
+    def test_rejects_mixed_versions_and_detects_profile_drift(self):
         with TemporaryDirectory() as tmp:
-            folder = Path(tmp)/"new"
-            write_artifacts(folder)
-            result = predictions(folder)
-            self.assertEqual(result["dtw"], ("0", 0.))
-            self.assertEqual(len(result["ann"]), 2)
-            for kind in INDEX_TYPES:
-                self.assertEqual(result[kind]["matches"][0]["distance"], 0.)
-            for kind in ("discrete", "continuous"):
-                self.assertEqual(result[kind][0], "0")
+            folder = Path(tmp)
+            write_profiles(folder)
+            legacy = store.load_dictionary(str(folder/"mfcc1.json"))
+            path = str(folder/"mfcc2.json")
+            current = store.load_dictionary(path)
+            with self.assertRaisesRegex(ValueError, "version"):
+                extraction.collect_feature_records(legacy + current, "mfcc")
+            current[0]["spectrogram"]["matrix"][0][0] += 1
+            store.save_dictionary(path, current)
+            with self.assertRaisesRegex(AssertionError, "mfcc2"):
+                check_profiles(folder)
 
 
 def cross_check(previous):
@@ -128,14 +216,24 @@ def cross_check(previous):
         for name, tree in (("old", previous), ("new", probe.parents[1])):
             invoke(tree, "writer", root/name)
         with np.load(root/"old/dsp.npz") as old, np.load(root/"new/dsp.npz") as new:
-            if old.files != new.files or any(not np.array_equal(old[k], new[k]) for k in old.files):
-                raise AssertionError("DSP mismatch")
+            if old.files != new.files:
+                raise AssertionError("DSP output names or order changed")
+            for key in old.files:
+                if not np.array_equal(old[key], new[key]):
+                    raise AssertionError(f"DSP mismatch: {key}")
             print(len(old.files), "identical DSP results")
-        results = [invoke(tree, "reader", root/name)
-                   for tree in (previous, probe.parents[1]) for name in ("old", "new")]
-        if len(set(results)) != 1:
-            raise AssertionError("Serialized model or query mismatch")
-        print("Identical predictions in all four writer/reader combinations")
+        expected = None
+        for reader, tree in (("old", previous), ("new", probe.parents[1])):
+            for writer in ("old", "new"):
+                result = invoke(tree, "reader", root/writer)
+                if expected is None:
+                    expected = result
+                if result != expected:
+                    a, b = json.loads(expected), json.loads(result)
+                    changed = sorted(k for k in a.keys() | b.keys()
+                                     if k not in a or k not in b or json.dumps(a[k]) != json.dumps(b[k]))
+                    raise AssertionError(f"{writer} writer / {reader} reader: {changed}")
+                print(f"{writer} writer / {reader} reader: 5 profiles, LPC1 and predictions OK")
 
 
 if __name__ == "writer":

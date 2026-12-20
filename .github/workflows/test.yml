@@ -13,6 +13,7 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
       MPLBACKEND: Agg
+      OPENBLAS_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,3 +29,13 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Test recognition, without audio hardware
         run: python -B -m unittest discover -s tests -q
+      - name: Verify frozen laboratory controls through 5.4.5
+        run: python -B -c 'from scripts.benchmark_vocoder_latent import verify; verify()'
+      - name: Check out trusted pre-modular reference for synthetic interchange
+        uses: actions/checkout@v4
+        with:
+          ref: aca5828c90c0e6577b0ee0120f30d162613f626d
+          path: .compatibility-base
+          persist-credentials: false
+      - name: Compare DSP and saved formats in both directions
+        run: PYTHONPATH=. python -B tests/test_architecture_parity.py .compatibility-base

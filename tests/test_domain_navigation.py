@@ -71,6 +71,26 @@ class DomainNavigationTests(unittest.TestCase):
                 previous = pos
         self.assertEqual(list(actions), [])
 
+    def test_lab_scope_follows_active_page_without_replacing_recognition_status(self):
+        self.w.load_example()
+        status = self.ui.feedback.text()
+        session = self.w.session
+        for index, label in ((6, "Read-only"), (9, "LPC1"), (8, "imposed"),
+                             (7, "Continuous"), (5, "Experimental")):
+            self.ui.activate(index)
+            self.assert_selected(index)
+            self.assertTrue(self.ui.scope.isVisible())
+            self.assertIn(label, self.ui.scope.text())
+            self.assertFalse(self.ui.feedback.isVisible())
+            self.assertEqual(self.ui.viewport.horizontalScrollBar().maximum(), 0)
+        for index in (2, 4, 1, 3, 0):
+            self.ui.activate(index)
+            self.assert_selected(index)
+            self.assertFalse(self.ui.scope.isVisible())
+            self.assertTrue(self.ui.feedback.isVisible())
+        self.assertEqual(self.ui.feedback.text(), status)
+        self.assertIs(self.w.session, session)
+
     def test_popup_click_escape_keyboard_and_repeated_activation(self):
         self.w.load_example()
         self.w.segment_audio()
@@ -148,3 +168,4 @@ class DomainNavigationTests(unittest.TestCase):
             warning.assert_called_once()
         self.assert_selected(7)
         self.assertEqual(self.ui.stack.count(), 6)
+        self.assertIn("Continuous", self.ui.scope.text())

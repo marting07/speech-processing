@@ -83,6 +83,8 @@ QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg python3 -B -m unittest discover -s test
 python3 -B -m scripts.audit_algorithm_overlap
 ```
 
-For migrations, also run the [cross-version checks](docs/architecture.md#repetir-la-validación).
+For migrations, also run the [cross-version checks](docs/compatibility_iv5.md).
+CI compares against the pinned pre-modular revision, not a moving branch.
+Keep the lab scope notes in `app.workspace.LAB_SCOPE` separate from session status.
 Distinguish synthetic parity from recognition accuracy, listening quality
 and physical device tests.

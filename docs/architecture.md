@@ -130,6 +130,15 @@ casos de interfaz, silencio, duración y conversión:
 QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg python3 -B -m unittest discover -s tests -p 'test_voice_preview.py'
 ```
 
+## IV.5 | Compatibilidad
+
+El [protocolo de cierre](compatibility_iv5.md) amplía la comprobación de
+la etapa II a registros completos, HMM en línea y paquetes LPC1. El flujo
+de CI repite los cruces con la referencia anterior a la modularización.
+Las notas de `LAB_SCOPE` pertenecen a la aplicación, no al código congelado
+del laboratorio. Se actualizan desde la ruta realmente activa, sin escribir
+en el estado del reconocimiento.
+
 ## Repetir la validación
 
 Usar Python 3.13 con las dependencias del proyecto. No se requieren corpus,
