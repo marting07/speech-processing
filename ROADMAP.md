@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I, fase 4 y vocoder 5.4 cerrados. Próxima etapa: II, arquitectura.**
+**Etapa II implementada y validada localmente. Pendiente de revisión e integración.**
 El laboratorio permite escuchar, visualizar y verificar la matemática de la
 voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
 [guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
@@ -44,16 +44,27 @@ QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg python3 -B -m unittest discover -s test
 Esta comprobación valida compatibilidad de software, no calidad perceptual,
 precisión de reconocimiento ni dispositivos físicos.
 
-### Orden después de la integración
+### II. Arquitectura modular
 
-1. **5.4 cerrada con 5.4.5**: fase latente validada como experimento.
-   Se mantiene LPC1 en la interfaz. No se planifica 5.4.6.
-2. **II. Arquitectura**: separar aplicación, DSP, reconocimiento, síntesis,
-   seguimiento y experimentos por módulos. Migrar por partes con pruebas de
-   paridad y sin romper rutas públicas, scripts o archivos guardados.
-3. **III. Interfaz**: consolidar navegación y controles comunes; verificar los
+- [x] Cerrar 5.4 con [5.4.5](docs/vocoder_latent_545.md), integrada mediante
+  el [PR #9](https://github.com/marting07/speech-processing/pull/9) en
+  `aca5828`. Conservar LPC1 en la interfaz. No se planifica 5.4.6.
+- [x] Separar aplicación, DSP, datos, reconocimiento, síntesis y seguimiento
+  en [speech_processing/](speech_processing/); mantener la investigación
+  fuera del arranque de la aplicación. [Mapa y contratos](docs/architecture.md).
+- [x] Preservar entradas antiguas, formatos guardados y rutas congeladas.
+  Comparar 24 salidas y estados con la base; comprobar lectura y escritura
+  cruzadas con diccionario sintético, ANN, dos HMM y cinco tipos de índice.
+- [x] Verificar 804 pruebas en la base, 812 en la rama modular, la auditoría
+  matemática y la cadena de controles del laboratorio hasta 5.4.5.
+- [ ] Revisar e integrar la rama `codex/modular-architecture-stage-ii`
+  tras confirmar CI. No cerrar la etapa por la sola publicación del PR.
+
+### Orden después de la etapa II
+
+1. **III. Interfaz**: consolidar navegación y controles comunes; verificar los
    diez modos y los recorridos de grabación, importación y análisis.
-4. Retomar la fase 5 (síntesis cepstral, fase y PSOLA) y seguir con 6 a 9.
+2. Retomar la fase 5 (síntesis cepstral, fase y PSOLA) y seguir con 6 a 9.
    Para nuevas etapas, limitar a tres las iteraciones posteriores a la
    implementación y dejar las preguntas no críticas en pendientes.
 

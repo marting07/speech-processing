@@ -1,0 +1,96 @@
+# Etapa II | Arquitectura y compatibilidad
+
+La referencia es `aca5828` (5.4.5). Ejecutar desde la raíz, con el mismo
+directorio de trabajo que antes. No se mueven diccionarios, modelos, índices,
+audios ni resultados. No hay que volver a entrenar por el cambio de módulos.
+
+## Dónde hacer cambios
+
+Las rutas abreviadas de la derecha son relativas a [speech_processing](../speech_processing/),
+excepto las dos de `experiments`. Los archivos de la izquierda siguen siendo
+puntos de entrada compatibles; no mantener una segunda copia de los algoritmos.
+
+| Nombre anterior | Implementación |
+|---|---|
+| `speech_recognition_app` | `app.window` (acciones, estado y navegación), `app.pages` (disposición), `app.widgets` (Qt) |
+| `speech_dsp` | `dsp.defaults`, `dsp.preprocessing`, `dsp.segmentation`, `dsp.features`, `dsp.selection`, `tracking.kalman`, `synthesis.lpc`, `recognition.dtw` y `data.records` |
+| `dictionary_store` | `data.dictionary` (archivo JSON), `data.records` (esquemas) y `recognition.templates` (búsqueda) |
+| `audio_io`, `dataset_tools`, `mswc_metadata` | `data.audio`, `data.dataset`, `data.mswc` |
+| `extraction_config` | `recognition.extraction` (contrato de extracción guardado) |
+| `speech_hmm`, `speech_hmm_persist` | `recognition.hmm`, `recognition.persisted_hmm` |
+| `speech_ann`, `speech_proximity` | `recognition.ann`, `recognition.proximity` |
+| `recognition_benchmark`, `experiment_splits` | `experiments.recognition_benchmark`, `experiments.splits` |
+
+Para módulos trasladados completos, la ruta antigua y la nueva resuelven
+al mismo objeto de módulo. Esto conserva las referencias compartidas,
+incluidas las sustituciones de dependencias en pruebas. Los dos módulos
+divididos, `speech_dsp` y `dictionary_store`, reexportan símbolos explícitos.
+Los nombres internos de módulo y las rutas de código fuente cambian. Para
+sustituir una dependencia nueva, hacerlo donde se usa.
+
+## Límites de responsabilidad
+
+- El cálculo no importa PyQt, Matplotlib, el micrófono ni los experimentos.
+  El adaptador de audio carga el controlador cuando se necesita. Las cinco
+  vistas del laboratorio siguen cargándose al seleccionarlas.
+- La interfaz controla el flujo de grabar, segmentar, seleccionar y comparar.
+  `recognition.online.compare` elige DTW o HMM sobre registros compatibles.
+  Los índices siguen filtrando candidatos antes de la distancia DTW.
+- La selección de características manual mantiene MFCC v1 por defecto; al
+  guardar se pide v2 explícitamente. Los modelos guardados conservan sus
+  perfiles. No confundir la selección manual con una consulta a un modelo.
+- Kalman comparte la actualización escalar, no la preparación de los datos.
+  En vivo se mantiene la energía máxima acumulada, el preénfasis por trama,
+  las últimas 800 observaciones y la estabilidad de hasta 120 innovaciones.
+  El modo por lotes normaliza por el máximo de la señal completa. La
+  estabilidad mostrada no es una probabilidad.
+- El LPC de escritorio sigue separado del vocoder de laboratorio. No se ha
+  activado LPH1. `signal_lab/`, `scripts/`, los módulos CNN originales y las
+  tablas y huellas anteriores conservan sus nombres y contenidos.
+
+Ejemplo sin interfaz ni acceso a archivos:
+
+```python
+import numpy as np
+from speech_processing.dsp.features import compute_mfcc
+from speech_processing.tracking.kalman import compute_energy_trajectory, kalman_filter_1d
+
+x = np.sin(2 * np.pi * 220 * np.arange(8000) / 8000)
+features = compute_mfcc(x, 8000, extraction_version=2)
+times, energy = compute_energy_trajectory(x, 8000)
+estimate = kalman_filter_1d(energy)
+```
+
+## Repetir la validación
+
+Usar Python 3.13 con las dependencias del proyecto. No se requieren corpus,
+micrófono ni modelos privados. El instalador no es parte de estas pruebas.
+
+```sh
+export QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+.venv/bin/python -B -m unittest discover -s tests -q
+.venv/bin/python -B scripts/audit_signal_lab.py
+.venv/bin/python -B -c 'from scripts.benchmark_vocoder_latent import verify; verify()'
+.venv/bin/python -B -m experiments.recognition_benchmark --help
+```
+
+Para la prueba cruzada, exportar una referencia **de confianza**: se
+ejecutará su código. El [verificador](../tests/test_architecture_parity.py)
+genera sus propios archivos en un directorio temporal y no carga modelos
+aportados por el usuario. No abrir archivos pickle no confiables.
+
+```sh
+base=$(mktemp -d)
+git archive aca5828 | tar -x -C "$base"
+PYTHONPATH=. .venv/bin/python -B tests/test_architecture_parity.py "$base"
+```
+
+En la Mac pasaron las 804 pruebas originales y las 8 nuevas. Coincidieron
+exactamente 14 salidas de procesamiento y 10 campos del seguimiento en vivo
+con bloques sintéticos. Las cuatro combinaciones de escritor y lector
+(anterior/anterior, anterior/nuevo, nuevo/anterior y nuevo/nuevo) dieron
+las mismas predicciones, puntuaciones y resultados de consulta para el
+diccionario, DTW, ANN, dos HMM y cinco índices sintéticos. El verificador
+compara resultados, no bytes de archivos comprimidos. Es una prueba de
+compatibilidad, no una nueva estimación de precisión o de calidad de voz.

@@ -6,23 +6,22 @@ PyQt6 desktop app for speech recording, segmentation, feature extraction, and is
 
 ## File Map
 
-- UI and mode routing: `speech_recognition_app.py`
-- DSP and feature extraction: `speech_dsp.py`
-- Online HMM backends: `speech_hmm.py`
-- Indexed proximity backends + persistence: `speech_proximity.py`
-- ANN backend (from scratch): `speech_ann.py`
-- Persisted HMM backend: `speech_hmm_persist.py`
-- Dataset import tooling (MSWC -> dictionary): `dataset_tools.py`
-- Dictionary persistence/schema helpers: `dictionary_store.py`
-- Audio I/O adapter: `audio_io.py`
+- Canonical package: `speech_processing/`. Root modules are compatibility
+  entry points; use the owning module for changes. See `docs/architecture.md`.
+- UI, mode routing and layouts: `speech_processing/app/`
+- Preprocessing, segmentation and features: `speech_processing/dsp/`
+- DTW, online and persisted HMM, proximity, ANN and saved profiles: `speech_processing/recognition/`
+- Tracking and synthesis: `speech_processing/tracking/`, `speech_processing/synthesis/`
+- Audio, dictionary persistence/schema and MSWC import: `speech_processing/data/`
+- Benchmarks and CNN: `experiments/`. Keep frozen `signal_lab/` and `scripts/` paths intact.
 - Dictionary data: `speech_dictionary.json`
 - Local dataset root: `mswc_microset/`
 - Recognition system docs: `docs/recognition/`
 
 ## Run
 
-- `python3 speech_recognition_app.py`
-- `python3 -m py_compile speech_recognition_app.py speech_dsp.py speech_hmm.py speech_proximity.py speech_ann.py speech_hmm_persist.py dataset_tools.py dictionary_store.py audio_io.py`
+- `python3 -m speech_processing` or `python3 speech_recognition_app.py`
+- `QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg python3 -B -m unittest discover -s tests -q`
 
 ## Current Workflow Decisions
 
