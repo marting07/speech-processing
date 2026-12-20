@@ -41,6 +41,9 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 - `signal_lab/wiener.py`: [6.2](docs/wiener_62.md) estimates local power
   offline. Keep 6.1 frozen and compare on the same mixture and calibration.
   `app/wiener_dialog.py` uses clean synthetic audio only for scoring and playback.
+- `signal_lab/lms.py`: [6.3](docs/lms_63.md) requires a synchronous second
+  channel, not a noise-only prefix. Preserve state across blocks, never
+  across trials. Keep the synthetic panel and scoring outside the filter.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction

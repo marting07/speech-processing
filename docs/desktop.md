@@ -167,6 +167,27 @@ estimated mask changes the clean component. For a session, the first
 metric is available. No filter is applied to the recognizer or saved
 recording. See [paired results and limitations](wiener_62.md).
 
+## LMS noise cancellation
+
+Open **Enhancement → LMS noise cancellation...**. This stops live tracking
+and runs a synthetic two-channel example without reading your recording.
+Unlike the 400 ms calibration in 6.1 and 6.2, LMS needs a noise reference
+throughout the signal.
+
+1. Choose a vowel, noise type and input SNR. **Synchronous** uses the noise
+   source before a simulated propagation delay and filter. **Independent**
+   supplies unrelated noise of the same type. Switching the reference
+   preserves the primary mixture, waveform scale and playback gain.
+2. Compare the mixture and LMS output. The bottom plot shows both references:
+   each point is the noise reduction over a 40 ms block without resetting LMS.
+   The heavier line indicates the selected reference.
+3. Try **Colored** at **20 dB**. Noise reduction alone does not measure
+   signal fidelity. Check **SNR change** and **Voice error** as well.
+   The clean signal is used for diagnostics and optional playback only.
+
+Nothing plays automatically or is saved. Changing any selector or closing
+stops playback. See [results, limitations and reproduction](lms_63.md).
+
 ## Shared audio session
 
 1. In a main mode use **Example**, **Record** or **Open WAV**. The header
