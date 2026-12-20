@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Fase 4 cerrada. Etapa 5.4.3 evaluada. Próxima propuesta: 5.4.4, diagnóstico de la salida de C.**
+**Fase 4 cerrada. Etapa 5.4.4 evaluada. Próxima propuesta: 5.4.5, fase latente.**
 El laboratorio permite escuchar, visualizar y verificar la matemática de la
 voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
 [guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
@@ -74,8 +74,12 @@ parámetros ni resultados. Las fases futuras son propuestas, no entregas.
   C eliminó 241 anticipaciones sin retrasar las vocales sintéticas, pero
   perdió aciertos netos de F0 en la salida e introdujo dos excesos nuevos.
   Ninguna variante sustituye a 5.4.
-- [ ] 5.4.4: mantener C y 5.4 congeladas y aislar los cambios de fase,
-  fundido e historial del filtro en las discrepancias de F0 y amplitud.
+- [x] [5.4.4: diagnóstico de la salida de C](docs/vocoder_paths_544.md).
+  Con la fase de 5.4 y el balance y divisor de C, se recuperaron 23/23
+  pérdidas sintéticas y 13/14 reales, pero surgió otro exceso sintético.
+  Sin cambio del vocoder ni de C.
+- [ ] 5.4.5: separar fase latente de sonoridad en un paquete experimental
+  autónomo, verificar paridad con 011 y evaluar aparte la protección global.
 
 ## Continuidad propuesta
 
