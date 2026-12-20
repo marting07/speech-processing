@@ -143,6 +143,8 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
     def init_ui(self):
         """Initialize all GUI components with mode switching."""
         self.workspace = Workspace(self)
+        synthesis = self.menuBar().addMenu("Synthesis")
+        synthesis.addAction("Cepstral synthesis...").triggered.connect(self.show_cepstral)
         self.setCentralWidget(self.workspace)
         self.mode_stack = self.workspace.stack
         for index, (_, _, route) in enumerate(MODES[:5]):
@@ -155,6 +157,13 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         available = self.screen().availableGeometry()
         self.resize(min(1220, available.width()-40), min(830, available.height()-70))
         self.plot_waveform()
+
+    def show_cepstral(self):
+        from .cepstral_dialog import CepstralDialog
+
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        CepstralDialog(self.session, self).open()
 
     def show_voice_analysis(self):
         if self.session is not None:
