@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I–IV, síntesis hasta 5.7 y 6.1 integradas. Escucha humana
-pendiente. 6.2 y 6.3 integradas. 6.4 evaluada localmente, pendiente de integración.**
+**Consolidación I–IV, síntesis hasta 5.7 y 6.1 a 6.4 integradas. Escucha
+humana pendiente. 6.5 evaluada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -129,7 +129,7 @@ precisión de reconocimiento ni dispositivos físicos.
 ### Orden después de la etapa IV
 
 Completar la escucha humana pendiente de síntesis en paralelo. Tras integrar
-6.4, avanzar a 6.5 (RLS frente a LMS y NLMS en los mismos pares).
+6.5, avanzar a 6.6 (Kalman para mejoramiento de voz).
 Después continuar con el resto de las fases 6 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
@@ -273,11 +273,19 @@ implementación y dejar las preguntas no críticas en pendientes.
   idénticas. Se cumplieron 5/6 objetivos de SNR y 6/6 de adaptación.
   A 20 dB recuperó 8 de 248 pérdidas de LMS e introdujo otras 35. No
   sustituye a LMS. 909 pruebas locales.
-- [ ] **Integración de 6.4.** Revisar `codex/nlms-6-4`, comprobar CI y
+- [x] Integración de 6.4: [PR #23](https://github.com/marting07/speech-processing/pull/23),
+  [CI](https://github.com/marting07/speech-processing/actions/runs/50681520514).
+  El merge `566d554` conserva el árbol de `876ebe0`.
+- [x] [6.5: RLS](docs/rls_65.md). Dos ejecuciones idénticas, controles
+  LMS y NLMS reproducidos, 23.040 verificaciones por bloque y 917 pruebas
+  locales. Cumplió 6/6 objetivos de SNR y 6/6 de adaptación. Mejoró
+  1.368/1.440 mezclas sincronizadas, con 72 pérdidas a 20 dB.
+- [ ] **Integración de 6.5.** Revisar `codex/rls-6-5`, comprobar CI y
   esperar aprobación antes de fusionar.
-- [ ] **6.5: RLS.** Fijar olvido e inicialización antes de medir. Comparar
-  con LMS y NLMS congelados en el mismo panel. Verificar estabilidad
-  numérica, adaptación inicial y distorsión vocal, especialmente a 20 dB.
+- [ ] **6.6: Kalman para mejoramiento de voz.** Definir el modelo de
+  observación y la estimación de ruido sin acceso a la voz limpia.
+  Separar el experimento del seguimiento de energía y comparar solo
+  métodos con la misma información disponible.
 
 ## Continuidad propuesta
 

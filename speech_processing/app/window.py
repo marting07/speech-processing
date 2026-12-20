@@ -152,6 +152,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         enhancement.addAction("Wiener comparison...").triggered.connect(self.show_wiener)
         enhancement.addAction("LMS noise cancellation...").triggered.connect(self.show_lms)
         enhancement.addAction("NLMS comparison...").triggered.connect(self.show_nlms)
+        enhancement.addAction("RLS comparison...").triggered.connect(self.show_rls)
         self.setCentralWidget(self.workspace)
         self.mode_stack = self.workspace.stack
         for index, (_, _, route) in enumerate(MODES[:5]):
@@ -164,6 +165,13 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         available = self.screen().availableGeometry()
         self.resize(min(1220, available.width()-40), min(830, available.height()-70))
         self.plot_waveform()
+
+    def show_rls(self):
+        from .rls_dialog import RLSDialog
+
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        RLSDialog(self).open()
 
     def show_nlms(self):
         from .nlms_dialog import NLMSDialog

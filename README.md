@@ -94,6 +94,10 @@ with an unrelated one and inspect adaptation over eight 40 ms blocks.
 on identical synthetic channels. Inspect SNR change and voice distortion
 alongside the blockwise noise reduction.
 
+**Enhancement → RLS comparison...** adds [recursive least squares](docs/rls_65.md)
+to the same two-channel experiment. Compare all three filters during
+the first 40 ms, then check whether less noise also means less voice error.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
