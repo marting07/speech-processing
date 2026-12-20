@@ -188,6 +188,21 @@ throughout the signal.
 Nothing plays automatically or is saved. Changing any selector or closing
 stops playback. See [results, limitations and reproduction](lms_63.md).
 
+## NLMS comparison
+
+Open **Enhancement → NLMS comparison...**. This uses the same synthetic
+[two-channel setup](#lms-noise-cancellation) as LMS, not a recording.
+Both filters start at zero. Their outputs share time and amplitude axes.
+The lower plot compares noise reduction over eight successive 40 ms
+blocks. A higher curve does not necessarily mean less speech distortion.
+
+Try **Colored** at **20 dB** with **Synchronous**, then switch to
+**Independent**. Compare both **SNR change** values against zero (the
+unfiltered mixture) and check **Voice error**. Switching the reference
+keeps the mixture and playback gain fixed. **Play LMS** and **Play NLMS**
+use the selected reference. Nothing is saved or applied to recognition.
+See [paired results and limitations](nlms_64.md).
+
 ## Shared audio session
 
 1. In a main mode use **Example**, **Record** or **Open WAV**. The header

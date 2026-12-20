@@ -90,6 +90,10 @@ change and voice distortion; recordings have no clean reference.
 on synthetic two-channel signals. Compare a synchronized noise reference
 with an unrelated one and inspect adaptation over eight 40 ms blocks.
 
+**Enhancement → NLMS comparison...** compares [normalized and fixed-step LMS](docs/nlms_64.md)
+on identical synthetic channels. Inspect SNR change and voice distortion
+alongside the blockwise noise reduction.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
