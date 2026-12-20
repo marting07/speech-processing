@@ -210,6 +210,17 @@ class SpeechRecognitionApp(QMainWindow):
         mode_menu.addAction("LPC Analysis and Synthesis", self._switch_to_lpc_lab)
         self.glottal_lab = None
         mode_menu.addAction("Glottal Excitation", self._switch_to_glottal_lab)
+        self.vocoder_lab = None
+        mode_menu.addAction("LPC Vocoder", self._switch_to_vocoder_lab)
+
+    def _switch_to_vocoder_lab(self):
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        if self.vocoder_lab is None:
+            from signal_lab.vocoder_view import VocoderLab
+            self.vocoder_lab = VocoderLab(lambda: (self.audio_data, self.fs))
+            self.mode_stack.addWidget(self.vocoder_lab)
+        self.mode_stack.setCurrentWidget(self.vocoder_lab)
 
     def _switch_to_glottal_lab(self):
         if self.rt_running:

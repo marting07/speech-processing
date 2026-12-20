@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Fase 4 cerrada. Etapas 5.1 a 5.3 evaluadas. Próxima propuesta: 5.4, vocoder LPC.**
+**Fase 4 cerrada. Etapas 5.1 a 5.4 evaluadas. Próxima propuesta: 5.4.1, picos y transiciones.**
 El laboratorio permite escuchar, visualizar y verificar la matemática de la
 voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
 [guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
@@ -58,15 +58,18 @@ parámetros ni resultados. Las fases futuras son propuestas, no entregas.
   mezcla frente al residual en 820 señales con filtros idénticos.
   Rosenberg sigue mejor la F0 impuesta entre las sustituciones, pero aumenta
   el nivel. Vista en `Mode > Glottal Excitation`. Sin evaluación perceptual.
-- [ ] 5.4: vocoder LPC con F0 estimada, decisión sonoro/sordo y control
-  de energía. Comparar contra 5.2 y 5.3 sin usar el tono de referencia
-  para sintetizar.
+- [x] [5.4: vocoder LPC](docs/vocoder_54.md). F0 estimada, decisión
+  sonoro/sordo, síntesis desde parámetros y control adaptativo de nivel.
+  En 820 señales sin transmitir el residual, el error mediano de nivel
+  bajó en los cuatro paneles. Vista en `Mode > LPC Vocoder`.
+- [ ] 5.4.1: investigar los ocho picos por encima de escala unitaria y
+  las activaciones sonoras durante el ataque. Mantener 5.4 como control.
 
 ## Continuidad propuesta
 
 | Fase | Alcance | Evidencia para cerrar |
 |---|---|---|
-| 5. Análisis y síntesis avanzada | Vocoder LPC, síntesis cepstral y de fase, PSOLA. | Comparar contra el residual completo de 5.2; medir error, estabilidad y continuidad, además de escuchar. |
+| 5. Análisis y síntesis avanzada | Validación del vocoder, síntesis cepstral y de fase, PSOLA. | Comparar contra el residual completo de 5.2; medir error, estabilidad y continuidad, además de escuchar. |
 | 6. Mejoramiento de voz | Sustracción espectral, Wiener, LMS, NLMS, RLS y Kalman. Separar métodos que necesitan referencia de ruido. | Medir ruido residual, distorsión de señal limpia y, por separado, reconocimiento con modelos fijos. |
 | 7. Transformación | Modificar tono, duración y formantes de forma independiente. | Medir cambio objetivo y conservación de las dimensiones no modificadas. |
 | 8. Reconocimiento continuo | HMM concatenados, Viterbi, modelos fonéticos, N-gramas y búsqueda en haz. | Corpus autorizado de secuencias con transcripción, particiones documentadas y WER/CER frente a un control. |
