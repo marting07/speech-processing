@@ -3,8 +3,8 @@ from .widgets import QtWidgets as q, QWidget
 
 # Keep the original menu order. Lazy pages need not be opened in that order.
 MODES = (
-    ("Speech Recognition", "Recognition", "recognition"),
-    ("Kalman Speech Following", "Kalman tracking", "kalman"),
+    ("Speech Recognition", "DTW / Online HMM", "recognition"),
+    ("Kalman Speech Following", "Kalman energy", "kalman"),
     ("Indexed Proximity Recognition", "Proximity index", "proximity"),
     ("ANN Recognition", "Neural network", "ann"),
     ("HMM Persisted Recognition", "Saved HMM", "hmm_persist"),
@@ -15,18 +15,33 @@ MODES = (
     ("LPC Vocoder", "LPC vocoder", "vocoder_lab"),
 )
 
+# Presentation order is independent of menu IDs, stack positions and lazy loading.
+DOMAINS = (
+    ("Analysis", ("signal_lab",)),
+    ("Recognition", ("recognition", "proximity", "ann", "hmm_persist")),
+    ("Tracking", ("kalman",)),
+    ("Synthesis", ("lpc_lab", "glottal_lab", "vocoder_lab")),
+    ("Research", ("formant_results",)),
+)
+ROUTE_ID = {route: i for i, (_, _, route) in enumerate(MODES)}
+DISPLAY_ORDER = tuple(ROUTE_ID[route] for _, routes in DOMAINS for route in routes)
+
 STYLE = """
 QWidget#workspace { background: #f1f5f6; }
 QWidget#rail { background: #102d38; }
 QLabel#brand { color: #f5ffff; font-size: 18px; font-weight: 700; }
-QLabel#category { color: #83bdc3; font-size: 11px; font-weight: 600; letter-spacing: 1px; }
+QLabel#category { color: #8fcace; font-size: 11px; font-weight: 600; letter-spacing: 1px; }
 QPushButton#route {
     color: #d4e7eb; text-align: left; border: 1px solid transparent;
-    border-radius: 5px; padding: 8px 10px; background: transparent;
+    border-radius: 5px; padding: 6px 10px; background: transparent;
 }
 QPushButton#route:hover { background: #214553; }
-QPushButton#route:checked { background: #17635f; color: white; font-weight: 600; }
+QPushButton#route:checked { background: #17635f; color: white; font-weight: 600; border-left: 3px solid #7de3cc; }
 QPushButton#route:focus { border-color: #7bdbca; }
+QMenu#domainMenu { background: #102d38; color: #e3f1f3; padding: 5px; }
+QMenu#domainMenu::item { padding: 5px 18px 5px 26px; border-radius: 4px; }
+QMenu#domainMenu::item:disabled { color: #8fcace; font-size: 11px; font-weight: 600; }
+QMenu#domainMenu::item:selected { background: #17635f; color: white; }
 QLabel#heading { color: #102d38; font-size: 21px; font-weight: 700; }
 QLabel#summary { color: #17635f; font-weight: 600; }
 QLabel#feedback { color: #395863; }
@@ -55,6 +70,42 @@ QWidget#original QPushButton:disabled, QWidget#transport QPushButton:disabled {
 """
 
 
+class ModePicker(q.QComboBox if q else object):
+    """Keep the stable combo IDs while presenting the grouped desktop actions."""
+
+    def __init__(self):
+        super().__init__()
+        self.setAccessibleName("Mode")
+        self.popup = q.QMenu(self)
+        self.popup.setObjectName("domainMenu")
+        self.popup.aboutToHide.connect(super().hidePopup)
+
+    def showPopup(self):
+        self.popup.popup(self.mapToGlobal(self.rect().bottomLeft()))
+        self.popup.setActiveAction(self.currentData())
+
+    def hidePopup(self):
+        self.popup.hide()
+        super().hidePopup()
+
+    def keyPressEvent(self, event):
+        from PyQt6.QtCore import Qt
+
+        if self.currentIndex() >= 0 and event.modifiers() == Qt.KeyboardModifier.NoModifier:
+            row = DISPLAY_ORDER.index(self.currentIndex())
+            target = {Qt.Key.Key_Up: row-1, Qt.Key.Key_Down: row+1,
+                      Qt.Key.Key_Home: 0, Qt.Key.Key_End: len(DISPLAY_ORDER)-1}.get(event.key())
+            if target is not None:
+                if 0 <= target < len(DISPLAY_ORDER) and target != row:
+                    self.activated.emit(DISPLAY_ORDER[target])
+                return
+        super().keyPressEvent(event)
+
+    def wheelEvent(self, event):
+        # Scrolling over the header must not switch modes or stop live capture.
+        event.ignore()
+
+
 class Workspace(QWidget):
     """One route per mode, accessible from the menu, side rail or compact picker."""
 
@@ -74,40 +125,47 @@ class Workspace(QWidget):
         rail.setObjectName("rail")
         self.navigation.setWidget(rail)
         links = q.QVBoxLayout(rail)
-        links.setContentsMargins(12, 18, 12, 12)
-        links.setSpacing(4)
+        links.setContentsMargins(12, 16, 12, 12)
+        links.setSpacing(2)
         links.addWidget(q.QLabel("Speech Lab", objectName="brand"))
-        self.picker = q.QComboBox()
-        self.picker.setAccessibleName("Mode")
+        self.picker = ModePicker()
         self.actions = []
         self.buttons = []
         menu = owner.menuBar().addMenu("Mode")
-        for i, (title, short, route) in enumerate(MODES):
-            if i in (0, 5):
-                links.addSpacing(14)
-                links.addWidget(q.QLabel("WORKSPACE" if i == 0 else "LABORATORY",
-                                        objectName="category"))
+        for title, short, route in MODES:
             action = menu.addAction(title)
+            action.setCheckable(True)
+            action.setData(route)
             action.triggered.connect(getattr(owner, "_switch_to_" + route))
+            action.triggered.connect(self.sync)
             self.actions.append(action)
-            self.picker.addItem(short)
+            self.picker.addItem(short, action)
             button = q.QPushButton(short, objectName="route")
             button.setCheckable(True)
             button.setToolTip(title)
             button.clicked.connect(action.trigger)
-            button.clicked.connect(self.sync)
             self.buttons.append(button)
-            links.addWidget(button)
+        for domain, routes in DOMAINS:
+            links.addSpacing(12)
+            links.addWidget(q.QLabel(domain.upper(), objectName="category"))
+            self.picker.popup.addAction(domain.upper()).setEnabled(False)
+            for route in routes:
+                i = ROUTE_ID[route]
+                self.buttons[i].setAccessibleName(f"{domain}: {MODES[i][0]}")
+                links.addWidget(self.buttons[i])
+                self.picker.popup.addAction(self.actions[i])
         links.addStretch()
         self.picker.activated.connect(self.activate)
         self.navigation.setFixedWidth(max(188, rail.minimumSizeHint().width()+18))
         layout.addWidget(self.navigation)
 
         body = q.QVBoxLayout()
+        self.body = body
         body.setContentsMargins(14, 10, 14, 8)
         body.setSpacing(7)
         layout.addLayout(body, 1)
         header = q.QHBoxLayout()
+        self.header = header
         self.heading = q.QLabel(objectName="heading")
         self.summary = q.QLabel(objectName="summary")
         # Qt computes the initial minimum size before the first resizeEvent.
@@ -175,7 +233,6 @@ class Workspace(QWidget):
 
     def activate(self, index):
         self.actions[index].trigger()
-        self.sync()  # Restore the picker if a lazy page failed to load.
 
     def sync(self):
         page = self.stack.currentWidget()
@@ -184,6 +241,9 @@ class Workspace(QWidget):
         self.picker.setCurrentIndex(index)
         for i, button in enumerate(self.buttons):
             button.setChecked(i == index)
+            self.actions[i].setChecked(i == index)
+        if self.navigation.isVisible():
+            self.navigation.ensureWidgetVisible(self.buttons[index], 0, 12)
         # Never size the header with both sets of controls visible, even briefly.
         if index < 5:
             self.snapshots.hide()
@@ -193,6 +253,19 @@ class Workspace(QWidget):
         self.stack.updateGeometry()
         self.viewport.verticalScrollBar().setValue(0)
         self.viewport.horizontalScrollBar().setValue(0)
+
+    def minimumSizeHint(self):
+        size = super().minimumSizeHint()
+        # The window manager clamps resize requests before resizeEvent runs.
+        # The wide rail and title are optional, so reserve only compact space.
+        if not self.navigation.isHidden():
+            header = self.header.minimumSize().width() - self.heading.minimumSizeHint().width()
+            compact = header + self.picker.minimumSizeHint().width()
+            margins = self.body.contentsMargins()
+            width = max(compact, self.viewport.minimumSizeHint().width(),
+                        self.tools.minimumSize().width() if not self.transport.isHidden() else 0)
+            size.setWidth(width + margins.left() + margins.right())
+        return size
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -205,6 +278,7 @@ class Workspace(QWidget):
             self.picker.hide()
             self.heading.show()
             self.navigation.show()
+            self.navigation.ensureWidgetVisible(self.buttons[self.picker.currentIndex()], 0, 12)
 
 
 class ActiveStack(q.QStackedWidget if q else object):

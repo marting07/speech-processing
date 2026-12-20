@@ -118,6 +118,8 @@ class DictionaryUITests(unittest.TestCase):
         self.qt_app = QApplication.instance() or QApplication([])
         window = SpeechRecognitionApp()
         self.addCleanup(window.close)
+        # Drain deferred waveform draws while the test window still owns its canvases.
+        self.addCleanup(self.qt_app.processEvents)
         window.dictionary_file = str(self.path)
         window.audio_data = np.sin(2 * np.pi * 440 * np.arange(800) / window.fs)
         window.segments = [(0, 800)]

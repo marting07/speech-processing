@@ -26,6 +26,8 @@ class DesktopTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.w = window.SpeechRecognitionApp()
         self.addCleanup(self.w.close)
+        # Cleanups run in reverse order: finish pending Matplotlib draws before close.
+        self.addCleanup(self.flush)
         self.w.dictionary_file = str(Path(self.tmp.name)/"test.json")
         self.ui = self.w.workspace
         self.w.resize(800, 600)

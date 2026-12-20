@@ -37,7 +37,9 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 
 ## Preserve behavior
 
-- Keep menu, sidebar and compact picker in sync for all ten modes. The five
+- Keep menu, sidebar and compact picker in sync for all ten modes. In
+  `app/workspace.py`, preserve `MODES` IDs and menu titles. Use `DOMAINS`
+  for presentation order; never derive page IDs from group positions. The five
   main modes share input and segments. Load the five lab pages on demand;
   preserve their independent state and explicit recording snapshots.
 - Keep advanced parameters collapsed at startup and preserve all presets.

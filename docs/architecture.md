@@ -30,10 +30,15 @@ sustituir una dependencia nueva, hacerlo donde se usa.
 
 ## Límites de responsabilidad
 
-- En la etapa III, `app.workspace.MODES` vincula menú, barra lateral y
-  selector compacto a las mismas acciones. La propiedad `route` identifica
-  cada vista aunque las del laboratorio se creen en otro orden. Solo la
-  página activa determina el espacio desplazable.
+- En `app.workspace`, `MODES` fija los identificadores y títulos históricos
+  del menú. La propiedad `route` identifica cada vista aunque las del
+  laboratorio se creen en otro orden. Solo la página activa determina el
+  espacio desplazable.
+- En IV.3, `DOMAINS` agrupa esas rutas por función. La barra lateral y el
+  selector compacto reutilizan las acciones de `Mode`; `DISPLAY_ORDER` define
+  el recorrido con teclado. No hay vistas por dominio ni sesiones nuevas.
+  La vista realmente abierta determina la selección, incluso después de
+  cancelar o fallar una carga. [Pruebas](../tests/test_domain_navigation.py).
 - La ventana mantiene una única señal para los cinco modos principales.
   Al abrir un WAV reutiliza el lector PCM y la conversión a 8 kHz del
   laboratorio. Solo sustituye la señal al completar la lectura y validación;
