@@ -368,7 +368,8 @@ def detect_segments_energy(
     frame_size = int(fs * frame_ms / 1000)
     hop_size = int(fs * hop_ms / 1000)
     onset_preroll_samples = int(fs * onset_preroll_ms / 1000.0)
-    if len(signal_samples) < frame_size:
+    if (len(signal_samples) < frame_size or not np.any(signal_samples)
+            or not np.isfinite(signal_samples).all()):
         return []
     energy = compute_short_time_energy(signal_samples, frame_size, hop_size)
     mask = _feature_hysteresis_mask(energy, energy_threshold_ratio, hop_ms, polarity="high")
@@ -391,7 +392,8 @@ def detect_segments_zcr(
     frame_size = int(fs * frame_ms / 1000)
     hop_size = int(fs * hop_ms / 1000)
     onset_preroll_samples = int(fs * onset_preroll_ms / 1000.0)
-    if len(signal_samples) < frame_size:
+    if (len(signal_samples) < frame_size or not np.any(signal_samples)
+            or not np.isfinite(signal_samples).all()):
         return []
     zcr = compute_zero_crossing_rate(signal_samples, frame_size, hop_size)
     energy = compute_short_time_energy(signal_samples, frame_size, hop_size)
@@ -431,7 +433,8 @@ def detect_segments_energy_zcr(
     frame_size = int(fs * frame_ms / 1000)
     hop_size = int(fs * hop_ms / 1000)
     onset_preroll_samples = int(fs * onset_preroll_ms / 1000.0)
-    if len(signal_samples) < frame_size:
+    if (len(signal_samples) < frame_size or not np.any(signal_samples)
+            or not np.isfinite(signal_samples).all()):
         return []
     energy = compute_short_time_energy(signal_samples, frame_size, hop_size)
     zcr = compute_zero_crossing_rate(signal_samples, frame_size, hop_size)
@@ -479,7 +482,8 @@ def detect_segments_entropy(
     frame_size = int(fs * frame_ms / 1000)
     hop_size = int(fs * hop_ms / 1000)
     onset_preroll_samples = int(fs * onset_preroll_ms / 1000.0)
-    if len(signal_samples) < frame_size:
+    if (len(signal_samples) < frame_size or not np.any(signal_samples)
+            or not np.isfinite(signal_samples).all()):
         return []
     entropy = compute_spectral_entropy(signal_samples, frame_size, hop_size)
     energy = compute_short_time_energy(signal_samples, frame_size, hop_size)
@@ -599,8 +603,11 @@ def compute_mfcc(
     n_fft: int = None,
     fmin: float = DEFAULT_MEL_FMIN_HZ,
     fmax: float = DEFAULT_MEL_FMAX_HZ,
+    *, extraction_version: int = 1,
 ) -> np.ndarray:
-    """Compute MFCC feature matrix for a speech signal."""
+    """Compute MFCC using legacy v1 or symmetric-Hamming v2 windowing."""
+    if extraction_version not in (1, 2):
+        raise ValueError("Unsupported MFCC extraction version")
     if signal_samples.size == 0:
         return np.empty((0, num_ceps))
 
@@ -619,7 +626,11 @@ def compute_mfcc(
     ])
 
     n = np.arange(frame_size)
-    hamming = 0.54 - 0.46 * np.cos(np.pi * n / frame_size)
+    if extraction_version == 1:
+        hamming = 0.54 - 0.46 * np.cos(np.pi * n / frame_size)
+    else:
+        hamming = (np.ones(1) if frame_size == 1 else
+                   0.54 - 0.46 * np.cos(2 * np.pi * n / (frame_size - 1)))
     frames *= hamming
 
     mag_frames = np.abs(np.fft.rfft(frames, n_fft))
