@@ -203,6 +203,21 @@ keeps the mixture and playback gain fixed. **Play LMS** and **Play NLMS**
 use the selected reference. Nothing is saved or applied to recognition.
 See [paired results and limitations](nlms_64.md).
 
+## RLS comparison
+
+Open **Enhancement → RLS comparison...**. Select a vowel, **Colored**,
+**20 dB** and **Synchronous**. The three waveforms share a scale. The
+first point on each curve measures the first 40 ms, including startup.
+Check **SNR change** against the unfiltered mixture (higher is better)
+and **Voice error** against the synthetic voice (lower is better).
+The curves measure noise alone, not the total error.
+
+Switch to **Independent** without changing the mixture. Use the LMS,
+NLMS and RLS buttons to compare outputs at the same playback gain.
+The dialog stops live capture if active, uses only synthetic examples
+and never replaces the recording or segments. See the
+[paired evaluation](rls_65.md) for all five vowels and both noise types.
+
 ## Shared audio session
 
 1. In a main mode use **Example**, **Record** or **Open WAV**. The header

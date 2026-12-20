@@ -47,6 +47,9 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 - `signal_lab/nlms.py`: [6.4](docs/nlms_64.md) normalizes the update by
   reference history energy. Keep LMS and the two-channel panel frozen;
   compare to both LMS and the unfiltered input.
+- `signal_lab/rls.py`: [6.5](docs/rls_65.md) predicts before updating.
+  Preserve weights, history and inverse correlation across blocks, never
+  across trials. Keep normal-equation checks in the synthetic benchmark.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction
