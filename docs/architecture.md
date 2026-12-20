@@ -100,6 +100,36 @@ Las pruebas de [sesión](../tests/test_audio_session.py) complementan las de
 [paridad](../tests/test_architecture_parity.py). No se modifican el importador
 MSWC ni los perfiles identificados en [IV.1](algorithm_audit_iv1.md).
 
+## IV.4 | Perfiles de voz
+
+La [vista opcional](desktop.md#voice-analysis) se carga desde el modo de
+reconocimiento, sin registrar otro modo ni agregar dependencias al núcleo.
+El [adaptador](../speech_processing/voice.py) recibe una sesión y un índice
+opcional. Toma una sola copia de trabajo, sin volver a convertir el WAV
+nativo ni aplicar el preénfasis del reconocedor. El intervalo en muestras
+es `[start, end)`; `region_end` conserva el final anterior al límite de 2 s.
+
+| Referencia | Salida conservada |
+|---|---|
+| [3.1](../signal_lab/robust_pitch.py) | F0 Kalman, Q = 10⁸, R = 9, sin rescate espectral. |
+| [4.5](../signal_lab/formant_tracking.py) | Burg, programación dinámica y Kalman fijo, columna por formante de `smoothed`. |
+| [5.4](../signal_lab/vocoder.py) | Paquete LPC1, parámetros y decodificación sin residual. No se aplica ninguna variante 5.4.x. |
+
+F0 y formantes usan 30/10 ms. El codificador conserva su propia F0 de
+40/10 ms y su último bloque parcial. No se igualan los conteos ni se
+rellenan huecos. El [diálogo](../speech_processing/app/voice_dialog.py)
+desplaza los centros locales al tiempo de sesión y limita la ganancia
+solo para escuchar. El adaptador no importa Qt ni dispositivos.
+
+Las [pruebas de paridad](../tests/test_voice_preview.py) comparan directamente
+las cinco vocales con dos ataques sintéticos por vocal, incluyendo los bytes
+LPC1 y la salida sin ganancia. Para repetir solo esta comprobación y los
+casos de interfaz, silencio, duración y conversión:
+
+```sh
+QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg python3 -B -m unittest discover -s tests -p 'test_voice_preview.py'
+```
+
 ## Repetir la validación
 
 Usar Python 3.13 con las dependencias del proyecto. No se requieren corpus,

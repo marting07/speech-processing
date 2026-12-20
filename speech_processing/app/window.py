@@ -156,6 +156,12 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         self.resize(min(1220, available.width()-40), min(830, available.height()-70))
         self.plot_waveform()
 
+    def show_voice_analysis(self):
+        if self.session is not None:
+            from .voice_dialog import VoiceDialog
+
+            VoiceDialog(self.session, self).open()
+
     def copy_to_lab(self):
         """Transfer once, without linking the laboratory's controls or results."""
         from signal_lab.sources import Audio
@@ -1364,6 +1370,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         session = AudioSession.capture(revision, source, samples, native_fs, convert=convert,
                                        take_ownership=take_ownership)
         self.session = session
+        self.voice_btn.setEnabled(True)
         self._segments = []
         self._invalidate_query()
         self.workspace.set_session(session)

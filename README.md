@@ -26,6 +26,8 @@ dictionary, model and dataset are **not** required to try the example.
    defaults you should see two highlighted regions.
 2. Choose **Spectrogram** → **Whole recording**, then return to **Waveform**.
    Try **Cepstrogram** or **Wavelet** in the same panel.
+   Open [Voice analysis](docs/desktop.md#voice-analysis) to compare pitch,
+   formants and the LPC vocoder on the same interval without saving it.
 3. For your own audio, choose **Record** or **Open WAV**, then **Segment**.
    Choose a feature and use **Save Segment** to build a labeled dictionary.
    For a new query, segment it and click **Compare** with the same feature.

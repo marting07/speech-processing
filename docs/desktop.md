@@ -51,6 +51,29 @@ synthetic audio for testing the interface, not a recognition benchmark.
 6. Record or import a query and segment it. Choose the same **Feature**, select
    **Backend** (`dtw`, `hmm-discrete`, `hmm-continuous`) and click **Compare**.
 
+## Voice analysis
+
+1. In **Speech Recognition**, click **Example** and optionally **Segment**.
+   **Voice analysis...** opens a comparison on a copy. Choose the recording
+   or a numbered segment; the selection here is independent of **auto-best**
+   and **Copy to lab**. No microphone, dictionary or model is required.
+2. Check the interval above the plots. All four share the session time axis
+   and use the first two seconds of the selected 8 kHz signal, starting at
+   its actual boundary. A selection shorter than 40 ms clears the plots and
+   disables playback. Choose a longer interval to continue.
+3. Compare the original waveform, [pitch](pitch_tracking.md) (F0),
+   [formants](formant_tracking_45.md) (F1–F3) and [LPC1 output](vocoder_54.md).
+   Gaps mean no supported estimate, not zero Hz. Counts measure coverage,
+   not accuracy or confidence. F0 and formants use complete 30 ms frames;
+   LPC1 independently estimates pitch over padded 40 ms windows.
+4. **Play original** and **Play vocoder** use the same gain, attenuating
+   both if needed for playback only. **Stop**, switching intervals or
+   closing the window stops this preview. Nothing plays automatically.
+
+This offline comparison uses fixed profiles, not the recognition preset.
+It does not replace **Synthesize LPC**, change the current lab pages or
+save audio, features or packets. Use the laboratory for adjustable settings.
+
 ## Shared audio session
 
 1. In a main mode use **Example**, **Record** or **Open WAV**. The header

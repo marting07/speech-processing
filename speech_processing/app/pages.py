@@ -91,6 +91,11 @@ class DesktopPages:
             btn.clicked.connect(self._mark_view)
             views.addWidget(btn)
         views.addStretch()
+        self.voice_btn = QPushButton("Voice analysis...")
+        self.voice_btn.setToolTip("Compare pitch, formants and LPC vocoder output on a session copy")
+        self.voice_btn.setEnabled(False)
+        self.voice_btn.clicked.connect(self.show_voice_analysis)
+        views.addWidget(self.voice_btn)
         root_layout.addLayout(views)
         root_layout.addWidget(self.canvas, 1)
 
