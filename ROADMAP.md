@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y 6.1 integradas. Escucha humana
-pendiente. 6.2 validada localmente, pendiente de integración.**
+pendiente. 6.2 integrada. 6.3 evaluada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -129,7 +129,7 @@ precisión de reconocimiento ni dispositivos físicos.
 ### Orden después de la etapa IV
 
 Completar la escucha humana pendiente de síntesis en paralelo. Tras integrar
-6.2, avanzar a 6.3 (LMS con referencia de ruido sincronizada).
+6.3, avanzar a 6.4 (NLMS frente a LMS en los mismos pares).
 Después continuar con el resto de las fases 6 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
@@ -257,12 +257,19 @@ implementación y dejar las preguntas no críticas en pendientes.
   y potencia, y en 1.024/1.440 frente a magnitud. Mayor error vocal mediano
   que potencia. Reproducción de 6.1 y dos ejecuciones idénticas de 6.2.
   893 pruebas locales. Sin inferencias perceptivas ni de reconocimiento.
-- [ ] **Integración de 6.2.** Revisar `codex/wiener-6-2`, verificar CI y
-  obtener aprobación antes de fusionar.
-- [ ] **6.3: LMS.** Definir un panel de cancelación adaptativa con una
-  referencia sincronizada correlacionada con el ruido, no una copia de la
-  interferencia. Separar convergencia, ruido residual y distorsión de voz.
-  No confundir la referencia adicional con la calibración de 6.1 y 6.2.
+- [x] **Integración de 6.2.** [PR #21](https://github.com/marting07/speech-processing/pull/21)
+  tras revisión, reproducción exacta de ambos CSV, diez pruebas específicas y
+  [CI](https://github.com/marting07/speech-processing/actions/runs/50663363161).
+  El merge `b2da20c` conserva el árbol de `6bb174f`.
+- [x] [6.3: LMS](docs/lms_63.md). Panel de dos canales con 1.440 mezclas
+  y dos referencias por mezcla. Se cumplieron 6/6 objetivos de adaptación,
+  pero 5/6 de SNR: 226 regresiones con ruido coloreado a 20 dB. Sin
+  ajustes posteriores. Dos CSV idénticos y 901 pruebas locales.
+- [ ] **Integración de 6.3.** Revisar `codex/lms-6-3`, comprobar CI y
+  esperar aprobación antes de fusionar.
+- [ ] **6.4: NLMS.** Comparar con LMS congelado sobre el mismo panel.
+  Fijar paso normalizado y protección de energía nula antes de medir.
+  Examinar por separado el error vocal y las regresiones a 20 dB.
 
 ## Continuidad propuesta
 

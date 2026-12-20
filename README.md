@@ -86,6 +86,10 @@ the input to recognition.
 with both subtraction rules on one input. Synthetic examples show SNR
 change and voice distortion; recordings have no clean reference.
 
+**Enhancement → LMS noise cancellation...** demonstrates [adaptive cancellation](docs/lms_63.md)
+on synthetic two-channel signals. Compare a synchronized noise reference
+with an unrelated one and inspect adaptation over eight 40 ms blocks.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
