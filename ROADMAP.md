@@ -1,6 +1,6 @@
 # Hoja de ruta de Speech Processing
 
-**Prioridad actual: cerrar el estudio de formantes y pasar a síntesis.**
+**Fase 4 cerrada. Próxima prioridad: fase 5, análisis y síntesis avanzada.**
 El laboratorio permite escuchar, visualizar y verificar la matemática de la
 voz. Es independiente de los reconocedores de palabras aisladas. Para usarlo:
 [guía de Signal Laboratory](docs/signal_laboratory.md). Para los otros modos:
@@ -40,14 +40,12 @@ parámetros ni resultados. Las fases futuras son propuestas, no entregas.
   evaluados frente al fijo. Q mejoró la transición de /i/ con ruido bajo,
   pero perdió aciertos a ruido completo con entrada débil. Ninguna variante
   supera el criterio previo. Mantener el filtro fijo y pasar a 4.12.
-- [ ] 4.12: evaluar en las cinco vocales, limpio y ruido; separar desarrollo
-  sintético y voz real autorizada con cobertura y calidad de anotación
-  documentadas. Comparar acierto conjunto, MAE por formante, detección y
-  saltos por vocal. Fijar criterios globales y por vocal antes de medir.
-- [ ] Publicar la decisión, límites, controles de regresión, vista comparativa
-  y guía de reproducción. Si falta evidencia o ninguna alternativa cumple
-  los criterios, conservar la referencia y documentar la limitación. Cerrar
-  la fase sin exigir que una variante gane. No abrir más subfases por defecto.
+- [x] [4.12: cierre de formantes](docs/formant_closure_412.md). Comparadas
+  16 combinaciones en 720 señales sintéticas y 100 grabaciones autorizadas.
+  Conservar Burg + 4.5 + Kalman fijo. Ninguna alternativa cumple los
+  criterios. Cobertura real insuficiente de F2 y F3 en /i/, /o/ y /u/.
+- [x] Vista comparativa en `Mode > Formant validation 4.12`, controles de
+  regresión y guía de reproducción. Cerrar sin cambiar los predeterminados.
 
 ## Continuidad propuesta
 
