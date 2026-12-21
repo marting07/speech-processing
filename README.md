@@ -41,7 +41,9 @@ Preview 50 or 500 prompts without registering anyone. For a saved plan,
 [Guided recording](docs/desktop.md#speech-corpus-studio) adds opt-in
 16 kHz capture and room calibration. **Explore and review** lets you listen,
 annotate what you heard and check verified digit and pair coverage.
-Audio and revisions stay local. Studio does not train or evaluate models.
+[Partitions](docs/recognition/corpus_partitions.md) previews and seals a
+personal or speaker-independent split. Audio, revisions and manifests stay
+local. Studio does not train or evaluate models.
 
 ## Choose a mode
 

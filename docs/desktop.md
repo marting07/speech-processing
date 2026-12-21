@@ -56,6 +56,13 @@ earlier revisions.
 
 **Verified coverage** uses the last revision per take for the selected
 speaker, plan and session scope, not the recordings queue filters.
+
+**Partitions** opens a separate audit. Choose **Personal** for the whole
+selected five-session plan or **Independent** for the global eligible
+registry. **Preview** reads recordings and reports counts without saving.
+Use **Seal** only after the collection and human review are final. A seal
+cannot be replaced. **Verify seal** checks sources again without running
+recognition. See [split rules and exclusions](recognition/corpus_partitions.md).
 See [private storage and protocol](recognition/corpus_studio.md).
 
 ## Which settings affect recognition?

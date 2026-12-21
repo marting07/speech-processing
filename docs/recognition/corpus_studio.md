@@ -1,4 +1,4 @@
-# Speech Corpus Studio | 8.C1 a 8.C6
+# Speech Corpus Studio | 8.C1 a 8.C7
 
 [Plan de trabajo](../../ROADMAP.md#8c--speech-corpus-studio) ·
 [Generador](../../speech_processing/data/corpus_plan.py) ·
@@ -232,7 +232,12 @@ o anotar desde Studio; no borra datos. No se publican voces ni anotaciones.
 El comando de pruebas de 8.C4 también incluye estas etapas. Usa WAV
 sintéticos, reproducción simulada y bases temporales. Verifica aislamiento,
 historial, escritura obsoleta, salida de audio fallida, retirada y conteos.
-La separación de datos y la evaluación siguen pendientes de 8.C7 a 8.C9.
+## 8.C7 | Particiones reproducibles
+
+Desde **Explore and review > Partitions** se puede previsualizar, sellar
+y verificar una partición privada. Consultar [reglas de separación y
+prevención de fugas](corpus_partitions.md) antes de confirmar. El piloto
+no se usa para prueba. La integración y la evaluación siguen pendientes.
 
 ## Coordinación con HTK-Digits | intercambio pendiente
 
@@ -246,7 +251,7 @@ No intercambiar modelos o MFCC suponiendo que las escalas coinciden.
 | 8.C3 | Ya se conserva WAV a 16 kHz. Crear derivados trazables de 8 kHz solo cuando el perfil lo requiera. |
 | 8.C4 | Se adoptaron la calibración de 3 s y los márgenes de 10 y 4 dB. No se importó código ni se replicó el seguimiento continuo del fondo de HTK-Digits. |
 | 8.C5–6 | Registrar texto oído y verificado, velocidad y pausa observadas, errores de lectura y cobertura. Conservar repeticiones y rechazos con motivo, no solo aciertos. |
-| 8.C7 | Para personalización, separar días de adaptación, desarrollo y prueba posterior. Para independencia, separar personas globalmente. Mantener juntas tomas repetidas, duplicados y derivados. Sellar antes de medir. |
+| 8.C7 | Verificar el sello y heredar el rol de las tomas originales antes de producir derivados para cualquiera de los motores. |
 | 8.C8 | Proponer adaptadores de lectura privados. Compartir desde este proyecto el análisis de reinicios y duraciones, gramáticas finitas y controles distintos de silencio digital y fondo real. |
 | 8.C9 | Alinear por toma y sumar sustituciones, omisiones e inserciones. WER = (S+D+I)/N, exactas por secuencia y falsos dígitos/minuto sin voz aparte. Para el motor incremental: revisiones, latencia mediana y p95, tiempo de proceso/duración. |
 | 8.C10 | Comparar referencia fija con MAP y MLLR en copias, con 5/10/20/50/100 tomas anidadas de adaptación. Evaluar CMVN y VTLN por separado, sin aprender de prueba. |
