@@ -156,6 +156,10 @@ The experiment reports both extra and missing words, including repeated digits.
 compares digital silence with a background state learned from training
 recordings. The original word loop and 8.5 C remain frozen.
 
+[8.6.1: mixed silence](docs/recognition/connected_mixture_861.md) evaluates
+one equal-weight mixture of the two silence emissions, with no additional
+states, reference-dependent switching or changes to the desktop.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)

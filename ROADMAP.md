@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
-8.1 a 8.5 integradas; 8.6 evaluada localmente, pendiente de integración.
+8.1 a 8.6 integradas; 8.6.1 evaluada localmente, pendiente de integración.
 Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
@@ -404,12 +404,16 @@ informar WER, CER, S/D/I, exactitud de secuencia y falsas alarmas.
   pero con 240 ms de ceros en una voz el WER sube de 73,76 a 104,26 %.
   Ninguna alternativa pasa todos los criterios. Conservar C digital.
   Paridad 32/32 con 8.5 y 16/16 con 8.3.
-- [ ] **Integración de 8.6.** Revisar `codex/connected-background-8-6` y CI;
+- [x] **Integración de 8.6.** [PR #36](https://github.com/marting07/speech-processing/pull/36)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50842970338).
+  El merge `6ffccd7` conserva el árbol de `fa3c4d5`.
+- [x] [8.6.1. Silencio mixto](docs/recognition/connected_mixture_861.md).
+  Mezcla fija 50/50. C gaussiana: 23/450 alarmas de fondo y 68,79 % de
+  WER en una voz con 240 ms añadidos. Solo el control discreto supera
+  todos los criterios; C excede el límite de silencio en bordes. Cerrar
+  sin reajustes y conservar C digital como referencia para 8.7.
+- [ ] **Integración de 8.6.1.** Revisar `codex/connected-mixture-8-6-1` y CI;
   esperar aprobación antes de fusionar.
-- [ ] **8.6.1 propuesta, acotada.** Contrastar una emisión mixta de cero y
-  fondo frente a ambos extremos sin alterar la red ni C. Repetir los mismos
-  controles de pausas, fondo y bordes. No elegir componentes con referencias
-  de validación ni extrapolar estos bloques a ruido ambiental general.
 - [ ] **8.7. Gramáticas de dígitos.** Comparar bucle libre y restricciones
   declaradas antes de decodificar, incluyendo repeticiones y longitudes
   variables. No entregar longitud verdadera ni texto al buscador. Conservar
