@@ -83,6 +83,11 @@ The [7.1.2 comparison](docs/transformation_margins_712.md) measures what
 changing the estimator can recover on identical waveforms. None of the
 four alternatives met the threshold for replacing the frozen tracker.
 
+The [7.2 paired evaluation](docs/transformation_closure_72.md) compares
+pitch, duration and spectral shape without relying on F3 tracking. Run
+`python3 -B -m scripts.listen_transformation --check` to prepare its
+40 synthetic listening items without playback or file output.
+
 For the [blind synthesis exercise](docs/listening_phase5.md), run
 `python3 -B -m scripts.listen_synthesis --check` to prepare 30 synthetic
 items without playing audio or saving responses.
