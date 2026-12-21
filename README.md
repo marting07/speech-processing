@@ -78,6 +78,10 @@ pitch and duration. Compare the [7.1 result](docs/transformation_71.md)
 with PSOLA at the same pitch and duration. Lowering formants under noise
 did not reliably lower the measured F3.
 
+The [7.1.2 comparison](docs/transformation_margins_712.md) measures what
+changing the estimator can recover on identical waveforms. None of the
+four alternatives met the threshold for replacing the frozen tracker.
+
 For the [blind synthesis exercise](docs/listening_phase5.md), run
 `python3 -B -m scripts.listen_synthesis --check` to prepare 30 synthetic
 items without playing audio or saving responses.

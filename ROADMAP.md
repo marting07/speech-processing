@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I–IV, síntesis hasta 5.7 y 6.1 a 6.7 integradas. Escucha
-humana pendiente. 7.1 evaluada localmente, pendiente de integración.**
+**Consolidación I–IV, síntesis hasta 5.7, 6.1 a 6.7 y 7.1 integradas.
+Escucha humana pendiente. 7.1.1 y 7.1.2 evaluadas, pendientes de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -128,9 +128,9 @@ precisión de reconocimiento ni dispositivos físicos.
 
 ### Orden después de la etapa IV
 
-Completar la escucha humana pendiente de síntesis en paralelo. Tras integrar
-7.1, investigar la F3 estimada al bajar la escala con ruido. Después
-continuar con el resto de la fase 7 y las fases 8 a 10.
+Completar la escucha humana pendiente de síntesis en paralelo. Tras revisar
+los dos diagnósticos de F3, cerrar 7.1.x y evaluar directamente el audio
+transformado antes de avanzar a las fases 8 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
 
@@ -309,12 +309,26 @@ implementación y dejar las preguntas no críticas en pendientes.
   Dos ejecuciones idénticas, 720 señales sintéticas, 11 rutas y 949
   pruebas locales. Longitud exacta en 7.920 salidas, 33/33 objetivos de
   F0 y 12/12 de formantes en limpio. Se reprodujo PSOLA 5.7 sin cambios.
-- [ ] **Integración de 7.1.** Revisar `codex/voice-transformation-7-1`,
-  comprobar CI y esperar aprobación antes de fusionar.
-- [ ] **7.1.1: F3 bajo ruido.** Con tono y duración originales y escala
-  0,90, F3 bajó en 240/240 señales limpias, 82/240 a 20 dB y 30/240 a
-  10 dB. Contrastar energía espectral, polos y asignación en /o/ y /u/,
-  manteniendo 4.5, PSOLA y 7.1 congelados.
+- [x] **Integración de 7.1.** [PR #27](https://github.com/marting07/speech-processing/pull/27)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50704409563).
+  El merge `1b83241` conserva el árbol de `8e76885`.
+- [x] **7.1.1: F3 bajo ruido.** [PR #28](https://github.com/marting07/speech-processing/pull/28).
+  A escala 0,90, cambiar solo el plan de síntesis no recuperó ningún fallo
+  por señal en /o/ y /u/. Reproducción de las tres tablas de `b5a7c95`.
+
+### Decisión sobre 7.1.x
+
+- [x] [7.1.2: margen de mejora de F3](docs/transformation_margins_712.md).
+  Dos ejecuciones idénticas, 720 señales y 955 pruebas sobre la base 7.1.
+  También pasaron 963 pruebas en una copia temporal con el código de 7.1.1.
+  Ninguna variante superó el criterio de +5 puntos en ambos niveles de ruido
+  ni mejoró /o/ o /u/. Conservar 4.5. No abrir 7.1.3.
+- [ ] **Integración de 7.1.1 y 7.1.2.** Revisar ambos PR, conciliar la
+  documentación y comprobar CI antes de solicitar aprobación de fusión.
+- [ ] **7.2 propuesta: cierre de transformación.** Comparar 7.1 y PSOLA
+  sobre audio emparejado, midiendo conservación de tono y duración,
+  desplazamiento de envolvente y artefactos. Distinguir las mediciones
+  de la escucha ciega. No abrir más ajustes de F3 con este panel.
 
 ## Continuidad propuesta
 
