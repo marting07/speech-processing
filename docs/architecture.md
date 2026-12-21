@@ -50,6 +50,10 @@ sustituir una dependencia nueva, hacerlo donde se usa.
 - La interfaz controla el flujo de grabar, segmentar, seleccionar y comparar.
   `recognition.online.compare` elige DTW o HMM sobre registros compatibles.
   Los índices siguen filtrando candidatos antes de la distancia DTW.
+- [8.1](recognition/connected_hmm_81.md) usa `recognition.connected_hmm.decode`
+  sobre observaciones y modelos en memoria. El evaluador sintético vive
+  en `scripts/`. No sustituye el cálculo Forward de palabras aisladas,
+  no carga modelos y no requiere Qt ni dispositivos.
 - La selección de características manual mantiene MFCC v1 por defecto; al
   guardar se pide v2 explícitamente. Los modelos guardados conservan sus
   perfiles. No confundir la selección manual con una consulta a un modelo.

@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 hasta 7.1.2 integradas.
-7.2 validada localmente, pendiente de integración. Escucha humana pendiente.**
+**Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
+8.1 validada en datos sintéticos, pendiente de integración. Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -129,7 +129,7 @@ precisión de reconocimiento ni dispositivos físicos.
 ### Orden después de la etapa IV
 
 Completar la escucha humana de síntesis y transformación en paralelo.
-Tras integrar 7.2, avanzar a reconocimiento continuo sin reabrir 7.1.x.
+Continuar con la evaluación del reconocimiento continuo sin reabrir 7.1.x.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
 
@@ -338,8 +338,9 @@ implementación y dejar las preguntas no críticas en pendientes.
   12/12 objetivos de F0 y 4/4 de envolvente limpia, sin cambios de longitud
   frente al control. No generalizar al ruido: con p=0,80, d=1,25 y f=0,90
   solo 119/240 mejoras de envolvente a 10 dB.
-- [ ] **Integración de 7.2.** Revisar `codex/voice-closure-7-2`, comprobar CI
-  y esperar aprobación antes de fusionar.
+- [x] **Integración de 7.2.** [PR #30](https://github.com/marting07/speech-processing/pull/30)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50708305958).
+  El merge `2db0518` conserva el árbol de `87e2d3b`.
 - [ ] [Escucha ciega](docs/transformation_closure_72.md#escucha-ciega-pendiente).
   40 estímulos preparados sin reproducción. No hay valoraciones humanas.
 
@@ -349,11 +350,13 @@ El HMM de emisiones continuas actual reconoce una palabra aislada. En esta
 fase se busca una secuencia de longitud desconocida, sin marcas de corte.
 No cambiar los modos actuales ni sus archivos de modelos.
 
-- [ ] **8.1: decodificador sintético.** Concatenar HMM de palabras con
-  transiciones explícitas de salida y silencio opcional. Implementar
-  Viterbi exacto en logaritmos y reconstruir palabras y límites por trama.
-  Probar repeticiones, silencios, empates y rutas imposibles. Exigir el
-  mismo coste y camino que la enumeración exhaustiva en ejemplos pequeños.
+- [x] [8.1: HMM concatenados y Viterbi exacto](docs/recognition/connected_hmm_81.md).
+  Salidas explícitas y silencio opcional, emisiones discretas y gaussianas.
+  504/504 casos de paridad frente a enumeración exhaustiva, 338/338
+  secuencias separables con palabras e intervalos exactos. Sin voz real,
+  cambios de interfaz ni estimación de WER.
+- [ ] **Integración de 8.1.** Revisar `codex/connected-hmm-8-1`, comprobar
+  CI y esperar aprobación antes de fusionar.
 - [ ] **8.2: evaluación.** Implementar distancia de edición y alinear
   hipótesis con referencias. Informar sustituciones, omisiones, inserciones,
   WER y CER agregadas, y falsos positivos en silencio por separado.
