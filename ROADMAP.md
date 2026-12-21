@@ -518,18 +518,16 @@ Falta el piloto físico voluntario. No se sellaron datos reales.
   por dígito, par, repetición y condición, sin confundir lector y reconocedor.
 - [ ] **Revisión del piloto.** Auditar discrepancias, motivos de rechazo,
   advertencias y cobertura observada antes de ampliar a 500 consignas.
-- [x] **8.C8-v1 B1 local.** [Generador y adaptador sintéticos](docs/recognition/corpus_exchange_b1.md)
-  en rama independiente de [A, PR #50](https://github.com/marting07/speech-processing/pull/50).
-  No integrar B antes que A. Faltan el cotejo con el lector independiente
-  de HTK-Digits (B2) y la decisión de conformidad conjunta (B3).
-  No iniciar el piloto C ni 8.C9 por estos resultados sintéticos.
+- [x] **8.C8-v1 A y B1 integrados.** [Contrato, PR #50](https://github.com/marting07/speech-processing/pull/50)
+  y [productor sintético, PR #51](https://github.com/marting07/speech-processing/pull/51).
+  Cotejo B3 local limitado a sintéticos, no a voz real.
 - [x] [8.C7. Particiones reproducibles](docs/recognition/corpus_partitions.md).
   Separación cronológica personal y global por hablante. Vista previa,
   controles de origen, sellado privado explícito y verificación posterior.
 - [ ] **8.C7. Datos.** Confirmar personas, permisos, cronología, duplicados
   y alcance definitivo antes de sellar. No convertir el piloto en prueba.
 - [ ] [8.C8-v1. Interoperabilidad con HTK-Digits](#8c8-v1-interoperabilidad-con-htk-digits).
-  Contrato documentado en rama. Validar los adaptadores antes del piloto de desarrollo.
+  Soporte del productor C en rama. Falta cotejo C con el consumidor antes de grabar.
 - [ ] **8.C9.** Primer benchmark personal: referencia congelada, sesiones
   posteriores inéditas, S/D/I, WER, secuencias exactas e inserciones sin voz.
 - [ ] **8.C10.** Adaptación MAP y MLLR desde cero. Comparar presupuestos
@@ -537,7 +535,7 @@ Falta el piloto físico voluntario. No se sellaron datos reales.
 
 ### 8.C8-v1. Interoperabilidad con HTK-Digits
 
-**Hito A documental en revisión, pendiente de integración en `main`.**
+**A y B1 en `main`; B cerrado localmente para synthetic-v1 train/dev.**
 El [contrato canónico v1](docs/recognition/corpus_exchange_v1.md) define
 los campos, la separación de roles y las métricas comunes. Los repositorios
 seguirán siendo independientes, sin duplicar captura, dependencias ni
@@ -554,16 +552,23 @@ En ese proyecto se compararán el original y 1B y se preparará 1C («cero»).
   Separar las referencias de la entrada del decodificador: no pasarle el
   texto, la longitud esperada de la secuencia ni los cortes de referencia.
   El piloto de desarrollo usa solo `dev`, sin sello ficticio de 8.C7.
-  Antes de B, fijar en ambos proyectos la misma revisión aprobada del contrato.
-- [ ] **B. Validar ambos adaptadores.** Cada proyecto implementará su
-  adaptador sobre el mismo conjunto sintético: dígitos aislados y conectados,
+  Revisión fijada en ambos proyectos: `725cfe7`.
+- [x] **B. Validar ambos adaptadores.** Cotejo local comunicado por coordinación:
+  24/24 controles de identidad y 7/7 físicos por lector; huellas y
+  puntuación coincidentes. [Conjunto sintético](docs/recognition/corpus_exchange_b1.md): aislados y conectados,
   ceros iniciales, repeticiones, pausas, silencio y ruido. Para avanzar,
   ambos deberán leer los mismos audios, roles y referencias, rechazar datos
   corruptos y fugas entre particiones, y puntuar igual hipótesis prefijadas:
   sustituciones, omisiones e inserciones (S/D/I), WER, secuencias exactas
   y falsos dígitos por minuto sin voz. Definir cómo medir la latencia donde
   corresponda. No exigir predicciones idénticas de los dos motores.
-- [ ] **C. Piloto de desarrollo.** Solo tras superar B, realizar la primera
+- [x] **C0 y soporte productor en rama, no integrado.** [C-pilot5-v1](docs/recognition/corpus_pilot5.md):
+  sesión 1, posiciones 1–5 de `design(50,42)`, sin sustituciones. Tope optativo,
+  permiso revocable para ambos motores, exportación privada y comprobación
+  de vigencia por uso. Solo dobles de prueba y PCM artificial.
+- [ ] **C. Piloto de desarrollo.** Cotejar primero el consumidor con el mismo
+  ensayo temporal, incluidas revocación y revisiones obsoletas. Requiere
+  decisión explícita antes de capturar voz. Solo entonces realizar la primera
   exportación autorizada y ejecutar el piloto con desarrollo, sin consumir
   la prueba ni modificar los modelos congelados. El benchmark personal
   de 8.C9 queda fuera de esta etapa.

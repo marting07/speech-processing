@@ -119,7 +119,7 @@ La primera toma aceptada de cada calibración crea en la misma transacción
 el registro de captura (`studio_runs_v1`, autorización UTC, perfil, métricas
 y WAV ambiental) y la toma (`studio_takes_v1`, UUID, fecha UTC, métricas y
 WAV). Los WAV son BLOB separados con SHA-256 en la base privada de 8.C1;
-no se exportan. La tabla original de planes no se reescribe. Se conserva
+la captura no los exporta. La tabla original de planes no se reescribe. Se conserva
 exactamente la señal PCM entregada por el dispositivo, sin VAD destructivo,
 normalización, preénfasis ni remuestreo por Studio. El dispositivo o el
 sistema operativo podrían aplicar sus propios procesos. Solo una toma
@@ -239,7 +239,12 @@ y verificar una partición privada. Consultar [reglas de separación y
 prevención de fugas](corpus_partitions.md) antes de confirmar. El piloto
 no se usa para prueba. La integración y la evaluación siguen pendientes.
 
-## Coordinación con HTK-Digits | intercambio pendiente
+## Coordinación con HTK-Digits | piloto de cinco posiciones
+
+Para el flujo optativo **Pilot 5...** consultar [C-pilot5-v1](corpus_pilot5.md).
+Solo se habilita en el piloto guardado de 50 con semilla 42. La captura
+normal no cambia. El permiso para ambos motores es posterior a la revisión,
+independiente de la captura y revocable. El piloto no lleva sello de 8.C7.
 
 La otra sesión informó de un Viterbi incremental con GMM-HMM, silencio
 explícito, VAD adaptativo y evaluación guiada. Su entrada de entrenamiento
@@ -252,10 +257,10 @@ No intercambiar modelos o MFCC suponiendo que las escalas coinciden.
 | 8.C4 | Se adoptaron la calibración de 3 s y los márgenes de 10 y 4 dB. No se importó código ni se replicó el seguimiento continuo del fondo de HTK-Digits. |
 | 8.C5–6 | Registrar texto oído y verificado, velocidad y pausa observadas, errores de lectura y cobertura. Conservar repeticiones y rechazos con motivo, no solo aciertos. |
 | 8.C7 | Verificar el sello y heredar el rol de las tomas originales antes de producir derivados para cualquiera de los motores. |
-| 8.C8 | [Contrato canónico v1](corpus_exchange_v1.md). Hito A documental; los adaptadores y el piloto siguen pendientes. |
+| 8.C8 | [Contrato canónico v1](corpus_exchange_v1.md). Conformidad sintética B separada del piloto privado C. |
 | 8.C9 | Alinear por toma y sumar sustituciones, omisiones e inserciones. WER = (S+D+I)/N, exactas por secuencia y falsos dígitos/minuto sin voz aparte. Para el motor incremental: revisiones, latencia mediana y p95, tiempo de proceso/duración. |
 | 8.C10 | Comparar referencia fija con MAP y MLLR en copias, con 5/10/20/50/100 tomas anidadas de adaptación. Evaluar CMVN y VTLN por separado, sin aprender de prueba. |
 
 El contrato no autoriza por sí mismo ninguna exportación ni modifica los
-protocolos de evaluación anteriores. No hay aún sincronización de datos
-ni validación cruzada entre repositorios.
+protocolos de evaluación anteriores. La conformidad sintética no valida
+voz real ni habilita sincronización automática.

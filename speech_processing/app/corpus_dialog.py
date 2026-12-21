@@ -72,6 +72,9 @@ class CorpusDialog(q.QDialog):
         self.capture.clicked.connect(self._capture)
         self.explore = close.addButton("Explore and review...", q.QDialogButtonBox.ButtonRole.ActionRole)
         self.explore.clicked.connect(self._explore)
+        self.pilot = close.addButton("Pilot 5...", q.QDialogButtonBox.ButtonRole.ActionRole)
+        self.pilot.setToolTip("Local dev only: saved 50-prompt plan, seed 42, session 1.")
+        self.pilot.clicked.connect(self._pilot)
         close.rejected.connect(self.reject)
         layout.addWidget(close)
 
@@ -134,6 +137,7 @@ class CorpusDialog(q.QDialog):
         self.assign.setEnabled(bool(self.readable and person and not person.withdrawn and not saved))
         self.capture.setEnabled(bool(self.readable and person and not person.withdrawn and saved))
         self.explore.setEnabled(self.capture.isEnabled())
+        self.pilot.setEnabled(bool(self.capture.isEnabled() and saved.plan == design(50, 42)))
         self.preset.setEnabled(not saved)
         self.seed.setEnabled(not saved)
         if saved:
@@ -174,6 +178,13 @@ class CorpusDialog(q.QDialog):
         from .corpus_explorer import CorpusExplorer
 
         dialog = CorpusExplorer(self.store, self.saved.currentData(), self.day.currentIndex() + 1, self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def _pilot(self):
+        from .pilot_dialog import PilotDialog
+
+        dialog = PilotDialog(self.store, self.saved.currentData(), self)
         dialog.exec()
         dialog.deleteLater()
 

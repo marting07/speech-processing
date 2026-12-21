@@ -33,7 +33,9 @@ class CorpusStore:
         self.path = self.root / "studio-v1.sqlite3"
 
     @contextmanager
-    def _connect(self, *, create=False):
+    def _connect(self, *, create=False, readonly=False):
+        if readonly and create:
+            raise ValueError("Cannot create a read-only registry.")
         if self.root.is_symlink() or self.path.is_symlink():
             raise ValueError("Use a private directory and regular file.")
         if create:
@@ -49,7 +51,8 @@ class CorpusStore:
                 pass
         if not self.path.is_file() or self.path.stat().st_mode & 0o077:
             raise ValueError("Studio requires a private database (0600).")
-        db = sqlite3.connect(self.path.absolute().as_uri() + "?mode=rw", uri=True)
+        mode = "ro" if readonly else "rw"
+        db = sqlite3.connect(self.path.absolute().as_uri() + "?mode=" + mode, uri=True)
         try:
             with db:
                 db.execute("PRAGMA foreign_keys=ON")
