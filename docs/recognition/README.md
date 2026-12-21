@@ -19,6 +19,7 @@ This folder documents each recognition system in this project at implementation 
 13. [Insertion diagnostics: full and per-take Viterbi paths, restarts and state durations](./connected_insertions_84.md)
 14. [Word opening and duration: exact search, ablations and omission checks](./connected_duration_85.md)
 15. [Acoustic silence: training margins, background alarms and word edges](./connected_background_86.md)
+16. [Mixed silence: frame-wise probability and density mixtures](./connected_mixture_861.md)
 
 ## Shared Experimental Protocol for Isolated Words
 
