@@ -518,6 +518,11 @@ Falta el piloto físico voluntario. No se sellaron datos reales.
   por dígito, par, repetición y condición, sin confundir lector y reconocedor.
 - [ ] **Revisión del piloto.** Auditar discrepancias, motivos de rechazo,
   advertencias y cobertura observada antes de ampliar a 500 consignas.
+- [x] **8.C8-v1 B1 local.** [Generador y adaptador sintéticos](docs/recognition/corpus_exchange_b1.md)
+  en rama independiente de [A, PR #50](https://github.com/marting07/speech-processing/pull/50).
+  No integrar B antes que A. Faltan el cotejo con el lector independiente
+  de HTK-Digits (B2) y la decisión de conformidad conjunta (B3).
+  No iniciar el piloto C ni 8.C9 por estos resultados sintéticos.
 - [x] [8.C7. Particiones reproducibles](docs/recognition/corpus_partitions.md).
   Separación cronológica personal y global por hablante. Vista previa,
   controles de origen, sellado privado explícito y verificación posterior.

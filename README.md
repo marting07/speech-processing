@@ -45,6 +45,9 @@ annotate what you heard and check verified digit and pair coverage.
 personal or speaker-independent split. Audio, revisions and manifests stay
 local. Studio does not train or evaluate models.
 
+[8.C8-v1 B1](docs/recognition/corpus_exchange_b1.md) is a separate synthetic
+interoperability check. It never opens Studio, records or evaluates real speech.
+
 ## Choose a mode
 
 The [sidebar and compact selector](docs/desktop.md#navigation-by-domain)
