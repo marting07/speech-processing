@@ -76,7 +76,8 @@ on five synthetic vowels or your own selection.
 **Synthesis → Voice transformation...** adds a joint formant scale to
 pitch and duration. Compare the [7.1 result](docs/transformation_71.md)
 with PSOLA at the same pitch and duration. Lowering formants under noise
-did not reliably lower the measured F3.
+did not reliably lower the measured F3. The [7.1.1 audit](docs/transformation_f3_711.md)
+separates synthesis marks, noise, LPC candidates and tracking errors.
 
 For the [blind synthesis exercise](docs/listening_phase5.md), run
 `python3 -B -m scripts.listen_synthesis --check` to prepare 30 synthetic

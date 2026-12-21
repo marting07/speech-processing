@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I–IV, síntesis hasta 5.7 y 6.1 a 6.7 integradas. Escucha
-humana pendiente. 7.1 evaluada localmente, pendiente de integración.**
+**Consolidación I–IV, síntesis hasta 5.7, 6.1 a 6.7 y 7.1 integradas.
+Escucha humana pendiente. 7.1.1 evaluada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -128,8 +128,8 @@ precisión de reconocimiento ni dispositivos físicos.
 
 ### Orden después de la etapa IV
 
-Completar la escucha humana pendiente de síntesis en paralelo. Tras integrar
-7.1, investigar la F3 estimada al bajar la escala con ruido. Después
+Completar la escucha humana pendiente de síntesis en paralelo. Tras revisar
+7.1.1, aislar la elección de F3 cuando existe una terna viable. Después
 continuar con el resto de la fase 7 y las fases 8 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
@@ -309,12 +309,18 @@ implementación y dejar las preguntas no críticas en pendientes.
   Dos ejecuciones idénticas, 720 señales sintéticas, 11 rutas y 949
   pruebas locales. Longitud exacta en 7.920 salidas, 33/33 objetivos de
   F0 y 12/12 de formantes en limpio. Se reprodujo PSOLA 5.7 sin cambios.
-- [ ] **Integración de 7.1.** Revisar `codex/voice-transformation-7-1`,
-  comprobar CI y esperar aprobación antes de fusionar.
-- [ ] **7.1.1: F3 bajo ruido.** Con tono y duración originales y escala
-  0,90, F3 bajó en 240/240 señales limpias, 82/240 a 20 dB y 30/240 a
-  10 dB. Contrastar energía espectral, polos y asignación en /o/ y /u/,
-  manteniendo 4.5, PSOLA y 7.1 congelados.
+- [x] **Integración de 7.1.** [PR #27](https://github.com/marting07/speech-processing/pull/27)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50704409563).
+  El merge `1b83241` conserva el árbol de `8e76885`.
+- [x] [7.1.1: F3 bajo ruido](docs/transformation_f3_711.md). Dos ejecuciones
+  idénticas, 54 agregados de F3 reproducidos y 957 pruebas locales. A escala
+  0,90, F3 bajó en 82/240 y 30/240 señales a 20 y 10 dB, pero solo 76 y 18
+  quedaron a ±100 Hz. En /o/ y /u/ cambiar solo el plan de síntesis no
+  recuperó ningún fallo por señal. PSOLA, 4.5 y 7.1 sin cambios.
+- [ ] **Integración de 7.1.1.** Revisar `codex/f3-noise-7-1-1`, comprobar
+  CI y esperar aprobación antes de fusionar.
+- [ ] **7.1.2 propuesta.** Descomponer el coste de las ternas viables en
+  /o/ y /u/ entre F3, F1/F2 y continuidad, sin retocar el seguimiento.
 
 ## Continuidad propuesta
 
