@@ -491,6 +491,34 @@ de ajustar. No reutilizar las reservas consumidas de palabras aisladas.
   del de la poda: comparar primero sin poda y medir WER, tiempo y memoria
   frente a Viterbi exacto. Reservar la evaluación final para modelos fijos.
 
+## 8.C | Speech Corpus Studio
+
+[Diseño, privacidad e intercambio con HTK-Digits](docs/recognition/corpus_studio.md).
+Línea personal paralela a 8.8. No sustituye una cohorte independiente ni
+habilita el uso de reservas. C sigue congelada. Estado de 8.C1 y 8.C2:
+implementación local en rama, pendiente de integración en `main`.
+
+- [x] **8.C1.** Registro local voluntario de adultos, retirada, asignaciones
+  inmutables y sesiones planificadas sin nombres ni audio.
+- [x] **8.C2.** Diseñador reproducible, piloto de 50 y plan de 500 en cinco
+  sesiones. Verificar balance, repeticiones, integridad y reapertura.
+- [ ] **8.C3.** Grabación guiada con autorización específica, piloto primero.
+  Mostrar la secuencia completa, conservar original y permitir reanudar.
+- [ ] **8.C4.** Calidad acústica: nivel, saturación, ruido, bordes, actividad
+  y calibración ambiental. Conservar controles sin voz por separado.
+- [ ] **8.C5.** Revisar lo oído, incluidas pausas, velocidad y errores de
+  lectura. No copiar consignas ni hipótesis como transcripción.
+- [ ] **8.C6.** Explorador: cobertura real por hablante, sesión, dígito,
+  par, repetición y condición. Revisar descartes antes de ampliar el piloto.
+- [ ] **8.C7.** Sellar particiones por sesión para personalización y por
+  hablante para generalización. Agrupar tomas, derivados y duplicados.
+- [ ] **8.C8.** Adaptadores independientes y manifiesto privado común.
+  Contrastar perfiles, escalas de tiempo y métricas con HTK-Digits.
+- [ ] **8.C9.** Primer benchmark personal: referencia congelada, sesiones
+  posteriores inéditas, S/D/I, WER, secuencias exactas e inserciones sin voz.
+- [ ] **8.C10.** Adaptación MAP y MLLR desde cero. Comparar presupuestos
+  de 5/10/20/50/100 tomas sin recalibrar con la prueba.
+
 ## Continuidad propuesta
 
 | Fase | Alcance | Evidencia para cerrar |

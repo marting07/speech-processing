@@ -83,6 +83,10 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 - [8.3](docs/recognition/connected_digits_83.md): keep joined CV7 development
   clips separate from naturally spoken sequences. Fit only on train, report
   repetition pairs separately and publish aggregate counts only.
+- [Speech Corpus Studio](docs/recognition/corpus_studio.md): keep
+  `data/corpus_plan.py` deterministic and `data/corpus_store.py` private.
+  The lazy Corpus dialog plans sessions only. Never equate prompts with
+  transcripts, assign a split on preview or route personal data into 8.8.
 - `data/session.py`: read-only native and 8 kHz working audio. Replace
   boundaries as a unit on the working grid; never edit samples or segment
   lists in place. Use [explicit snapshots](docs/desktop.md#shared-audio-session)

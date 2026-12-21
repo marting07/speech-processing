@@ -27,6 +27,8 @@ This folder documents each recognition system in this project at implementation 
 21. [BIOMEX-DB: archive anomalies, label variants and repeated series](./biomex_headers_881.md)
 22. [BIOMEX-DB 8.8.2: session 01 coverage and authorized WAV/HTK preparation](./biomex_preparation_882.md)
 
+**Personal collection (separate protocol):** [Speech Corpus Studio 8.C1 and 8.C2](corpus_studio.md).
+
 ## Shared Experimental Protocol for Isolated Words
 
 1. Fix sampling and frame setup (default in project):
