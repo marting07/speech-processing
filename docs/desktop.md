@@ -32,7 +32,7 @@ the complete Spanish prompts. **Preview only** needs no speaker or writes.
 **Add speaker** requires adult and voluntary registration confirmation.
 **Save plan** binds the entire design to the selected speaker. Reopen it
 under **Plan**; choose **New design** for a separate assignment. **Withdraw**
-blocks future assignments and captures without deleting previously saved audio.
+blocks future assignments, captures and reviews without deleting prior records.
 
 1. Select a saved plan and session. Click **Guided recording** and confirm
    separate permission for local storage of voice and background audio.
@@ -45,6 +45,17 @@ blocks future assignments and captures without deleting previously saved audio.
    Close discards unsaved audio. Reopen the same plan and session to resume
    with new permission and calibration. Do not run multiple recorders.
 
+For a saved plan, choose **Explore and review**. Set the session or
+**All sessions**, select **Pending**, then **Review selected**. Listen and type
+what was said, including any repeated digits. Use a local reviewer code such
+as `R1`. Choose the observed speed and internal pause (N/A for a single
+digit). **Compare with prompt** reveals the instructions without filling the
+transcript. Save a draft, reject with a reason, or confirm after listening
+and save a verified revision. Reopen a take to correct it without overwriting
+earlier revisions.
+
+**Verified coverage** uses the last revision per take for the selected
+speaker, plan and session scope, not the recordings queue filters.
 See [private storage and protocol](recognition/corpus_studio.md).
 
 ## Which settings affect recognition?

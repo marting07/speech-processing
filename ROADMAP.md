@@ -497,8 +497,9 @@ de ajustar. No reutilizar las reservas consumidas de palabras aisladas.
 Línea personal paralela a 8.8. No sustituye una cohorte independiente ni
 habilita el uso de reservas. C sigue congelada. 8.C1 y 8.C2 integradas
 en [PR #46](https://github.com/marting07/speech-processing/pull/46).
-8.C3 y 8.C4 en rama, validadas con señales y dispositivos simulados,
-pendientes de integración en `main` y prueba física voluntaria.
+8.C3 y 8.C4 integradas en [PR #47](https://github.com/marting07/speech-processing/pull/47).
+8.C5 y 8.C6 en rama, con pruebas sintéticas locales, pendientes de integración
+en `main`. Falta el piloto físico voluntario.
 
 - [x] **8.C1.** Registro local voluntario de adultos, retirada, asignaciones
   inmutables y sesiones planificadas sin nombres ni audio.
@@ -510,10 +511,12 @@ pendientes de integración en `main` y prueba física voluntaria.
   saturación, contraste, bordes y actividad. Sin segmentar ni reconocer.
 - [ ] **Piloto físico.** Comprobar permisos, nivel, escucha y reanudación
   con unas pocas tomas autorizadas antes de completar las 50 del piloto.
-- [ ] **8.C5.** Revisar lo oído, incluidas pausas, velocidad y errores de
-  lectura. No copiar consignas ni hipótesis como transcripción.
-- [ ] **8.C6.** Explorador: cobertura real por hablante, sesión, dígito,
-  par, repetición y condición. Revisar descartes antes de ampliar el piloto.
+- [x] **8.C5.** Escucha, texto literal y dígitos normalizados, velocidad y
+  pausa observadas, verificación, rechazo con motivo e historial de revisiones.
+- [x] **8.C6.** Explorador por hablante, plan y sesión. Cobertura verificada
+  por dígito, par, repetición y condición, sin confundir lector y reconocedor.
+- [ ] **Revisión del piloto.** Auditar discrepancias, motivos de rechazo,
+  advertencias y cobertura observada antes de ampliar a 500 consignas.
 - [ ] **8.C7.** Sellar particiones por sesión para personalización y por
   hablante para generalización. Agrupar tomas, derivados y duplicados.
 - [ ] **8.C8.** Adaptadores independientes y manifiesto privado común.

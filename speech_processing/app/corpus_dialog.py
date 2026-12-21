@@ -70,6 +70,8 @@ class CorpusDialog(q.QDialog):
         close = q.QDialogButtonBox(q.QDialogButtonBox.StandardButton.Close)
         self.capture = close.addButton("Guided recording...", q.QDialogButtonBox.ButtonRole.ActionRole)
         self.capture.clicked.connect(self._capture)
+        self.explore = close.addButton("Explore and review...", q.QDialogButtonBox.ButtonRole.ActionRole)
+        self.explore.clicked.connect(self._explore)
         close.rejected.connect(self.reject)
         layout.addWidget(close)
 
@@ -131,6 +133,7 @@ class CorpusDialog(q.QDialog):
         person = self.speaker.currentData()
         self.assign.setEnabled(bool(self.readable and person and not person.withdrawn and not saved))
         self.capture.setEnabled(bool(self.readable and person and not person.withdrawn and saved))
+        self.explore.setEnabled(self.capture.isEnabled())
         self.preset.setEnabled(not saved)
         self.seed.setEnabled(not saved)
         if saved:
@@ -166,6 +169,13 @@ class CorpusDialog(q.QDialog):
                 self.table.setItem(i, j, q.QTableWidgetItem(value))
         self.table.clearSelection()
         self.table.scrollToTop()
+
+    def _explore(self):
+        from .corpus_explorer import CorpusExplorer
+
+        dialog = CorpusExplorer(self.store, self.saved.currentData(), self.day.currentIndex() + 1, self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def _capture(self):
         from ..data.corpus_capture import CaptureSession
