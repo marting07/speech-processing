@@ -2,7 +2,8 @@
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
 8.1 a 8.7, evaluador 8.8 e inventario de corpus integrados.
-8.8.1 en validación local; sin medición de voz natural ni pautada.
+8.8.1 integrada; auditoría de cabeceras validada localmente.
+Sin medición de voz natural ni pautada.
 Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
@@ -454,8 +455,16 @@ de ajustar. No reutilizar las reservas consumidas de palabras aisladas.
 - [x] [8.8.1. BIOMEX-DB, dígitos pautados](docs/recognition/biomex_881.md).
   Panel separado, WAV/LAB, conversión 16 a 8 kHz y secuencias largas.
   Control y C congelados en ambos HMM. Validación técnica sintética.
-- [ ] **Integración 8.8.1.** Revisar `codex/biomex-paced-8-8-1`, CI y
-  aprobación antes de fusionar.
+- [x] **Integración 8.8.1.** [PR #41](https://github.com/marting07/speech-processing/pull/41)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50875944819).
+  El merge `b303928` conserva el árbol de `c318347`.
+- [x] [Auditoría de cabeceras](docs/recognition/biomex_headers_881.md).
+  Dos informes idénticos. Un RAR con sufijos y dos con códigos dobles.
+  Sin selección de versiones ni lectura de muestras.
+- [ ] **Integración de auditoría.** Revisar `codex/biomex-header-audit-8-8-1`,
+  CI y aprobación antes de fusionar.
+- [ ] **Consulta a los autores.** Confirmar códigos de adultos al grabar,
+  versiones de LAB y procedencia de las series con doble código.
 - [ ] **8.8.1. Datos.** Verificar adultos, sesiones, etiquetas, independencia
   y partición por persona. Sellar prueba antes de decodificar desarrollo.
 - [ ] **8.8.1. Medición.** Repetir en destinos nuevos, comparar los ocho
