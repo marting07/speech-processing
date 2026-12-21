@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
-8.1 integrada y 8.2 validada localmente, pendiente de integración.
+8.1 y 8.2 integradas; 8.3 evaluada localmente, pendiente de integración.
 Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
@@ -364,12 +364,20 @@ No cambiar los modos actuales ni sus archivos de modelos.
   cero en los controles separables. Con emisiones sintéticas solapadas
   predominan las omisiones. Se informan tiempos, silencios y el control
   de cortes conocidos por separado. 8.1 sin cambios.
-- [ ] **Integración de 8.2.** Revisar `codex/connected-evaluation-8-2`,
-  comprobar CI y esperar aprobación antes de fusionar.
-- [ ] **8.3 propuesta: secuencias de dígitos.** Ampliar el control sintético
-  a diez etiquetas, variando repeticiones y pausas. Evaluar el número de
-  palabras omitidas y la detección de silencio antes de pasar a voz real.
-- [ ] **Antes de evaluar voz real:** acordar corpus autorizado de secuencias,
+- [x] **Integración de 8.2.** [PR #32](https://github.com/marting07/speech-processing/pull/32)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50730947267).
+  El merge `1baa97d` conserva el árbol de `bdd9c6c`.
+- [x] [8.3: dígitos reales unidos](docs/recognition/connected_digits_83.md).
+  Desarrollo CV7: 65 secuencias de una voz y, aparte, 150 pares repetidos
+  entre voces. Predominan las inserciones: sin pausa añadida en una voz,
+  94 en el gaussiano y 214 en el discreto sobre 141 palabras. Dos corridas
+  idénticas. No es habla continua natural ni prueba con hablantes inéditos.
+- [ ] **Integración de 8.3.** Revisar `codex/connected-digits-8-3` y CI;
+  esperar aprobación antes de fusionar.
+- [ ] **8.4 propuesta: localizar las inserciones** dentro de las tomas,
+  en los márgenes y en las pausas. Medir duración y reinicios frente al
+  control de una palabra por toma, sin ajustar todavía costes ni modelos.
+- [ ] **Antes de evaluar habla continua natural:** acordar corpus autorizado de secuencias,
   transcripciones, separación global por hablante y fuente, y protocolo
   de desarrollo y prueba. No reutilizar reservas de palabras aisladas.
   Posponer modelos fonéticos, N-gramas y búsqueda en haz hasta disponer
