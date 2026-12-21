@@ -24,6 +24,7 @@ This folder documents each recognition system in this project at implementation 
 18. [Natural digit strings: private split ledger, whole recordings and paired evaluation](./natural_digits_88.md)
 19. [Spanish connected-digit corpora: access conditions, evidence and exclusions](./natural_digit_corpora_88.md)
 20. [BIOMEX-DB: paced four- and ten-digit strings with frozen C](./biomex_881.md)
+21. [BIOMEX-DB: archive anomalies, label variants and repeated series](./biomex_headers_881.md)
 
 ## Shared Experimental Protocol for Isolated Words
 
