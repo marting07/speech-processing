@@ -452,6 +452,12 @@ de ajustar. No reutilizar las reservas consumidas de palabras aisladas.
 - [x] **Integración del inventario.** [PR #40](https://github.com/marting07/speech-processing/pull/40)
   tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50858195175).
   El merge `8bb5184` conserva el árbol de `a8b40f1`.
+- [x] [8.8. Revisión de BiosecurID](docs/recognition/biosecurid_88.md).
+  Ocho dígitos de corrido, solo búsqueda libre. No descargar: no se
+  acreditaron acceso gratuito individual, licencia de voz ni velocidad
+  declarada por toma. Sin cambios al protocolo ni a C.
+- [ ] **Integración de la revisión.** Revisar `codex/biosecurid-feasibility-8-8`,
+  CI y aprobación antes de fusionar.
 - [x] [8.8.1. BIOMEX-DB, dígitos pautados](docs/recognition/biomex_881.md).
   Panel separado, WAV/LAB, conversión 16 a 8 kHz y secuencias largas.
   Control y C congelados en ambos HMM. Validación técnica sintética.
