@@ -74,6 +74,10 @@ sustituir una dependencia nueva, hacerlo donde se usa.
   densidades en la columna de silencio de una matriz temporal. Los extremos
   se ejecutan con las rutas originales. La búsqueda experimental acepta
   puntuaciones precalculadas y comprueba paridad de caminos con 8.1 y C.
+- [8.7](recognition/connected_grammar_87.md) añade un contador de dígitos
+  al estado de búsqueda, no al modelo acústico. Los formatos comparten
+  prefijos y difieren en las terminaciones válidas. El silencio digital
+  no incrementa el contador. No derivar una regla de la toma evaluada.
 - La selección de características manual mantiene MFCC v1 por defecto; al
   guardar se pide v2 explícitamente. Los modelos guardados conservan sus
   perfiles. No confundir la selección manual con una consulta a un modelo.
