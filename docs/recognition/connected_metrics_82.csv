@@ -1,0 +1,9 @@
+panel,kind,method,speech,exact,sequence_accuracy,no_path_speech,word_reference,word_correct,word_substitutions,word_deletions,word_insertions,char_reference,char_correct,char_substitutions,char_deletions,char_insertions,wer,cer,exact_bounds,start_mae,stop_mae,pause_frames,pause_false_frames,quiet,no_path_quiet,quiet_false,quiet_words,quiet_frames,quiet_false_frames
+separable,discrete,viterbi,168,168,1,0,456,456,0,0,0,1596,1596,0,0,0,0,0,456,0,0,570,0,1,0,0,0,1,0
+separable,discrete,known_cuts,168,168,1,0,456,456,0,0,0,1596,1596,0,0,0,0,0,,,,,,,,,,,
+separable,continuous,viterbi,168,168,1,0,456,456,0,0,0,1596,1596,0,0,0,0,0,456,0,0,570,0,1,0,0,0,1,0
+separable,continuous,known_cuts,168,168,1,0,456,456,0,0,0,1596,1596,0,0,0,0,0,,,,,,,,,,,
+overlap,discrete,viterbi,672,62,0.09226190476,0,1824,820,231,773,27,6384,3055,775,2554,208,0.5652412281,0.5540413534,72,3.014634146,2.412195122,2280,1947,64,0,51,71,544,444
+overlap,discrete,known_cuts,672,382,0.568452381,0,1824,1506,293,25,25,6384,5344,882,158,281,0.1880482456,0.2069235589,,,,,,,,,,,
+overlap,continuous,viterbi,672,96,0.1428571429,0,1824,1010,256,558,73,6384,3670,832,1882,373,0.4862938596,0.4835526316,158,1.95049505,1.925742574,2280,1531,64,0,40,48,544,237
+overlap,continuous,known_cuts,672,531,0.7901785714,0,1824,1676,145,3,3,6384,5878,435,71,94,0.08278508772,0.09398496241,,,,,,,,,,,

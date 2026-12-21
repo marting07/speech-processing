@@ -133,6 +133,11 @@ Run `python3 -B -m scripts.benchmark_connected_hmm "$(mktemp -d)/audit"`
 to check paths and boundaries. This is not a new desktop mode or a
 recognition score on recorded speech.
 
+[8.2: sequence evaluation](docs/recognition/connected_metrics_82.md)
+reports word and character errors, exact sequences, boundary errors and
+false alarms in silence. Run the synthetic evaluation with
+`python3 -B -m scripts.benchmark_connected_metrics "$(mktemp -d)/audit"`.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)

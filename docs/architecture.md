@@ -54,6 +54,9 @@ sustituir una dependencia nueva, hacerlo donde se usa.
   sobre observaciones y modelos en memoria. El evaluador sintético vive
   en `scripts/`. No sustituye el cálculo Forward de palabras aisladas,
   no carga modelos y no requiere Qt ni dispositivos.
+- [8.2](recognition/connected_metrics_82.md) compara segmentos en
+  `recognition.sequence_metrics`. La referencia nunca interviene en la
+  decodificación. Solo el control aislado usa intervalos conocidos.
 - La selección de características manual mantiene MFCC v1 por defecto; al
   guardar se pide v2 explícitamente. Los modelos guardados conservan sus
   perfiles. No confundir la selección manual con una consulta a un modelo.
