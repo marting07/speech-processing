@@ -1,4 +1,4 @@
-# Speech Corpus Studio | 8.C1 a 8.C4
+# Speech Corpus Studio | 8.C1 a 8.C6
 
 [Plan de trabajo](../../ROADMAP.md#8c--speech-corpus-studio) ·
 [Generador](../../speech_processing/data/corpus_plan.py) ·
@@ -9,7 +9,8 @@
 misma persona en días posteriores? Un participante permite investigar
 cambios de sesión, ritmo y entorno. No demuestra generalización a otros
 hablantes, no satisface [8.8](natural_digits_protocol_88.md) ni aporta una
-reserva independiente de palabras aisladas. Permite planificar y grabar.
+reserva independiente de palabras aisladas. Permite planificar, grabar,
+revisar lo oído y explorar la cobertura del corpus.
 No entrena ni modifica C, el diccionario, los modelos o los controles previos.
 
 ## Probar sin micrófono
@@ -161,6 +162,77 @@ El control sintético de un segundo tiene 9.600 muestras activas (60 %),
 pico −12,04 dBFS y contraste 48,16 dB. Las pruebas cubren tres niveles de
 fondo, histéresis, pérdida de bloques, retirada, escritura fallida,
 reanudación y conservación de muestras. Falta comprobar hardware y escucha.
+
+## 8.C5 | Anotación humana con historial
+
+[Ventana](../../speech_processing/app/review_dialog.py) ·
+[Revisiones](../../speech_processing/data/corpus_review.py) ·
+[Archivo privado](../../speech_processing/data/corpus_archive.py)
+
+1. En **Corpus > Speech Corpus Studio**, elegir un hablante activo y su
+   plan guardado. Abrir **Explore and review**. En **Recordings** elegir
+   **Pending**, seleccionar una fila y pulsar **Review selected**.
+2. Pulsar **Listen** y escribir en **Heard** lo que se oyó, no lo que se
+   pidió. No escribir nombres ni otra información personal. La consigna se
+   oculta inicialmente; **Compare with prompt** permite contrastarla sin
+   rellenar campos. No es una lectura ciega independiente: el plan se puede
+   consultar y el historial anterior es visible.
+3. Registrar la velocidad observada y si hubo pausa interna. Para un solo
+   dígito oído usar **N/A**, incluso si se habían pedido varios. Identificar
+   al revisor con un código local `R` seguido de uno a seis dígitos, sin nombre.
+4. **Draft** conserva una lectura tentativa. **Rejected** exige un motivo
+   (por ejemplo, ruido, corte, solapamiento o habla no numérica). No elimina
+   el WAV ni modifica el progreso de captura. **Verified** exige una cadena
+   de dígitos válida, ambas condiciones y confirmación humana explícita.
+   El control se habilita cuando transcurre la duración de la reproducción
+   iniciada sin error; interrumpirla antes obliga a repetirla. El temporizador
+   no garantiza que el dispositivo sea audible ni que el revisor haya escuchado.
+5. Pulsar **Save revision**. Para corregir, reabrir la toma y guardar otra
+   revisión. Cancelar no escribe cambios. Si cambió la revisión en otra
+   ventana, recargar antes de volver a editar.
+
+Se conserva el literal tal como se escribió. El normalizador acepta palabras
+españolas de cero a nueve sin distinguir mayúsculas y grupos de cifras ASCII,
+separados por espacios. No elimina palabras desconocidas ni puntuación para
+forzar coincidencias. Se puede guardar texto incierto en un borrador. Una
+lectura distinta de la consigna puede estar perfectamente verificada.
+
+La primera escritura añade `studio_reviews_v1` a la base privada sin alterar
+las tablas previas. Guarda toma, número de revisión, UTC, SHA-256 de origen,
+código del revisor, literal, dígitos, condiciones, decisión y motivo. Se
+comprueba el plan y la vigencia del hablante; la reproducción y el guardado
+verifican el WAV seleccionado. El listado trabaja con metadatos, no audita
+los bytes de todo el corpus. **Withdraw** impide volver a abrir, reproducir
+o anotar desde Studio; no borra datos. No se publican voces ni anotaciones.
+
+## 8.C6 | Explorador y cobertura observada
+
+[Explorador](../../speech_processing/app/corpus_explorer.py) ·
+[Pruebas sintéticas](../../tests/test_corpus_review.py)
+
+- Seleccionar el hablante y el plan en Studio; elegir una sesión o **All
+  sessions** en el explorador. No se mezclan planes ni se infiere cuántas
+  personas distintas hay a partir de los archivos.
+- El resumen muestra tomas guardadas frente a consignas planificadas,
+  pendientes, borradores, verificadas, rechazadas, motivos y avisos del
+  fondo o de la toma. Los descartes antes de guardar en 8.C3 no se cuentan.
+- La cola se filtra por decisión, advertencias, diferencias con la consigna
+  o subcadena de dígitos oídos. **Refresh** recupera las últimas revisiones.
+  Los filtros de la cola no alteran los denominadores del resumen.
+- **Verified coverage** cuenta solo tomas cuya última revisión es verificada.
+  Si se reabre como borrador o se rechaza, la revisión anterior deja de
+  contar. Se informan ocurrencias por dígito, pares ordenados (fila origen,
+  columna destino), tomas con al menos una repetición consecutiva, diferencias
+  de dígitos y cruces de velocidad y pausa observadas.
+- Ejemplo: «cero seis seis tres» y «cero» producen `0663` y `0`, cinco
+  posiciones y tres pares distintos de 100 posibles: `06`, `66` y `63`.
+  No se añade `30` entre tomas. Hay una toma con repetición. Estas diferencias
+  no son errores de un reconocedor ni una medición de WER.
+
+El comando de pruebas de 8.C4 también incluye estas etapas. Usa WAV
+sintéticos, reproducción simulada y bases temporales. Verifica aislamiento,
+historial, escritura obsoleta, salida de audio fallida, retirada y conteos.
+La separación de datos y la evaluación siguen pendientes de 8.C7 a 8.C9.
 
 ## Coordinación con HTK-Digits | intercambio pendiente
 

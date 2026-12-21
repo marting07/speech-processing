@@ -39,8 +39,9 @@ profile. [Dictionary safety](docs/desktop.md#dictionary-safety) · [Saved DSP se
 **Corpus > Speech Corpus Studio** opens the [Spanish digit planner](docs/recognition/corpus_studio.md).
 Preview 50 or 500 prompts without registering anyone. For a saved plan,
 [Guided recording](docs/desktop.md#speech-corpus-studio) adds opt-in
-16 kHz capture, room calibration and quality review. Audio stays private
-and local. Studio does not train or evaluate models.
+16 kHz capture and room calibration. **Explore and review** lets you listen,
+annotate what you heard and check verified digit and pair coverage.
+Audio and revisions stay local. Studio does not train or evaluate models.
 
 ## Choose a mode
 
