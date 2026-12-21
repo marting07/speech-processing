@@ -51,8 +51,11 @@ class CorpusExplorer(q.QDialog):
             self.day.addItem(f"Session {i+1}", i+1)
         self.day.setCurrentIndex(day)
         refresh = q.QPushButton("Refresh")
+        self.partitions = q.QPushButton("Partitions...")
+        self.partitions.clicked.connect(self._partitions)
         bar.addWidget(self.day)
         bar.addStretch()
+        bar.addWidget(self.partitions)
         bar.addWidget(refresh)
         self.summary = q.QLabel()
         self.summary.setWordWrap(True)
@@ -119,6 +122,13 @@ class CorpusExplorer(q.QDialog):
         screen = self.screen().availableGeometry()
         self.resize(min(screen.width() - 48, 830), min(screen.height() - 80, 660))
 
+    def _partitions(self):
+        from .partition_dialog import PartitionDialog
+
+        dialog = PartitionDialog(self.archive.store, self.archive.assignment, self)
+        dialog.exec()
+        dialog.deleteLater()
+
     def _reload(self):
         plan = self.archive.assignment.plan
         day = self.day.currentData()
@@ -133,7 +143,9 @@ class CorpusExplorer(q.QDialog):
             self.counts.clear()
             self.pairs.setRowCount(0)
             self.conditions.setRowCount(0)
+            self.partitions.setEnabled(False)
             return
+        self.partitions.setEnabled(True)
         breakdown = " / ".join(f"{stats.statuses[s]} {s}" for s in ("pending", *DECISIONS))
         reasons = ", ".join(f"{key}: {n}" for key, n in sorted(stats.reasons.items()))
         self.summary.setText(f"{len(self.scope)}/{total} recorded: {breakdown}. "
