@@ -24,7 +24,7 @@ change mode, record audio or replace a laboratory copy.
 
 ## Speech Corpus Studio
 
-Open **Corpus > Speech Corpus Studio**. This is a planner, not an eleventh
+Open **Corpus > Speech Corpus Studio**. This is a dialog, not an eleventh
 mode. It stops live Kalman capture and leaves the shared recording intact.
 Select the pilot or full design and a seed. Switch **Session** to inspect
 the complete Spanish prompts. **Preview only** needs no speaker or writes.
@@ -32,7 +32,19 @@ the complete Spanish prompts. **Preview only** needs no speaker or writes.
 **Add speaker** requires adult and voluntary registration confirmation.
 **Save plan** binds the entire design to the selected speaker. Reopen it
 under **Plan**; choose **New design** for a separate assignment. **Withdraw**
-blocks future assignments permanently without deleting the local audit trail.
+blocks future assignments and captures without deleting previously saved audio.
+
+1. Select a saved plan and session. Click **Guided recording** and confirm
+   separate permission for local storage of voice and background audio.
+2. Click **Calibrate (3 s)**. Stay quiet; repeat if the room changes.
+   Use a microphone that supports 16 kHz mono. No device opens on preview.
+3. Click **Record** and follow the entire Spanish prompt at the requested
+   pace. Leave quiet margins, then **Stop**. Capture ends at 12 seconds.
+4. **Listen**, review warnings, then **Discard take** to retry or **Save
+   and next** to commit. Saving the first take also saves the room recording.
+   Close discards unsaved audio. Reopen the same plan and session to resume
+   with new permission and calibration. Do not run multiple recorders.
+
 See [private storage and protocol](recognition/corpus_studio.md).
 
 ## Which settings affect recognition?

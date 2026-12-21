@@ -37,8 +37,10 @@ working directory. Keep one writer and a separate dictionary per incompatible
 profile. [Dictionary safety](docs/desktop.md#dictionary-safety) · [Saved DSP settings](docs/recognition/extraction_contract.md)
 
 **Corpus > Speech Corpus Studio** opens the [Spanish digit planner](docs/recognition/corpus_studio.md).
-Preview 50 or 500 prompts without registering anyone. Speaker registration
-and saved plans stay local. This tool does not record or train a model.
+Preview 50 or 500 prompts without registering anyone. For a saved plan,
+[Guided recording](docs/desktop.md#speech-corpus-studio) adds opt-in
+16 kHz capture, room calibration and quality review. Audio stays private
+and local. Studio does not train or evaluate models.
 
 ## Choose a mode
 

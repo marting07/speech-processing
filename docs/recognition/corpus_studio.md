@@ -1,4 +1,4 @@
-# Speech Corpus Studio | 8.C1 y 8.C2
+# Speech Corpus Studio | 8.C1 a 8.C4
 
 [Plan de trabajo](../../ROADMAP.md#8c--speech-corpus-studio) ·
 [Generador](../../speech_processing/data/corpus_plan.py) ·
@@ -9,7 +9,7 @@
 misma persona en días posteriores? Un participante permite investigar
 cambios de sesión, ritmo y entorno. No demuestra generalización a otros
 hablantes, no satisface [8.8](natural_digits_protocol_88.md) ni aporta una
-reserva independiente de palabras aisladas. Esta versión solo planifica.
+reserva independiente de palabras aisladas. Permite planificar y grabar.
 No entrena ni modifica C, el diccionario, los modelos o los controles previos.
 
 ## Probar sin micrófono
@@ -89,7 +89,80 @@ Para 500 y semilla 42, el SHA-256 esperado es
 Las pruebas recorren 41 semillas por diseño, incluidos los extremos,
 y usan directorios temporales y Qt sin pantalla. No miden reconocimiento.
 
-## Coordinación con HTK-Digits | propuesta, no implementada
+## 8.C3 | Captura guiada privada
+
+[Ventana](../../speech_processing/app/capture_dialog.py) ·
+[Micrófono](../../speech_processing/data/corpus_mic.py) ·
+[Persistencia](../../speech_processing/data/corpus_capture.py)
+
+1. Seleccionar hablante activo, plan guardado y sesión. Abrir **Guided
+   recording**. Confirmar autorización específica para voz y ambiente. El
+   registro del participante no abre el dispositivo ni otorga este permiso.
+2. Pulsar **Calibrate (3 s)** sin hablar. Se usa el micrófono predeterminado
+   en mono PCM16 a 16 kHz. Si el sistema deniega acceso o el dispositivo no
+   admite el formato, revisar permisos y entrada; no hay cambio de tasa oculto.
+3. Revisar el nivel del fondo. Pulsar **Record**, dejar silencio breve,
+   leer la secuencia completa con el ritmo y la pausa pedidos y terminar con
+   otro margen antes de **Stop**. Límite: 12 s. El medidor presenta tiempo y
+   pico de los últimos 100 ms. Se descarta una captura con interrupciones
+   notificadas por el dispositivo, sin muestras o con espera excesiva.
+4. **Listen** reproduce el original. **Discard take** lo descarta de memoria;
+   no guarda rechazos. **Save and next** es el único paso que escribe audio.
+   No repetir hasta que el reconocedor acierte: no se ejecuta un reconocedor.
+5. Cerrar o desmarcar el permiso descarta la toma pendiente. Al volver a
+   la misma sesión se retoma la primera consigna sin guardar. Confirmar el
+   permiso otra vez y recalibrar. Recalibrar también si cambia el entorno.
+   **Withdraw** impide nuevas capturas, no borra registros anteriores.
+
+La primera toma aceptada de cada calibración crea en la misma transacción
+el registro de captura (`studio_runs_v1`, autorización UTC, perfil, métricas
+y WAV ambiental) y la toma (`studio_takes_v1`, UUID, fecha UTC, métricas y
+WAV). Los WAV son BLOB separados con SHA-256 en la base privada de 8.C1;
+no se exportan. La tabla original de planes no se reescribe. Se conserva
+exactamente la señal PCM entregada por el dispositivo, sin VAD destructivo,
+normalización, preénfasis ni remuestreo por Studio. El dispositivo o el
+sistema operativo podrían aplicar sus propios procesos. Solo una toma
+guardada por asignación, sesión planificada y ordinal. No hay sobrescritura,
+transcripción automática, etiqueta verificada ni partición.
+
+## 8.C4 | Control acústico desde cero
+
+[Cálculo](../../speech_processing/dsp/corpus_quality.py) ·
+[Pruebas](../../tests/test_corpus_capture.py). Perfil `studio-energy-v1`:
+
+- Dividir las muestras por 32768. Calcular RMS en dBFS como
+  `10 log10(media(x²))` y pico como `20 log10(max |x|)`, con piso de
+  −120 dBFS. Contar saturación en ambos extremos de PCM16.
+- Calibrar con las 48.000 muestras de ambiente. Rechazar silencio digital,
+  RMS ≥ −20 dBFS o pico ≥ −0,1 dBFS. Avisar si el RMS supera −40 dBFS o
+  alguna trama supera en más de 10 dB el RMS del ambiente.
+- Tramas de 20 ms sin solape, incluida la fracción final. Iniciar cada toma
+  inactiva. Abrir al alcanzar `max(−55, RMS_fondo + 10)` dBFS y cerrar
+  por debajo de ese umbral menos 4 dB. Umbrales constantes entre calibraciones.
+  La histéresis evita alternar al cruzar repetidamente el umbral superior.
+- Sumar muestras activas y guardar el inicio y el fin exclusivo de actividad.
+  Contraste = RMS de las muestras de tramas activas en dBFS menos el RMS
+  ambiental en dBFS. No es una estimación de SNR limpia ni de probabilidad.
+- Sin actividad no se guarda. Se exige confirmación ante cualquier aviso
+  de calibración o toma: saturación, pico inferior a −30 dBFS, contraste
+  menor de 15 dB, actividad de menos de 100 ms o a menos de 100 ms de un
+  extremo, o límite de tiempo. Revisar por escucha antes de aceptar.
+
+Son parámetros operativos iniciales, no umbrales validados con hablantes.
+Ruido impulsivo puede activar el detector y una fricativa débil puede no
+activarlo. Los avisos de borde no demuestran que la palabra esté cortada.
+Ejecutar sin hardware:
+
+```bash
+QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg python3 -B -m unittest discover -s tests -p 'test_corpus*.py' -q
+```
+
+El control sintético de un segundo tiene 9.600 muestras activas (60 %),
+pico −12,04 dBFS y contraste 48,16 dB. Las pruebas cubren tres niveles de
+fondo, histéresis, pérdida de bloques, retirada, escritura fallida,
+reanudación y conservación de muestras. Falta comprobar hardware y escucha.
+
+## Coordinación con HTK-Digits | intercambio pendiente
 
 La otra sesión informó de un Viterbi incremental con GMM-HMM, silencio
 explícito, VAD adaptativo y evaluación guiada. Su entrada de entrenamiento
@@ -98,8 +171,8 @@ No intercambiar modelos o MFCC suponiendo que las escalas coinciden.
 
 | Etapa | Decisión que probar en ambos sistemas |
 |---|---|
-| 8.C3 | Confirmar permiso para la captura. Conservar WAV original a 16 kHz o más, sin recortar el fondo. Crear derivados trazables de 16 kHz mono para HTK-Digits y 8 kHz para el perfil local cuando proceda. |
-| 8.C4 | Probar el control ambiental de 3 s de HTK-Digits y registrar actividad del VAD, RMS, saturación y bordes. Medir antes de usar umbrales; no recortar el original con el VAD. |
+| 8.C3 | Ya se conserva WAV a 16 kHz. Crear derivados trazables de 8 kHz solo cuando el perfil lo requiera. |
+| 8.C4 | Se adoptaron la calibración de 3 s y los márgenes de 10 y 4 dB. No se importó código ni se replicó el seguimiento continuo del fondo de HTK-Digits. |
 | 8.C5–6 | Registrar texto oído y verificado, velocidad y pausa observadas, errores de lectura y cobertura. Conservar repeticiones y rechazos con motivo, no solo aciertos. |
 | 8.C7 | Para personalización, separar días de adaptación, desarrollo y prueba posterior. Para independencia, separar personas globalmente. Mantener juntas tomas repetidas, duplicados y derivados. Sellar antes de medir. |
 | 8.C8 | Proponer adaptadores de lectura privados. Compartir desde este proyecto el análisis de reinicios y duraciones, gramáticas finitas y controles distintos de silencio digital y fondo real. |
