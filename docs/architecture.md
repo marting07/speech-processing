@@ -78,6 +78,10 @@ sustituir una dependencia nueva, hacerlo donde se usa.
   al estado de búsqueda, no al modelo acústico. Los formatos comparten
   prefijos y difieren en las terminaciones válidas. El silencio digital
   no incrementa el contador. No derivar una regla de la toma evaluada.
+- [8.8](recognition/natural_digits_88.md) recibe un WAV completo de
+  desarrollo por toma. La transcripción no define segmentos ni determina
+  la gramática. La reserva natural solo aporta metadatos de exclusión.
+  No abrir sus archivos ni exportar predicciones individuales.
 - La selección de características manual mantiene MFCC v1 por defecto; al
   guardar se pide v2 explícitamente. Los modelos guardados conservan sus
   perfiles. No confundir la selección manual con una consulta a un modelo.
