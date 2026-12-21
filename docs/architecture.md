@@ -66,6 +66,10 @@ sustituir una dependencia nueva, hacerlo donde se usa.
   8.1 en una búsqueda experimental que conserva el inicio de cada palabra.
   Estimar duraciones solo con entrenamiento. No usar los intervalos conocidos
   de 8.4 en esta búsqueda ni modificar el control de 8.1.
+- [8.6](recognition/connected_background_86.md) reemplaza solo las emisiones
+  de silencio en bancos experimentales. Mantener el cuantizador original:
+  `Acoustics.symbols` consulta el vector del cero digital. Las máscaras de
+  bordes y las referencias de validación son exclusivas de la evaluación.
 - La selección de características manual mantiene MFCC v1 por defecto; al
   guardar se pide v2 explícitamente. Los modelos guardados conservan sus
   perfiles. No confundir la selección manual con una consulta a un modelo.

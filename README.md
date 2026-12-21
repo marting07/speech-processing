@@ -152,6 +152,10 @@ separates CV7 development from future evaluation on naturally spoken sequences.
 compares three exact segment searches against the unchanged word loop.
 The experiment reports both extra and missing words, including repeated digits.
 
+[8.6: acoustic background](docs/recognition/connected_background_86.md)
+compares digital silence with a background state learned from training
+recordings. The original word loop and 8.5 C remain frozen.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
