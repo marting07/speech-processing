@@ -2,7 +2,7 @@
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
 8.1 a 8.7, evaluador 8.8 e inventario de corpus integrados.
-8.8.1 integrada; auditoría de cabeceras validada localmente.
+8.8.1 y auditoría de cabeceras integradas; 8.8.2 en validación local.
 Sin medición de voz natural ni pautada.
 Escucha humana pendiente.**
 
@@ -461,10 +461,18 @@ de ajustar. No reutilizar las reservas consumidas de palabras aisladas.
 - [x] [Auditoría de cabeceras](docs/recognition/biomex_headers_881.md).
   Dos informes idénticos. Un RAR con sufijos y dos con códigos dobles.
   Sin selección de versiones ni lectura de muestras.
-- [ ] **Integración de auditoría.** Revisar `codex/biomex-header-audit-8-8-1`,
-  CI y aprobación antes de fusionar.
-- [ ] **Consulta a los autores.** Confirmar códigos de adultos al grabar,
-  versiones de LAB y procedencia de las series con doble código.
+- [x] **Integración de auditoría.** [PR #42](https://github.com/marting07/speech-processing/pull/42)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50884725185).
+  El merge `ca80106` conserva el árbol de `cb1bea5`.
+- [x] [8.8.2. Preparación de BIOMEX-DB](docs/recognition/biomex_preparation_882.md).
+  Cabeceras: 510 pares G04 y 510 G10 de sesión 01. Bloquear los 60 pares
+  de contenedores con versiones alternativas. Preparación WAV/LAB y
+  normalización HTK probadas con señales sintéticas, sin retocar C.
+- [ ] **Integración 8.8.2.** Revisar `codex/biomex-preparation-8-8-2`, CI y
+  aprobación antes de fusionar.
+- [ ] **Elegibilidad.** Confirmar mediante evidencia del custodio los códigos
+  de adultos al grabar. Mantener aparte las series con LAB o sesiones
+  alternativas hasta aclarar su procedencia.
 - [ ] **8.8.1. Datos.** Verificar adultos, sesiones, etiquetas, independencia
   y partición por persona. Sellar prueba antes de decodificar desarrollo.
 - [ ] **8.8.1. Medición.** Repetir en destinos nuevos, comparar los ocho

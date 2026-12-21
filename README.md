@@ -172,6 +172,10 @@ frozen models. Natural accuracy is pending an authorized cohort.
 strings separately. The technical checks use synthetic inputs, not natural
 speech or a held-out test set.
 
+[8.8.2: corpus preparation](docs/recognition/biomex_preparation_882.md)
+counts session 01 pairs without extracting recordings. Staging requires
+a separately reviewed development plan and excludes ambiguous versions.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
