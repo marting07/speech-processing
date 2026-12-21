@@ -16,6 +16,7 @@ This folder documents each recognition system in this project at implementation 
 10. [Connected words: exact Viterbi, synthetic path and boundary checks](./connected_hmm_81.md)
 11. [Connected words: edit alignment, WER, CER, boundaries and silence](./connected_metrics_82.md)
 12. [Joined real Spanish digits: same-speaker sequences and repeated digits](./connected_digits_83.md)
+13. [Insertion diagnostics: full and per-take Viterbi paths, restarts and state durations](./connected_insertions_84.md)
 
 ## Shared Experimental Protocol for Isolated Words
 

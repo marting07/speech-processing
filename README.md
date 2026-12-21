@@ -143,6 +143,11 @@ compares discrete and Gaussian HMMs on real development recordings with
 controlled joins. These are not naturally spoken sequences. Reproduction
 requires authorized local inputs; CI uses generated fixtures only.
 
+[8.4: insertion diagnostics](docs/recognition/connected_insertions_84.md)
+compares the same Viterbi loop on joined observations and on each take.
+The [continuous recognition plan](ROADMAP.md#fase-8-reconocimiento-continuo)
+separates CV7 development from future evaluation on naturally spoken sequences.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
