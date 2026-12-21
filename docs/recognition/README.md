@@ -12,6 +12,7 @@ This folder documents each recognition system in this project at implementation 
 6. [Saved Feature Extraction Contract](./extraction_contract.md)
 7. [Shared recognition benchmark](./shared_benchmark.md)
 8. [Isolated Spanish digits: temporal CNN, DTW and continuous HMM](./mozilla-cv7-isolated-digits.md)
+9. [Development only: enhancement before segmentation with frozen recognizers](../recognition_67.md)
 
 ## Shared Experimental Protocol
 
