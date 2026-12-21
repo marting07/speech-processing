@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
-8.1 a 8.4 integradas; 8.5 evaluada localmente, pendiente de integración.
+8.1 a 8.5 integradas; 8.6 evaluada localmente, pendiente de integración.
 Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
@@ -396,13 +396,20 @@ informar WER, CER, S/D/I, exactitud de secuencia y falsas alarmas.
   Una voz sin pausa añadida: el gaussiano pasa de 95,74 % a 77,30 % de
   WER (16/65 secuencias exactas). En repeticiones sin pausa, el discreto
   añade una omisión. Paridad 16/16 con 8.3. Sin cambio de predeterminados.
-- [ ] **Integración de 8.5.** Revisar `codex/connected-duration-8-5` y CI;
+- [x] **Integración de 8.5.** [PR #35](https://github.com/marting07/speech-processing/pull/35)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50841027425).
+  El merge `bbdeea5` conserva el árbol de `44fd230`.
+- [x] [8.6. Silencio y fondo acústico](docs/recognition/connected_background_86.md).
+  C gaussiana reduce las alarmas en bloques de fondo de 449 a 22 de 450,
+  pero con 240 ms de ceros en una voz el WER sube de 73,76 a 104,26 %.
+  Ninguna alternativa pasa todos los criterios. Conservar C digital.
+  Paridad 32/32 con 8.5 y 16/16 con 8.3.
+- [ ] **Integración de 8.6.** Revisar `codex/connected-background-8-6` y CI;
   esperar aprobación antes de fusionar.
-- [ ] **8.6. Silencio explícito.** Comparar el modelo de cero digital de
-  8.3 con un modelo acústico de fondo estimado solo en entrenamiento.
-  Mantener en paralelo el control de 8.3 y C de 8.5. Verificar ocupación
-  de pausas, contaminación por voz, falsas alarmas y pérdida de consonantes.
-  No extrapolar de los ceros añadidos a ruido ambiental.
+- [ ] **8.6.1 propuesta, acotada.** Contrastar una emisión mixta de cero y
+  fondo frente a ambos extremos sin alterar la red ni C. Repetir los mismos
+  controles de pausas, fondo y bordes. No elegir componentes con referencias
+  de validación ni extrapolar estos bloques a ruido ambiental general.
 - [ ] **8.7. Gramáticas de dígitos.** Comparar bucle libre y restricciones
   declaradas antes de decodificar, incluyendo repeticiones y longitudes
   variables. No entregar longitud verdadera ni texto al buscador. Conservar
