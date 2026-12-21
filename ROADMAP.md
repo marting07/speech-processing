@@ -2,7 +2,8 @@
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
 8.1 a 8.7, evaluador 8.8 e inventario de corpus integrados.
-8.8.1 y auditoría de cabeceras integradas; 8.8.2 en validación local.
+8.8.1, auditoría de cabeceras y 8.8.2 integradas.
+8.8.3: revisión documental local; elegibilidad individual pendiente.
 Sin medición de voz natural ni pautada.
 Escucha humana pendiente.**
 
@@ -468,8 +469,14 @@ de ajustar. No reutilizar las reservas consumidas de palabras aisladas.
   Cabeceras: 510 pares G04 y 510 G10 de sesión 01. Bloquear los 60 pares
   de contenedores con versiones alternativas. Preparación WAV/LAB y
   normalización HTK probadas con señales sintéticas, sin retocar C.
-- [ ] **Integración 8.8.2.** Revisar `codex/biomex-preparation-8-8-2`, CI y
-  aprobación antes de fusionar.
+- [x] **Integración 8.8.2.** [PR #43](https://github.com/marting07/speech-processing/pull/43)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50888200231).
+  El merge `fc8f1f4` conserva el árbol de `c79194e`.
+- [x] [8.8.3. Evidencia pública de elegibilidad](docs/recognition/biomex_eligibility_883.md).
+  No se encontró un vínculo autorizado entre códigos y mayoría de edad
+  al grabar. Mantener bloqueada la preparación de voz real.
+- [ ] **Integración 8.8.3.** Revisar `codex/biomex-eligibility-8-8-3`,
+  CI y aprobación antes de fusionar.
 - [ ] **Elegibilidad.** Confirmar mediante evidencia del custodio los códigos
   de adultos al grabar. Mantener aparte las series con LAB o sesiones
   alternativas hasta aclarar su procedencia.
