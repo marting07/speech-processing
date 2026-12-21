@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I–IV, síntesis hasta 5.7, 6.1 a 6.7 y 7.1 integradas.
-Escucha humana pendiente. 7.1.1 integrada y 7.1.2 pendiente de integración.**
+**Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 hasta 7.1.2 integradas.
+7.2 validada localmente, pendiente de integración. Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -128,9 +128,8 @@ precisión de reconocimiento ni dispositivos físicos.
 
 ### Orden después de la etapa IV
 
-Completar la escucha humana pendiente de síntesis en paralelo. Tras revisar
-los dos diagnósticos de F3, cerrar 7.1.x y evaluar directamente el audio
-transformado antes de avanzar a las fases 8 a 10.
+Completar la escucha humana de síntesis y transformación en paralelo.
+Tras integrar 7.2, avanzar a reconocimiento continuo sin reabrir 7.1.x.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
 
@@ -328,11 +327,42 @@ implementación y dejar las preguntas no críticas en pendientes.
   También pasaron 963 pruebas en una copia temporal con el código de 7.1.1.
   Ninguna variante superó el criterio de +5 puntos en ambos niveles de ruido
   ni mejoró /o/ o /u/. Conservar 4.5. No abrir 7.1.3.
-- [ ] **Integración de 7.1.2.** Comprobar CI con la base de 7.1.1 integrada.
-- [ ] **7.2 propuesta: cierre de transformación.** Comparar 7.1 y PSOLA
-  sobre audio emparejado, midiendo conservación de tono y duración,
-  desplazamiento de envolvente y artefactos. Distinguir las mediciones
-  de la escucha ciega. No abrir más ajustes de F3 con este panel.
+- [x] **Integración de 7.1.2.** [PR #29](https://github.com/marting07/speech-processing/pull/29)
+  tras conciliar el roadmap y repetir [CI](https://github.com/marting07/speech-processing/actions/runs/50707570917).
+  El merge `6ce7496` conserva el árbol de `67d35b4`.
+
+### Cierre de transformación
+
+- [x] [7.2: evaluación emparejada](docs/transformation_closure_72.md).
+  971 pruebas locales, dos ejecuciones idénticas y 2880 comparaciones.
+  12/12 objetivos de F0 y 4/4 de envolvente limpia, sin cambios de longitud
+  frente al control. No generalizar al ruido: con p=0,80, d=1,25 y f=0,90
+  solo 119/240 mejoras de envolvente a 10 dB.
+- [ ] **Integración de 7.2.** Revisar `codex/voice-closure-7-2`, comprobar CI
+  y esperar aprobación antes de fusionar.
+- [ ] [Escucha ciega](docs/transformation_closure_72.md#escucha-ciega-pendiente).
+  40 estímulos preparados sin reproducción. No hay valoraciones humanas.
+
+## Fase 8: reconocimiento continuo
+
+El HMM de emisiones continuas actual reconoce una palabra aislada. En esta
+fase se busca una secuencia de longitud desconocida, sin marcas de corte.
+No cambiar los modos actuales ni sus archivos de modelos.
+
+- [ ] **8.1: decodificador sintético.** Concatenar HMM de palabras con
+  transiciones explícitas de salida y silencio opcional. Implementar
+  Viterbi exacto en logaritmos y reconstruir palabras y límites por trama.
+  Probar repeticiones, silencios, empates y rutas imposibles. Exigir el
+  mismo coste y camino que la enumeración exhaustiva en ejemplos pequeños.
+- [ ] **8.2: evaluación.** Implementar distancia de edición y alinear
+  hipótesis con referencias. Informar sustituciones, omisiones, inserciones,
+  WER y CER agregadas, y falsos positivos en silencio por separado.
+  Comparar con clasificación de segmentos conocidos solo como diagnóstico.
+- [ ] **Antes de evaluar voz real:** acordar corpus autorizado de secuencias,
+  transcripciones, separación global por hablante y fuente, y protocolo
+  de desarrollo y prueba. No reutilizar reservas de palabras aisladas.
+  Posponer modelos fonéticos, N-gramas y búsqueda en haz hasta disponer
+  del control exacto.
 
 ## Continuidad propuesta
 

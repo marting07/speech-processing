@@ -65,6 +65,10 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 - `scripts/audit_transformation_f3.py`: [7.1.1](docs/transformation_f3_711.md)
   uses fixed plans and separated components for synthetic diagnostics only.
   Never route these controls into the desktop transform or 4.5 tracker.
+- `scripts/benchmark_transformation_closure.py`: [7.2](docs/transformation_closure_72.md)
+  compares paired waveforms against one clean spectral reference per design.
+  Keep that reference out of both transforms. Use only `--check` for
+  automated listening checks and keep human ratings private.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction
