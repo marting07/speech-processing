@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7, 6.1 a 6.7 y 7.1 integradas.
-Escucha humana pendiente. 7.1.1 y 7.1.2 evaluadas, pendientes de integración.**
+Escucha humana pendiente. 7.1.1 integrada y 7.1.2 pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -312,9 +312,14 @@ implementación y dejar las preguntas no críticas en pendientes.
 - [x] **Integración de 7.1.** [PR #27](https://github.com/marting07/speech-processing/pull/27)
   tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50704409563).
   El merge `1b83241` conserva el árbol de `8e76885`.
-- [x] **7.1.1: F3 bajo ruido.** [PR #28](https://github.com/marting07/speech-processing/pull/28).
-  A escala 0,90, cambiar solo el plan de síntesis no recuperó ningún fallo
-  por señal en /o/ y /u/. Reproducción de las tres tablas de `b5a7c95`.
+- [x] [7.1.1: F3 bajo ruido](docs/transformation_f3_711.md). Dos ejecuciones
+  idénticas, 54 agregados de F3 reproducidos y 957 pruebas locales. A escala
+  0,90, F3 bajó en 82/240 y 30/240 señales a 20 y 10 dB, pero solo 76 y 18
+  quedaron a ±100 Hz. En /o/ y /u/ cambiar solo el plan de síntesis no
+  recuperó ningún fallo por señal. PSOLA, 4.5 y 7.1 sin cambios.
+- [x] **Integración de 7.1.1.** [PR #28](https://github.com/marting07/speech-processing/pull/28)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50705683551).
+  El merge `c8ddde6` conserva el árbol de `b5a7c95`.
 
 ### Decisión sobre 7.1.x
 
@@ -323,8 +328,7 @@ implementación y dejar las preguntas no críticas en pendientes.
   También pasaron 963 pruebas en una copia temporal con el código de 7.1.1.
   Ninguna variante superó el criterio de +5 puntos en ambos niveles de ruido
   ni mejoró /o/ o /u/. Conservar 4.5. No abrir 7.1.3.
-- [ ] **Integración de 7.1.1 y 7.1.2.** Revisar ambos PR, conciliar la
-  documentación y comprobar CI antes de solicitar aprobación de fusión.
+- [ ] **Integración de 7.1.2.** Comprobar CI con la base de 7.1.1 integrada.
 - [ ] **7.2 propuesta: cierre de transformación.** Comparar 7.1 y PSOLA
   sobre audio emparejado, midiendo conservación de tono y duración,
   desplazamiento de envolvente y artefactos. Distinguir las mediciones

@@ -62,6 +62,9 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
   the scale inside grains, not the frozen 5.7 epoch calendar. Require
   PSOLA parity at formant scale 1. Keep known F0 and formant targets out
   of the transform and `app/transformation_dialog.py`.
+- `scripts/audit_transformation_f3.py`: [7.1.1](docs/transformation_f3_711.md)
+  uses fixed plans and separated components for synthetic diagnostics only.
+  Never route these controls into the desktop transform or 4.5 tracker.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction
