@@ -13,8 +13,9 @@ This folder documents each recognition system in this project at implementation 
 7. [Shared recognition benchmark](./shared_benchmark.md)
 8. [Isolated Spanish digits: temporal CNN, DTW and continuous HMM](./mozilla-cv7-isolated-digits.md)
 9. [Development only: enhancement before segmentation with frozen recognizers](../recognition_67.md)
+10. [Connected words: exact Viterbi, synthetic path and boundary checks](./connected_hmm_81.md)
 
-## Shared Experimental Protocol
+## Shared Experimental Protocol for Isolated Words
 
 1. Fix sampling and frame setup (default in project):
    - `fs=8000 Hz`, `frame=30 ms`, `hop=10 ms`, `window=Hamming`, `pre-emphasis=0.97`.

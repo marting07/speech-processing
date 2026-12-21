@@ -1,0 +1,7 @@
+panel,kind,silence,cases,paths,impossible,passed
+parity,discrete,0,126,4680,2,126
+parity,discrete,1,126,14918,0,126
+parity,continuous,0,126,4680,2,126
+parity,continuous,1,126,14918,0,126
+recovery,discrete,1,169,,0,169
+recovery,continuous,1,169,,0,169

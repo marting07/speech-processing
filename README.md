@@ -124,6 +124,15 @@ frozen DTW, continuous HMM and temporal CNN on Spanish development
 digits. The CLI requires authorized local inputs; the synthetic tests
 and aggregate checks do not. No desktop filter is enabled by default.
 
+## Connected Words
+
+[8.1: connected HMMs and exact Viterbi](docs/recognition/connected_hmm_81.md)
+decodes discrete symbols or Gaussian feature vectors without word cuts.
+The guide includes a synthetic example with repeated words and silence.
+Run `python3 -B -m scripts.benchmark_connected_hmm "$(mktemp -d)/audit"`
+to check paths and boundaries. This is not a new desktop mode or a
+recognition score on recorded speech.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)

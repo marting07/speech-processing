@@ -73,6 +73,10 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction
   contracts. `data/`: audio, dictionaries, record schema and MSWC.
+- `recognition/connected_hmm.py`: [8.1](docs/recognition/connected_hmm_81.md)
+  decodes unsegmented observations. Keep explicit word restarts and final
+  exits separate from isolated Forward scoring. Preserve the synthetic
+  exhaustive path check; never feed expected boundaries into decoding.
 - `data/session.py`: read-only native and 8 kHz working audio. Replace
   boundaries as a unit on the working grid; never edit samples or segment
   lists in place. Use [explicit snapshots](docs/desktop.md#shared-audio-session)
