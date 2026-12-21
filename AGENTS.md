@@ -54,6 +54,10 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
   complex speech from mixture and noise-only calibration. Replay the
   mixture's innovation weights recursively for scoring, never as a mask.
   Keep `app/kalman_enhancement_dialog.py` separate from energy tracking.
+- `scripts/benchmark_recognition_67.py`: [6.7](docs/recognition_67.md)
+  uses only the pinned development prefix and explicit energy-v1 models.
+  Keep the single-channel and synchronous baselines separate. No training,
+  test rows or per-clip output. CI uses synthetic inputs and aggregate tables.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction

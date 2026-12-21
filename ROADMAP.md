@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I–IV, síntesis hasta 5.7 y 6.1 a 6.5 integradas. Escucha
-humana pendiente. 6.6 evaluada localmente, pendiente de integración.**
+**Consolidación I–IV, síntesis hasta 5.7 y 6.1 a 6.6 integradas. Escucha
+humana pendiente. 6.7 evaluada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -129,8 +129,8 @@ precisión de reconocimiento ni dispositivos físicos.
 ### Orden después de la etapa IV
 
 Completar la escucha humana pendiente de síntesis en paralelo. Tras integrar
-6.6, preparar el cierre de fase 6 con modelos de reconocimiento fijos.
-Después continuar con el resto de las fases 6 a 10.
+6.7, avanzar a la fase 7 con controles de transformación independientes
+para tono, duración y formantes. Después continuar con las fases 8 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
 
@@ -287,12 +287,23 @@ implementación y dejar las preguntas no críticas en pendientes.
   idénticas, controles reproducidos de 6.1 y 6.2, 927 pruebas locales.
   Mejoró la SNR en 1.440/1.440 mezclas sintéticas frente a no filtrar,
   pero solo en 12 frente a Wiener. No se cambia el reconocedor.
-- [ ] **Integración de 6.6.** Revisar `codex/kalman-enhancement-6-6`,
+- [x] Integración de 6.6: [PR #25](https://github.com/marting07/speech-processing/pull/25),
+  [CI](https://github.com/marting07/speech-processing/actions/runs/50698310959).
+  El merge `f348f37` conserva el árbol de `aa635ee`.
+- [x] [6.7: cierre de mejoramiento de voz](docs/recognition_67.md).
+  DTW, HMM continuo y CNN temporal congelados; desarrollo CV7 en español,
+  300 clips y 224 hablantes. Con ruido añadido, la CNN pasó de 64,44 %
+  a 78,11 % con magnitud en un canal y de 59,11 % a 84,89 % con RLS
+  en dos canales sincronizados. 938 pruebas locales. No se activa ningún
+  filtro automáticamente ni se usan reservas de prueba.
+- [ ] **Integración de 6.7.** Revisar `codex/recognition-enhancement-6-7`,
   comprobar CI y esperar aprobación antes de fusionar.
-- [ ] **6.7: cierre de mejoramiento de voz.** Inventariar modelos fijos
-  y datos de desarrollo autorizados. Fijar un protocolo de reconocimiento
-  pareado frente a no filtrar, por nivel de ruido y palabra, sin reentrenar
-  ni reutilizar reservas. Separar métodos de uno y dos canales.
+- [ ] **Pendiente de investigación, no bloqueante.** Separar recorte y
+  características en el aumento de «tres» reconocido como «seis» con
+  Kalman y HMM continuo, sin ajustar modelos sobre estos resultados.
+- [ ] **7.1: controles de transformación.** Fijar el panel sintético
+  y medir por separado tono, duración y conservación de formantes,
+  manteniendo PSOLA de 5.7 como referencia.
 
 ## Continuidad propuesta
 

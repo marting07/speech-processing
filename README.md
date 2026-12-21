@@ -103,6 +103,12 @@ Wiener and both subtraction rules on one channel. Use a synthetic vowel
 or a session whose first 400 ms contain noise alone. This is separate
 from live energy tracking and never changes recognition input.
 
+The [6.7 recognition benchmark](docs/recognition_67.md) measures what
+happens when each filter runs **before** segmentation. It compares
+frozen DTW, continuous HMM and temporal CNN on Spanish development
+digits. The CLI requires authorized local inputs; the synthetic tests
+and aggregate checks do not. No desktop filter is enabled by default.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
