@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
-**Consolidación I–IV, síntesis hasta 5.7 y 6.1 a 6.6 integradas. Escucha
-humana pendiente. 6.7 evaluada localmente, pendiente de integración.**
+**Consolidación I–IV, síntesis hasta 5.7 y 6.1 a 6.7 integradas. Escucha
+humana pendiente. 7.1 evaluada localmente, pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -129,8 +129,8 @@ precisión de reconocimiento ni dispositivos físicos.
 ### Orden después de la etapa IV
 
 Completar la escucha humana pendiente de síntesis en paralelo. Tras integrar
-6.7, avanzar a la fase 7 con controles de transformación independientes
-para tono, duración y formantes. Después continuar con las fases 8 a 10.
+7.1, investigar la F3 estimada al bajar la escala con ruido. Después
+continuar con el resto de la fase 7 y las fases 8 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
 
@@ -296,14 +296,25 @@ implementación y dejar las preguntas no críticas en pendientes.
   a 78,11 % con magnitud en un canal y de 59,11 % a 84,89 % con RLS
   en dos canales sincronizados. 938 pruebas locales. No se activa ningún
   filtro automáticamente ni se usan reservas de prueba.
-- [ ] **Integración de 6.7.** Revisar `codex/recognition-enhancement-6-7`,
-  comprobar CI y esperar aprobación antes de fusionar.
+- [x] Integración de 6.7: [PR #26](https://github.com/marting07/speech-processing/pull/26),
+  [CI](https://github.com/marting07/speech-processing/actions/runs/50700299306).
+  El merge `af2b002` conserva el árbol de `7cb7850`.
 - [ ] **Pendiente de investigación, no bloqueante.** Separar recorte y
   características en el aumento de «tres» reconocido como «seis» con
   Kalman y HMM continuo, sin ajustar modelos sobre estos resultados.
-- [ ] **7.1: controles de transformación.** Fijar el panel sintético
-  y medir por separado tono, duración y conservación de formantes,
-  manteniendo PSOLA de 5.7 como referencia.
+
+## Fase 7: transformación de voz
+
+- [x] [7.1: tono, duración y escala de formantes](docs/transformation_71.md).
+  Dos ejecuciones idénticas, 720 señales sintéticas, 11 rutas y 949
+  pruebas locales. Longitud exacta en 7.920 salidas, 33/33 objetivos de
+  F0 y 12/12 de formantes en limpio. Se reprodujo PSOLA 5.7 sin cambios.
+- [ ] **Integración de 7.1.** Revisar `codex/voice-transformation-7-1`,
+  comprobar CI y esperar aprobación antes de fusionar.
+- [ ] **7.1.1: F3 bajo ruido.** Con tono y duración originales y escala
+  0,90, F3 bajó en 240/240 señales limpias, 82/240 a 20 dB y 30/240 a
+  10 dB. Contrastar energía espectral, polos y asignación en /o/ y /u/,
+  manteniendo 4.5, PSOLA y 7.1 congelados.
 
 ## Continuidad propuesta
 

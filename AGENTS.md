@@ -58,6 +58,10 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
   uses only the pinned development prefix and explicit energy-v1 models.
   Keep the single-channel and synchronous baselines separate. No training,
   test rows or per-clip output. CI uses synthetic inputs and aggregate tables.
+- `signal_lab/voice_transform.py`: [7.1](docs/transformation_71.md) changes
+  the scale inside grains, not the frozen 5.7 epoch calendar. Require
+  PSOLA parity at formant scale 1. Keep known F0 and formant targets out
+  of the transform and `app/transformation_dialog.py`.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction

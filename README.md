@@ -73,6 +73,11 @@ and listen to the same interval without changing recognition settings.
 independently on a copy. Compare [pitch marks and waveforms](docs/psola_57.md)
 on five synthetic vowels or your own selection.
 
+**Synthesis → Voice transformation...** adds a joint formant scale to
+pitch and duration. Compare the [7.1 result](docs/transformation_71.md)
+with PSOLA at the same pitch and duration. Lowering formants under noise
+did not reliably lower the measured F3.
+
 For the [blind synthesis exercise](docs/listening_phase5.md), run
 `python3 -B -m scripts.listen_synthesis --check` to prepare 30 synthetic
 items without playing audio or saving responses.
