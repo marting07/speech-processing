@@ -1,7 +1,8 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
-8.1 validada en datos sintéticos, pendiente de integración. Escucha humana pendiente.**
+8.1 integrada y 8.2 validada localmente, pendiente de integración.
+Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -355,12 +356,19 @@ No cambiar los modos actuales ni sus archivos de modelos.
   504/504 casos de paridad frente a enumeración exhaustiva, 338/338
   secuencias separables con palabras e intervalos exactos. Sin voz real,
   cambios de interfaz ni estimación de WER.
-- [ ] **Integración de 8.1.** Revisar `codex/connected-hmm-8-1`, comprobar
-  CI y esperar aprobación antes de fusionar.
-- [ ] **8.2: evaluación.** Implementar distancia de edición y alinear
-  hipótesis con referencias. Informar sustituciones, omisiones, inserciones,
-  WER y CER agregadas, y falsos positivos en silencio por separado.
-  Comparar con clasificación de segmentos conocidos solo como diagnóstico.
+- [x] **Integración de 8.1.** [PR #31](https://github.com/marting07/speech-processing/pull/31)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50724867837).
+  El merge `af8c833` conserva el árbol de `02d4693`.
+- [x] [8.2: evaluación de secuencias](docs/recognition/connected_metrics_82.md).
+  961/961 alineamientos idénticos a enumeración exhaustiva. WER y CER
+  cero en los controles separables. Con emisiones sintéticas solapadas
+  predominan las omisiones. Se informan tiempos, silencios y el control
+  de cortes conocidos por separado. 8.1 sin cambios.
+- [ ] **Integración de 8.2.** Revisar `codex/connected-evaluation-8-2`,
+  comprobar CI y esperar aprobación antes de fusionar.
+- [ ] **8.3 propuesta: secuencias de dígitos.** Ampliar el control sintético
+  a diez etiquetas, variando repeticiones y pausas. Evaluar el número de
+  palabras omitidas y la detección de silencio antes de pasar a voz real.
 - [ ] **Antes de evaluar voz real:** acordar corpus autorizado de secuencias,
   transcripciones, separación global por hablante y fuente, y protocolo
   de desarrollo y prueba. No reutilizar reservas de palabras aisladas.

@@ -77,6 +77,9 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
   decodes unsegmented observations. Keep explicit word restarts and final
   exits separate from isolated Forward scoring. Preserve the synthetic
   exhaustive path check; never feed expected boundaries into decoding.
+- `recognition/sequence_metrics.py`: [8.2](docs/recognition/connected_metrics_82.md)
+  aligns each recording before pooling counts. Report pure silence separately.
+  Known cuts belong only to the isolated diagnostic, never the decoder.
 - `data/session.py`: read-only native and 8 kHz working audio. Replace
   boundaries as a unit on the working grid; never edit samples or segment
   lists in place. Use [explicit snapshots](docs/desktop.md#shared-audio-session)
