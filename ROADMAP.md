@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
-8.1 a 8.3 integradas; 8.4 evaluada localmente, pendiente de integración.
+8.1 a 8.4 integradas; 8.5 evaluada localmente, pendiente de integración.
 Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
@@ -388,15 +388,20 @@ informar WER, CER, S/D/I, exactitud de secuencia y falsas alarmas.
   Al reiniciar Viterbi en cada toma de una voz sin pausa añadida, 74/141
   tomas producen varias palabras en el gaussiano y 123/141 en el discreto.
   Las uniones no bastan para explicar el exceso. Paridad 16/16 con 8.3.
-- [ ] **Integración de 8.4.** Revisar `codex/connected-insertions-8-4` y CI;
+- [x] **Integración de 8.4.** [PR #34](https://github.com/marting07/speech-processing/pull/34)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50736812543).
+  El merge `1980991` conserva el árbol de `3986b52`.
+- [x] [8.5. Penalización de inserciones y duración](docs/recognition/connected_duration_85.md).
+  C combina ambos costes y obtiene el menor WER en las 12 comparaciones.
+  Una voz sin pausa añadida: el gaussiano pasa de 95,74 % a 77,30 % de
+  WER (16/65 secuencias exactas). En repeticiones sin pausa, el discreto
+  añade una omisión. Paridad 16/16 con 8.3. Sin cambio de predeterminados.
+- [ ] **Integración de 8.5.** Revisar `codex/connected-duration-8-5` y CI;
   esperar aprobación antes de fusionar.
-- [ ] **8.5. Penalización de inserciones y duración.** Comparar coste por
-  apertura de palabra, duración estimada solo con entrenamiento y combinación
-  frente a 8.3. Conservar el control sin penalización. Examinar si bajar
-  inserciones aumenta omisiones, sobre todo en palabras repetidas.
 - [ ] **8.6. Silencio explícito.** Comparar el modelo de cero digital de
   8.3 con un modelo acústico de fondo estimado solo en entrenamiento.
-  Verificar contaminación por voz, falsas alarmas y pérdida de consonantes.
+  Mantener en paralelo el control de 8.3 y C de 8.5. Verificar ocupación
+  de pausas, contaminación por voz, falsas alarmas y pérdida de consonantes.
   No extrapolar de los ceros añadidos a ruido ambiental.
 - [ ] **8.7. Gramáticas de dígitos.** Comparar bucle libre y restricciones
   declaradas antes de decodificar, incluyendo repeticiones y longitudes

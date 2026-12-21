@@ -148,6 +148,10 @@ compares the same Viterbi loop on joined observations and on each take.
 The [continuous recognition plan](ROADMAP.md#fase-8-reconocimiento-continuo)
 separates CV7 development from future evaluation on naturally spoken sequences.
 
+[8.5: word opening and duration costs](docs/recognition/connected_duration_85.md)
+compares three exact segment searches against the unchanged word loop.
+The experiment reports both extra and missing words, including repeated digits.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
