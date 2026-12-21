@@ -20,6 +20,7 @@ This folder documents each recognition system in this project at implementation 
 14. [Word opening and duration: exact search, ablations and omission checks](./connected_duration_85.md)
 15. [Acoustic silence: training margins, background alarms and word edges](./connected_background_86.md)
 16. [Mixed silence: frame-wise probability and density mixtures](./connected_mixture_861.md)
+17. [Digit grammars: exact finite-state search and format coverage](./connected_grammar_87.md)
 
 ## Shared Experimental Protocol for Isolated Words
 

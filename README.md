@@ -160,6 +160,10 @@ recordings. The original word loop and 8.5 C remain frozen.
 one equal-weight mixture of the two silence emissions, with no additional
 states, reference-dependent switching or changes to the desktop.
 
+[8.7: finite-state digit grammars](docs/recognition/connected_grammar_87.md)
+compares the free word loop with three length constraints during exact
+decoding. The search never receives the target length or word boundaries.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)

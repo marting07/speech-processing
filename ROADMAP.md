@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
-8.1 a 8.6 integradas; 8.6.1 evaluada localmente, pendiente de integración.
+8.1 a 8.6.1 integradas; 8.7 evaluada localmente, pendiente de integración.
 Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
@@ -412,12 +412,18 @@ informar WER, CER, S/D/I, exactitud de secuencia y falsas alarmas.
   WER en una voz con 240 ms añadidos. Solo el control discreto supera
   todos los criterios; C excede el límite de silencio en bordes. Cerrar
   sin reajustes y conservar C digital como referencia para 8.7.
-- [ ] **Integración de 8.6.1.** Revisar `codex/connected-mixture-8-6-1` y CI;
+- [x] **Integración de 8.6.1.** [PR #37](https://github.com/marting07/speech-processing/pull/37)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50845438686).
+  El merge `8254d39` conserva el árbol de `26edc21`.
+- [x] [8.7. Gramáticas de dígitos](docs/recognition/connected_grammar_87.md).
+  C gaussiana, una voz sin pausa añadida: 77,30 % de WER libre y 64,54 %
+  con 2–4 dígitos, ambas con 16/65 exactas. Conservar C digital libre.
+  [Congelar](docs/recognition/connected_grammar_freeze_87.sha256) para
+  formatos declarados: 1–6 en ambos HMM y 2–4 solo en el gaussiano.
+  El corto discreto falla en 450/450 bloques de fondo. Pares excluye
+  nueve referencias. Dos corridas idénticas, sin reservas de prueba.
+- [ ] **Integración de 8.7.** Revisar `codex/connected-grammar-8-7` y CI;
   esperar aprobación antes de fusionar.
-- [ ] **8.7. Gramáticas de dígitos.** Comparar bucle libre y restricciones
-  declaradas antes de decodificar, incluyendo repeticiones y longitudes
-  variables. No entregar longitud verdadera ni texto al buscador. Conservar
-  Viterbi exacto como referencia y congelar candidatos para voz natural.
 
 ### 8.8 a 8.10: secuencias naturales y ampliación
 
