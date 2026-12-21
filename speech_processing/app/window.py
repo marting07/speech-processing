@@ -147,6 +147,7 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         synthesis.addAction("Cepstral synthesis...").triggered.connect(self.show_cepstral)
         synthesis.addAction("Griffin-Lim phase recovery...").triggered.connect(self.show_griffin_lim)
         synthesis.addAction("PSOLA pitch and duration...").triggered.connect(self.show_psola)
+        synthesis.addAction("Voice transformation...").triggered.connect(self.show_transformation)
         enhancement = self.menuBar().addMenu("Enhancement")
         enhancement.addAction("Spectral subtraction...").triggered.connect(self.show_subtraction)
         enhancement.addAction("Wiener comparison...").triggered.connect(self.show_wiener)
@@ -208,6 +209,13 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         if self.rt_running:
             self.stop_realtime_kalman()
         SubtractionDialog(self.session, self).open()
+
+    def show_transformation(self):
+        from .transformation_dialog import TransformationDialog
+
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        TransformationDialog(self.session, self).open()
 
     def show_psola(self):
         from .psola_dialog import PsolaDialog

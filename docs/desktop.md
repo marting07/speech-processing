@@ -132,6 +132,27 @@ milliseconds from the selection start and a shared amplitude scale.
 For the separate offline comparison across synthesis methods, see
 [blind listening](listening_phase5.md). It is not run by the desktop.
 
+## Voice transformation
+
+Open **Synthesis → Voice transformation...**. Start with a synthetic
+vowel. For a recording or segment, the preview takes up to two seconds
+of the 8 kHz snapshot (minimum 40 ms). It stops live capture and never
+replaces the original, edits segments or feeds the recognizer.
+
+1. Keep **Pitch** and **Duration** at 1.00. Set **Formants** to 1.10.
+   This shortens the waveform inside voiced grains to move the spectral
+   envelope upward. It does not set each formant individually.
+2. Compare **Play PSOLA** with **Play result**. Both use the same pitch
+   and duration. The lower plot compares their mean spectra on one dB
+   scale. Peaks are not tracked F1, F2 or F3 values. The two waveforms
+   compare original and result on shared time and amplitude scales.
+3. Try **Pitch** 0.80, **Duration** 1.25 and **Formants** 0.90. In noise,
+   estimated F3 may not move down as requested. Without voiced marks,
+   only duration changes. **Reset to 1.00** restores all three controls.
+
+Playback uses a shared gain and stops when changing a setting, switching
+sources or closing the preview. See [validation and limits](transformation_71.md).
+
 ## Spectral subtraction
 
 Open **Enhancement → Spectral subtraction...**. This stops live tracking
