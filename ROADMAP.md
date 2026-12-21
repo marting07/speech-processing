@@ -495,17 +495,21 @@ de ajustar. No reutilizar las reservas consumidas de palabras aisladas.
 
 [Diseño, privacidad e intercambio con HTK-Digits](docs/recognition/corpus_studio.md).
 Línea personal paralela a 8.8. No sustituye una cohorte independiente ni
-habilita el uso de reservas. C sigue congelada. Estado de 8.C1 y 8.C2:
-implementación local en rama, pendiente de integración en `main`.
+habilita el uso de reservas. C sigue congelada. 8.C1 y 8.C2 integradas
+en [PR #46](https://github.com/marting07/speech-processing/pull/46).
+8.C3 y 8.C4 en rama, validadas con señales y dispositivos simulados,
+pendientes de integración en `main` y prueba física voluntaria.
 
 - [x] **8.C1.** Registro local voluntario de adultos, retirada, asignaciones
   inmutables y sesiones planificadas sin nombres ni audio.
 - [x] **8.C2.** Diseñador reproducible, piloto de 50 y plan de 500 en cinco
   sesiones. Verificar balance, repeticiones, integridad y reapertura.
-- [ ] **8.C3.** Grabación guiada con autorización específica, piloto primero.
-  Mostrar la secuencia completa, conservar original y permitir reanudar.
-- [ ] **8.C4.** Calidad acústica: nivel, saturación, ruido, bordes, actividad
-  y calibración ambiental. Conservar controles sin voz por separado.
+- [x] **8.C3.** Grabación guiada con autorización específica, escucha,
+  descarte y reanudación. Original WAV PCM16 mono a 16 kHz, sin recorte.
+- [x] **8.C4.** Fondo separado de 3 s, histéresis y advertencias por nivel,
+  saturación, contraste, bordes y actividad. Sin segmentar ni reconocer.
+- [ ] **Piloto físico.** Comprobar permisos, nivel, escucha y reanudación
+  con unas pocas tomas autorizadas antes de completar las 50 del piloto.
 - [ ] **8.C5.** Revisar lo oído, incluidas pausas, velocidad y errores de
   lectura. No copiar consignas ni hipótesis como transcripción.
 - [ ] **8.C6.** Explorador: cobertura real por hablante, sesión, dígito,

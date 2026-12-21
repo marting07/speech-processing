@@ -85,8 +85,10 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
   repetition pairs separately and publish aggregate counts only.
 - [Speech Corpus Studio](docs/recognition/corpus_studio.md): keep
   `data/corpus_plan.py` deterministic and `data/corpus_store.py` private.
-  The lazy Corpus dialog plans sessions only. Never equate prompts with
-  transcripts, assign a split on preview or route personal data into 8.8.
+  Never equate prompts with transcripts, assign a split on preview or route
+  personal data into 8.8. Require fresh opt-in before device access. Keep
+  raw PCM and room controls separate; `dsp/corpus_quality.py` must never
+  trim a take. Mock the device and use temporary registries in tests.
 - `data/session.py`: read-only native and 8 kHz working audio. Replace
   boundaries as a unit on the working grid; never edit samples or segment
   lists in place. Use [explicit snapshots](docs/desktop.md#shared-audio-session)

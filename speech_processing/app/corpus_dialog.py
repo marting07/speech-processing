@@ -13,7 +13,7 @@ class CorpusDialog(q.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        self.setWindowTitle("Speech Corpus Studio | 8.C1 + 8.C2")
+        self.setWindowTitle("Speech Corpus Studio | Spanish digits")
         self.store = CorpusStore()
         self.plan = None
         self.setStyleSheet("""
@@ -25,7 +25,7 @@ class CorpusDialog(q.QDialog):
         layout = q.QVBoxLayout(self)
         layout.addWidget(q.QLabel("Spanish digits  /  Session planner", objectName="title"))
         note = q.QLabel("Private on this device. Prompts are instructions, not transcripts. "
-                        "Planning only: no microphone, training or evaluation.")
+                        "Guided recording requires separate consent. No training or evaluation.")
         note.setWordWrap(True)
         layout.addWidget(note)
 
@@ -68,6 +68,8 @@ class CorpusDialog(q.QDialog):
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         close = q.QDialogButtonBox(q.QDialogButtonBox.StandardButton.Close)
+        self.capture = close.addButton("Guided recording...", q.QDialogButtonBox.ButtonRole.ActionRole)
+        self.capture.clicked.connect(self._capture)
         close.rejected.connect(self.reject)
         layout.addWidget(close)
 
@@ -128,6 +130,7 @@ class CorpusDialog(q.QDialog):
         saved = self.saved.currentData()
         person = self.speaker.currentData()
         self.assign.setEnabled(bool(self.readable and person and not person.withdrawn and not saved))
+        self.capture.setEnabled(bool(self.readable and person and not person.withdrawn and saved))
         self.preset.setEnabled(not saved)
         self.seed.setEnabled(not saved)
         if saved:
@@ -164,6 +167,22 @@ class CorpusDialog(q.QDialog):
         self.table.clearSelection()
         self.table.scrollToTop()
 
+    def _capture(self):
+        from ..data.corpus_capture import CaptureSession
+        from .capture_dialog import CaptureDialog
+
+        try:
+            session = CaptureSession(self.store, self.saved.currentData(), self.day.currentIndex() + 1)
+            if session.prompt is None:
+                self.status.setText("All prompts saved for this session.")
+                return
+            dialog = CaptureDialog(session, self)
+            dialog.exec()
+            dialog.deleteLater()
+            self.status.setText(f"Session {session.day}: {session.ordinal - 1}/{len(session.rows)} saved.")
+        except (OSError, sqlite3.Error, ValueError) as exc:
+            self._error(exc)
+
     def _confirm(self, message):
         return q.QMessageBox.question(self, "Speech Corpus Studio", message,
                                       defaultButton=q.QMessageBox.StandardButton.No
@@ -184,7 +203,8 @@ class CorpusDialog(q.QDialog):
     def _withdraw(self):
         speaker = self.speaker.currentData().id
         if not self._confirm(f"Withdraw {speaker[:12]} permanently? "
-                             "Existing plans remain for audit. New plans will be blocked."):
+                             "Existing plans and recordings remain private. "
+                             "New plans and captures will be blocked."):
             return
         try:
             self.store.withdraw(speaker)
