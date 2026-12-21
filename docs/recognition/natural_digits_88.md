@@ -1,6 +1,7 @@
 # 8.8 | Dígitos en español pronunciados de corrido
 
 [Protocolo previo](natural_digits_protocol_88.md) ·
+[Corpus y permisos](natural_digit_corpora_88.md) ·
 [Reconocimiento y métricas](../../experiments/natural_digits_88.py) ·
 [Evaluador](../../scripts/benchmark_natural_digits.py) ·
 [Pruebas](../../tests/test_natural_digits.py)
