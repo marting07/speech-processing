@@ -82,6 +82,10 @@ sustituir una dependencia nueva, hacerlo donde se usa.
   desarrollo por toma. La transcripción no define segmentos ni determina
   la gramática. La reserva natural solo aporta metadatos de exclusión.
   No abrir sus archivos ni exportar predicciones individuales.
+- [8.8.1](recognition/biomex_881.md) mantiene el habla pautada de BIOMEX
+  fuera de 8.8. Solo el adaptador experimental convierte de 16 a 8 kHz y
+  admite el eje temporal largo. El decodificador libre no recibe el grupo
+  G04/G10 ni marcas LAB. La aplicación no importa el corpus.
 - La selección de características manual mantiene MFCC v1 por defecto; al
   guardar se pide v2 explícitamente. Los modelos guardados conservan sus
   perfiles. No confundir la selección manual con una consulta a un modelo.

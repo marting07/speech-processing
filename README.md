@@ -168,6 +168,10 @@ decoding. The search never receives the target length or word boundaries.
 checks a private split ledger and evaluates complete development WAVs with
 frozen models. Natural accuracy is pending an authorized cohort.
 
+[8.8.1: BIOMEX-DB](docs/recognition/biomex_881.md) evaluates paced digit
+strings separately. The technical checks use synthetic inputs, not natural
+speech or a held-out test set.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
