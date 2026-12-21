@@ -499,8 +499,8 @@ habilita el uso de reservas. C sigue congelada. 8.C1 y 8.C2 integradas
 en [PR #46](https://github.com/marting07/speech-processing/pull/46).
 8.C3 y 8.C4 integradas en [PR #47](https://github.com/marting07/speech-processing/pull/47).
 8.C5 y 8.C6 integradas en [PR #48](https://github.com/marting07/speech-processing/pull/48).
-8.C7 en rama, con validación sintética local, pendiente de integración en
-`main`. Falta el piloto físico voluntario. No se sellaron datos reales.
+8.C7 integrada en [PR #49](https://github.com/marting07/speech-processing/pull/49).
+Falta el piloto físico voluntario. No se sellaron datos reales.
 
 - [x] **8.C1.** Registro local voluntario de adultos, retirada, asignaciones
   inmutables y sesiones planificadas sin nombres ni audio.
@@ -528,12 +528,45 @@ en [PR #46](https://github.com/marting07/speech-processing/pull/46).
   controles de origen, sellado privado explícito y verificación posterior.
 - [ ] **8.C7. Datos.** Confirmar personas, permisos, cronología, duplicados
   y alcance definitivo antes de sellar. No convertir el piloto en prueba.
-- [ ] **8.C8.** Adaptadores independientes y manifiesto privado común.
-  Contrastar perfiles, escalas de tiempo y métricas con HTK-Digits.
+- [ ] [8.C8-v1. Interoperabilidad con HTK-Digits](#8c8-v1-interoperabilidad-con-htk-digits).
+  Contrato documentado en rama. Validar los adaptadores antes del piloto de desarrollo.
 - [ ] **8.C9.** Primer benchmark personal: referencia congelada, sesiones
   posteriores inéditas, S/D/I, WER, secuencias exactas e inserciones sin voz.
 - [ ] **8.C10.** Adaptación MAP y MLLR desde cero. Comparar presupuestos
   de 5/10/20/50/100 tomas sin recalibrar con la prueba.
+
+### 8.C8-v1. Interoperabilidad con HTK-Digits
+
+**Hito A documental en revisión, pendiente de integración en `main`.**
+El [contrato canónico v1](docs/recognition/corpus_exchange_v1.md) define
+los campos, la separación de roles y las métricas comunes. Los repositorios
+seguirán siendo independientes, sin duplicar captura, dependencias ni
+almacenamiento. Speech Processing será el único productor del corpus, las
+anotaciones, las particiones selladas y la especificación canónica con
+ejemplos sintéticos. HTK-Digits consumirá el corpus mediante su propio
+adaptador y mantendrá el diagnóstico, el VAD y el Viterbi incremental.
+En ese proyecto se compararán el original y 1B y se preparará 1C («cero»).
+
+- [x] **A. Definir el contrato.** Tras integrar el [PR #49](https://github.com/marting07/speech-processing/pull/49),
+  se documentó el esquema v1: manifiesto JSONL privado y
+  versionado, identificadores estables, ruta relativa al WAV original mono
+  PCM16 de 16 kHz, integridad, procedencia y roles sellados `train/dev/test`.
+  Separar las referencias de la entrada del decodificador: no pasarle el
+  texto, la longitud esperada de la secuencia ni los cortes de referencia.
+  El piloto de desarrollo usa solo `dev`, sin sello ficticio de 8.C7.
+  Antes de B, fijar en ambos proyectos la misma revisión aprobada del contrato.
+- [ ] **B. Validar ambos adaptadores.** Cada proyecto implementará su
+  adaptador sobre el mismo conjunto sintético: dígitos aislados y conectados,
+  ceros iniciales, repeticiones, pausas, silencio y ruido. Para avanzar,
+  ambos deberán leer los mismos audios, roles y referencias, rechazar datos
+  corruptos y fugas entre particiones, y puntuar igual hipótesis prefijadas:
+  sustituciones, omisiones e inserciones (S/D/I), WER, secuencias exactas
+  y falsos dígitos por minuto sin voz. Definir cómo medir la latencia donde
+  corresponda. No exigir predicciones idénticas de los dos motores.
+- [ ] **C. Piloto de desarrollo.** Solo tras superar B, realizar la primera
+  exportación autorizada y ejecutar el piloto con desarrollo, sin consumir
+  la prueba ni modificar los modelos congelados. El benchmark personal
+  de 8.C9 queda fuera de esta etapa.
 
 ## Continuidad propuesta
 
