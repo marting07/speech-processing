@@ -30,7 +30,8 @@ This folder documents each recognition system in this project at implementation 
 **Personal collection (separate protocol):** [Speech Corpus Studio 8.C1 through 8.C6](corpus_studio.md)
 and [reproducible splits and leakage checks 8.C7](corpus_partitions.md).
 See [8.C8-v1: canonical exchange contract with HTK-Digits](corpus_exchange_v1.md)
-for the specification only. The adapters and live pilot are pending.
+for the specification, [B1](corpus_exchange_b1.md) for synthetic conformance and
+[C-pilot5-v1](corpus_pilot5.md) for the opt-in Studio producer. Real capture is pending.
 
 ## Shared Experimental Protocol for Isolated Words
 

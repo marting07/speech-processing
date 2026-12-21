@@ -6,7 +6,7 @@ import json
 from uuid import uuid4
 import wave
 
-from .corpus_plan import PROTOCOL
+from .corpus_plan import PROTOCOL, design
 from ..dsp.corpus_quality import PROFILE, RATE, calibrate, inspect_take
 
 
@@ -37,13 +37,17 @@ def _tables(db):
 class CaptureSession:
     """One authorization and calibration per run; resume at the first missing row."""
 
-    def __init__(self, store, assignment, day):
+    def __init__(self, store, assignment, day, *, pilot5=False):
         if type(day) is not int or not 1 <= day <= len(assignment.plan.sessions):
             raise ValueError("Invalid planned session.")
         self.store = store
         self.assignment = assignment
         self.day = day
         self.rows = assignment.plan.sessions[day - 1]
+        if pilot5:
+            if assignment.plan != design(50, 42) or day != 1:
+                raise ValueError("Pilot 5 requires session 1 of the 50-prompt plan, seed 42.")
+            self.rows = self.rows[:5]
         self.authorized = None
         self.background = self.room = self.run = None
         with store._connect() as db:
@@ -61,9 +65,9 @@ class CaptureSession:
             return 1
         saved = [r[0] for r in db.execute("""SELECT ordinal FROM studio_takes_v1
             WHERE assignment=? AND day=? ORDER BY ordinal""", (a.id, self.day))]
-        if len(saved) > len(self.rows) or saved != list(range(1, len(saved) + 1)):
+        if len(saved) > len(a.plan.sessions[self.day - 1]) or saved != list(range(1, len(saved) + 1)):
             raise ValueError("Inconsistent take history. Check the private registry.")
-        return len(saved) + 1
+        return min(len(saved), len(self.rows)) + 1
 
     @property
     def prompt(self):
