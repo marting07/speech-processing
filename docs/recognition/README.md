@@ -21,6 +21,7 @@ This folder documents each recognition system in this project at implementation 
 15. [Acoustic silence: training margins, background alarms and word edges](./connected_background_86.md)
 16. [Mixed silence: frame-wise probability and density mixtures](./connected_mixture_861.md)
 17. [Digit grammars: exact finite-state search and format coverage](./connected_grammar_87.md)
+18. [Natural digit strings: private split ledger, whole recordings and paired evaluation](./natural_digits_88.md)
 
 ## Shared Experimental Protocol for Isolated Words
 

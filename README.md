@@ -164,6 +164,10 @@ states, reference-dependent switching or changes to the desktop.
 compares the free word loop with three length constraints during exact
 decoding. The search never receives the target length or word boundaries.
 
+[8.8: naturally spoken digit strings](docs/recognition/natural_digits_88.md)
+checks a private split ledger and evaluates complete development WAVs with
+frozen models. Natural accuracy is pending an authorized cohort.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)

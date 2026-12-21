@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
-8.1 a 8.6.1 integradas; 8.7 evaluada localmente, pendiente de integración.
+8.1 a 8.7 integradas; evaluador 8.8 local, sin medición de voz natural.
 Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
@@ -422,8 +422,9 @@ informar WER, CER, S/D/I, exactitud de secuencia y falsas alarmas.
   formatos declarados: 1–6 en ambos HMM y 2–4 solo en el gaussiano.
   El corto discreto falla en 450/450 bloques de fondo. Pares excluye
   nueve referencias. Dos corridas idénticas, sin reservas de prueba.
-- [ ] **Integración de 8.7.** Revisar `codex/connected-grammar-8-7` y CI;
-  esperar aprobación antes de fusionar.
+- [x] **Integración de 8.7.** [PR #38](https://github.com/marting07/speech-processing/pull/38)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50852275838).
+  El merge `5f7af17` conserva el árbol de `d38f61e`.
 
 ### 8.8 a 8.10: secuencias naturales y ampliación
 
@@ -435,10 +436,18 @@ Separar globalmente entrenamiento, desarrollo y prueba por hablante y fuente;
 comprobar duplicados, declarar vocabulario y reservar prueba inédita antes
 de ajustar. No reutilizar las reservas consumidas de palabras aisladas.
 
-- [ ] **8.8. Dígitos continuos naturales.** Medir con modelos congelados,
-  sin cortes, en secuencias con distintas velocidades, pausas y repeticiones.
-  Separar los resultados naturales de los montajes de 8.3. Fijar de antemano
-  si la prueba se reserva para la comparación final; nunca reutilizarla.
+- [x] [8.8. Evaluador de dígitos naturales](docs/recognition/natural_digits_88.md).
+  Reconstrucción verificada de ambos bancos y C, WAV completo sin cortes,
+  particiones privadas y métricas por velocidad, pausa y repetición.
+  Solo validación técnica. Reservar la prueba para el cierre de la fase 8.
+- [ ] **Integración del evaluador.** Revisar `codex/natural-digits-8-8` y CI;
+  esperar aprobación antes de fusionar.
+- [ ] **8.8. Cohorte natural.** Confirmar autorización, procedencia y
+  transcripciones; congelar particiones antes de medir. Separar del CV7
+  de palabras aisladas y de todas las reservas anteriores.
+- [ ] **8.8. Medición.** Ejecutar dos veces sobre desarrollo natural,
+  contrastar agregados y documentar cobertura, fallos, WER, CER y exactas.
+  No sustituir voz de corrido por montajes ni por señales sintéticas.
 - [ ] **8.9. HMM fonéticos y diccionario de pronunciación.** Confirmar
   cobertura de fonemas y variantes; contrastar unidades fonéticas y palabras
   completas con el mismo vocabulario y partición. Informar desconocidas.
