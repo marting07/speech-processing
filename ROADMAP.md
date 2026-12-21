@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
-8.1 y 8.2 integradas; 8.3 evaluada localmente, pendiente de integración.
+8.1 a 8.3 integradas; 8.4 evaluada localmente, pendiente de integración.
 Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
@@ -372,16 +372,58 @@ No cambiar los modos actuales ni sus archivos de modelos.
   entre voces. Predominan las inserciones: sin pausa añadida en una voz,
   94 en el gaussiano y 214 en el discreto sobre 141 palabras. Dos corridas
   idénticas. No es habla continua natural ni prueba con hablantes inéditos.
-- [ ] **Integración de 8.3.** Revisar `codex/connected-digits-8-3` y CI;
+- [x] **Integración de 8.3.** [PR #33](https://github.com/marting07/speech-processing/pull/33)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50733918998).
+  El merge `d44f21a` conserva el árbol de `f20c9d3`.
+
+### 8.4 a 8.7: desarrollo con CV7 actual
+
+Mantener 8.1 a 8.3 como controles. No cambiar de corpus para intentar
+corregir las inserciones. Conservar ambos HMM, las tres pausas y los dos
+paneles separados. Usar los sintéticos para paridad, no para estimar
+precisión acústica. Antes de cada comparación fijar variantes y criterios;
+informar WER, CER, S/D/I, exactitud de secuencia y falsas alarmas.
+
+- [x] [8.4. Localización de inserciones](docs/recognition/connected_insertions_84.md).
+  Al reiniciar Viterbi en cada toma de una voz sin pausa añadida, 74/141
+  tomas producen varias palabras en el gaussiano y 123/141 en el discreto.
+  Las uniones no bastan para explicar el exceso. Paridad 16/16 con 8.3.
+- [ ] **Integración de 8.4.** Revisar `codex/connected-insertions-8-4` y CI;
   esperar aprobación antes de fusionar.
-- [ ] **8.4 propuesta: localizar las inserciones** dentro de las tomas,
-  en los márgenes y en las pausas. Medir duración y reinicios frente al
-  control de una palabra por toma, sin ajustar todavía costes ni modelos.
-- [ ] **Antes de evaluar habla continua natural:** acordar corpus autorizado de secuencias,
-  transcripciones, separación global por hablante y fuente, y protocolo
-  de desarrollo y prueba. No reutilizar reservas de palabras aisladas.
-  Posponer modelos fonéticos, N-gramas y búsqueda en haz hasta disponer
-  del control exacto.
+- [ ] **8.5. Penalización de inserciones y duración.** Comparar coste por
+  apertura de palabra, duración estimada solo con entrenamiento y combinación
+  frente a 8.3. Conservar el control sin penalización. Examinar si bajar
+  inserciones aumenta omisiones, sobre todo en palabras repetidas.
+- [ ] **8.6. Silencio explícito.** Comparar el modelo de cero digital de
+  8.3 con un modelo acústico de fondo estimado solo en entrenamiento.
+  Verificar contaminación por voz, falsas alarmas y pérdida de consonantes.
+  No extrapolar de los ceros añadidos a ruido ambiental.
+- [ ] **8.7. Gramáticas de dígitos.** Comparar bucle libre y restricciones
+  declaradas antes de decodificar, incluyendo repeticiones y longitudes
+  variables. No entregar longitud verdadera ni texto al buscador. Conservar
+  Viterbi exacto como referencia y congelar candidatos para voz natural.
+
+### 8.8 a 8.10: secuencias naturales y ampliación
+
+**Requisito de entrada:** obtener grabaciones autorizadas pronunciadas de
+corrido, con transcripciones verificadas, hablante, sesión y procedencia.
+Puede ser un corpus existente o una recogida voluntaria desde la aplicación
+con consentimiento y almacenamiento privado. No requiere la web aplazada.
+Separar globalmente entrenamiento, desarrollo y prueba por hablante y fuente;
+comprobar duplicados, declarar vocabulario y reservar prueba inédita antes
+de ajustar. No reutilizar las reservas consumidas de palabras aisladas.
+
+- [ ] **8.8. Dígitos continuos naturales.** Medir con modelos congelados,
+  sin cortes, en secuencias con distintas velocidades, pausas y repeticiones.
+  Separar los resultados naturales de los montajes de 8.3. Fijar de antemano
+  si la prueba se reserva para la comparación final; nunca reutilizarla.
+- [ ] **8.9. HMM fonéticos y diccionario de pronunciación.** Confirmar
+  cobertura de fonemas y variantes; contrastar unidades fonéticas y palabras
+  completas con el mismo vocabulario y partición. Informar desconocidas.
+- [ ] **8.10. N-gramas y búsqueda en haz.** Aprender el modelo de lenguaje
+  solo con texto autorizado de entrenamiento. Separar el efecto lingüístico
+  del de la poda: comparar primero sin poda y medir WER, tiempo y memoria
+  frente a Viterbi exacto. Reservar la evaluación final para modelos fijos.
 
 ## Continuidad propuesta
 
@@ -390,7 +432,7 @@ No cambiar los modos actuales ni sus archivos de modelos.
 | 5. Análisis y síntesis avanzada | Validación del vocoder, síntesis cepstral y de fase, PSOLA. | Comparar contra el residual completo de 5.2; medir error, estabilidad y continuidad, además de escuchar. |
 | 6. Mejoramiento de voz | Sustracción espectral, Wiener, LMS, NLMS, RLS y Kalman. Separar métodos que necesitan referencia de ruido. | Medir ruido residual, distorsión de señal limpia y, por separado, reconocimiento con modelos fijos. |
 | 7. Transformación | Modificar tono, duración y formantes de forma independiente. | Medir cambio objetivo y conservación de las dimensiones no modificadas. |
-| 8. Reconocimiento continuo | HMM concatenados, Viterbi, modelos fonéticos, N-gramas y búsqueda en haz. | Corpus autorizado de secuencias con transcripción, particiones documentadas y WER/CER frente a un control. |
+| 8. Reconocimiento continuo | [Desarrollo CV7](#84-a-87-desarrollo-con-cv7-actual): inserciones, duración, silencio y gramáticas. [Voz natural](#88-a-810-secuencias-naturales-y-ampliación): validación, fonemas, N-gramas y búsqueda en haz. | Secuencias autorizadas con transcripción, particiones documentadas y WER/CER frente a Viterbi exacto. |
 | 9. Hablantes | Identificación y verificación con VQ, GMM, GMM-UBM y supervectores. | Separar sesiones de inscripción y prueba; medir identificación, FAR, FRR y EER sin ajustar sobre prueba. |
 | 10. Verificación final | Revisar las fases 5 a 9 sobre la plataforma ya consolidada. | Reproducir los experimentos y comprobar compatibilidad de archivos y flujos existentes. |
 
