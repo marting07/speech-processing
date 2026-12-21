@@ -61,6 +61,11 @@ sustituir una dependencia nueva, hacerlo donde se usa.
   `experiments/connected_digits_83.py` a partir de grabaciones aisladas.
   El evaluador entrena en memoria, extrae MFCC de cada montaje completo
   y reutiliza 8.1 y 8.2. No escribe en el diccionario ni en modelos de la UI.
+- [8.4](recognition/connected_insertions_84.md) diagnostica los caminos ya
+  decodificados. [8.5](recognition/connected_duration_85.md) usa la red de
+  8.1 en una búsqueda experimental que conserva el inicio de cada palabra.
+  Estimar duraciones solo con entrenamiento. No usar los intervalos conocidos
+  de 8.4 en esta búsqueda ni modificar el control de 8.1.
 - La selección de características manual mantiene MFCC v1 por defecto; al
   guardar se pide v2 explícitamente. Los modelos guardados conservan sus
   perfiles. No confundir la selección manual con una consulta a un modelo.
