@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
-8.1 a 8.7 integradas; evaluador 8.8 local, sin medición de voz natural.
+8.1 a 8.7 y evaluador 8.8 integrados, sin medición de voz natural.
 Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
@@ -440,8 +440,15 @@ de ajustar. No reutilizar las reservas consumidas de palabras aisladas.
   Reconstrucción verificada de ambos bancos y C, WAV completo sin cortes,
   particiones privadas y métricas por velocidad, pausa y repetición.
   Solo validación técnica. Reservar la prueba para el cierre de la fase 8.
-- [ ] **Integración del evaluador.** Revisar `codex/natural-digits-8-8` y CI;
-  esperar aprobación antes de fusionar.
+- [x] **Integración del evaluador.** [PR #39](https://github.com/marting07/speech-processing/pull/39)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50854532319).
+  El merge `b853cde` conserva el árbol de `0011bcc`.
+- [x] [8.8. Investigación de corpus](docs/recognition/natural_digit_corpora_88.md).
+  Revisión documental local. Confirmar acceso institucional y anotaciones
+  de SALA México. Para cadenas cortas por micrófono, priorizar tomas
+  voluntarias si no se consigue una fuente compatible. Sin adquisición.
+- [ ] **Integración del inventario.** Revisar `codex/natural-digit-corpora-8-8`
+  y CI; esperar aprobación antes de fusionar.
 - [ ] **8.8. Cohorte natural.** Confirmar autorización, procedencia y
   transcripciones; congelar particiones antes de medir. Separar del CV7
   de palabras aisladas y de todas las reservas anteriores.
