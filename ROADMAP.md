@@ -1,7 +1,8 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7 y fases 6 y 7 integradas.
-8.1 a 8.7 y evaluador 8.8 integrados, sin medición de voz natural.
+8.1 a 8.7, evaluador 8.8 e inventario de corpus integrados.
+8.8.1 en validación local; sin medición de voz natural ni pautada.
 Escucha humana pendiente.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
@@ -447,8 +448,18 @@ de ajustar. No reutilizar las reservas consumidas de palabras aisladas.
   Revisión documental local. Confirmar acceso institucional y anotaciones
   de SALA México. Para cadenas cortas por micrófono, priorizar tomas
   voluntarias si no se consigue una fuente compatible. Sin adquisición.
-- [ ] **Integración del inventario.** Revisar `codex/natural-digit-corpora-8-8`
-  y CI; esperar aprobación antes de fusionar.
+- [x] **Integración del inventario.** [PR #40](https://github.com/marting07/speech-processing/pull/40)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50858195175).
+  El merge `8bb5184` conserva el árbol de `a8b40f1`.
+- [x] [8.8.1. BIOMEX-DB, dígitos pautados](docs/recognition/biomex_881.md).
+  Panel separado, WAV/LAB, conversión 16 a 8 kHz y secuencias largas.
+  Control y C congelados en ambos HMM. Validación técnica sintética.
+- [ ] **Integración 8.8.1.** Revisar `codex/biomex-paced-8-8-1`, CI y
+  aprobación antes de fusionar.
+- [ ] **8.8.1. Datos.** Verificar adultos, sesiones, etiquetas, independencia
+  y partición por persona. Sellar prueba antes de decodificar desarrollo.
+- [ ] **8.8.1. Medición.** Repetir en destinos nuevos, comparar los ocho
+  agregados y documentar cobertura, WER, CER y exactas por serie.
 - [ ] **8.8. Cohorte natural.** Confirmar autorización, procedencia y
   transcripciones; congelar particiones antes de medir. Separar del CV7
   de palabras aisladas y de todas las reservas anteriores.
