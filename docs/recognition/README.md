@@ -25,6 +25,7 @@ This folder documents each recognition system in this project at implementation 
 19. [Spanish connected-digit corpora: access conditions, evidence and exclusions](./natural_digit_corpora_88.md)
 20. [BIOMEX-DB: paced four- and ten-digit strings with frozen C](./biomex_881.md)
 21. [BIOMEX-DB: archive anomalies, label variants and repeated series](./biomex_headers_881.md)
+22. [BIOMEX-DB 8.8.2: session 01 coverage and authorized WAV/HTK preparation](./biomex_preparation_882.md)
 
 ## Shared Experimental Protocol for Isolated Words
 
