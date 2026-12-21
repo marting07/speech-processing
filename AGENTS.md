@@ -80,6 +80,9 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 - `recognition/sequence_metrics.py`: [8.2](docs/recognition/connected_metrics_82.md)
   aligns each recording before pooling counts. Report pure silence separately.
   Known cuts belong only to the isolated diagnostic, never the decoder.
+- [8.3](docs/recognition/connected_digits_83.md): keep joined CV7 development
+  clips separate from naturally spoken sequences. Fit only on train, report
+  repetition pairs separately and publish aggregate counts only.
 - `data/session.py`: read-only native and 8 kHz working audio. Replace
   boundaries as a unit on the working grid; never edit samples or segment
   lists in place. Use [explicit snapshots](docs/desktop.md#shared-audio-session)

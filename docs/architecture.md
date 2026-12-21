@@ -57,6 +57,10 @@ sustituir una dependencia nueva, hacerlo donde se usa.
 - [8.2](recognition/connected_metrics_82.md) compara segmentos en
   `recognition.sequence_metrics`. La referencia nunca interviene en la
   decodificación. Solo el control aislado usa intervalos conocidos.
+- [8.3](recognition/connected_digits_83.md) construye secuencias en
+  `experiments/connected_digits_83.py` a partir de grabaciones aisladas.
+  El evaluador entrena en memoria, extrae MFCC de cada montaje completo
+  y reutiliza 8.1 y 8.2. No escribe en el diccionario ni en modelos de la UI.
 - La selección de características manual mantiene MFCC v1 por defecto; al
   guardar se pide v2 explícitamente. Los modelos guardados conservan sus
   perfiles. No confundir la selección manual con una consulta a un modelo.

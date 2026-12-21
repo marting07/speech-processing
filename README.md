@@ -138,6 +138,11 @@ reports word and character errors, exact sequences, boundary errors and
 false alarms in silence. Run the synthetic evaluation with
 `python3 -B -m scripts.benchmark_connected_metrics "$(mktemp -d)/audit"`.
 
+[8.3: joined Spanish digits](docs/recognition/connected_digits_83.md)
+compares discrete and Gaussian HMMs on real development recordings with
+controlled joins. These are not naturally spoken sequences. Reproduction
+requires authorized local inputs; CI uses generated fixtures only.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
