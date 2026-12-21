@@ -218,6 +218,25 @@ The dialog stops live capture if active, uses only synthetic examples
 and never replaces the recording or segments. See the
 [paired evaluation](rls_65.md) for all five vowels and both noise types.
 
+## Kalman enhancement
+
+Open **Enhancement → Kalman enhancement...**. Start with a synthetic
+vowel, **Colored** and **10 dB**. Use **Rule** to switch between Kalman,
+Wiener, Magnitude and Power without changing the mixture, calibration,
+waveform scale or playback gain. Compare **SNR change** (higher is
+better) and **Voice error** (lower is better).
+
+The Kalman map shows the observation weight K by time and frequency.
+Dark cells favor the predicted spectrum; light cells favor the current
+measurement. This is neither a confidence score nor attenuation in dB.
+The other three rules show amplitude masks in dB.
+
+For **Session / noise first**, the first 400 ms must contain only noise.
+The preview uses the next 40 ms to 2 s. Without a clean reference, SNR
+is unknown and voice error is unavailable. Opening this dialog stops
+live capture. No recording, segment or recognition input is changed.
+See [results and reproduction](kalman_66.md).
+
 ## Shared audio session
 
 1. In a main mode use **Example**, **Record** or **Open WAV**. The header

@@ -98,6 +98,11 @@ alongside the blockwise noise reduction.
 to the same two-channel experiment. Compare all three filters during
 the first 40 ms, then check whether less noise also means less voice error.
 
+**Enhancement → Kalman enhancement...** compares [spectral Kalman](docs/kalman_66.md),
+Wiener and both subtraction rules on one channel. Use a synthetic vowel
+or a session whose first 400 ms contain noise alone. This is separate
+from live energy tracking and never changes recognition input.
+
 ## Development
 
 [Architecture and compatibility](docs/architecture.md) · [Algorithm audit](docs/algorithm_audit_iv1.md) · [Contributor instructions](AGENTS.md)
