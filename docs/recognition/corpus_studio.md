@@ -252,16 +252,10 @@ No intercambiar modelos o MFCC suponiendo que las escalas coinciden.
 | 8.C4 | Se adoptaron la calibración de 3 s y los márgenes de 10 y 4 dB. No se importó código ni se replicó el seguimiento continuo del fondo de HTK-Digits. |
 | 8.C5–6 | Registrar texto oído y verificado, velocidad y pausa observadas, errores de lectura y cobertura. Conservar repeticiones y rechazos con motivo, no solo aciertos. |
 | 8.C7 | Verificar el sello y heredar el rol de las tomas originales antes de producir derivados para cualquiera de los motores. |
-| 8.C8 | Proponer adaptadores de lectura privados. Compartir desde este proyecto el análisis de reinicios y duraciones, gramáticas finitas y controles distintos de silencio digital y fondo real. |
+| 8.C8 | [Contrato canónico v1](corpus_exchange_v1.md). Hito A documental; los adaptadores y el piloto siguen pendientes. |
 | 8.C9 | Alinear por toma y sumar sustituciones, omisiones e inserciones. WER = (S+D+I)/N, exactas por secuencia y falsos dígitos/minuto sin voz aparte. Para el motor incremental: revisiones, latencia mediana y p95, tiempo de proceso/duración. |
 | 8.C10 | Comparar referencia fija con MAP y MLLR en copias, con 5/10/20/50/100 tomas anidadas de adaptación. Evaluar CMVN y VTLN por separado, sin aprender de prueba. |
 
-**Contrato de intercambio pendiente:** JSONL versionado con protocolo,
-IDs seudónimos de hablante/sesión/toma/consigna, ruta WAV relativa, tasa,
-canales, procedencia, entorno, condición solicitada y observada por separado,
-transcripción literal revisada, cadena normalizada, verificación y partición.
-Separar permiso de uso y elegibilidad de cada toma. Mantener modelo, perfil
-DSP, gramática, configuración del decodificador e hipótesis en otro registro.
-No pasar consigna, longitud esperada, referencia o cortes al decodificador.
-Distinguir habla natural, audio concatenado y controles sin voz. No hay aún
-exportador, sincronización ni validación cruzada entre repositorios.
+El contrato no autoriza por sí mismo ninguna exportación ni modifica los
+protocolos de evaluación anteriores. No hay aún sincronización de datos
+ni validación cruzada entre repositorios.
