@@ -1,7 +1,7 @@
 # Hoja de ruta de Speech Processing
 
 **Consolidación I–IV, síntesis hasta 5.7, 6.1 a 6.7 y 7.1 integradas.
-Escucha humana pendiente. 7.1.1 evaluada localmente, pendiente de integración.**
+Escucha humana pendiente. 7.1.1 integrada y 7.1.2 pendiente de integración.**
 
 Una aplicación de escritorio con laboratorio integrado. La investigación
 no sustituye automáticamente las rutas de reconocimiento o síntesis.
@@ -129,8 +129,8 @@ precisión de reconocimiento ni dispositivos físicos.
 ### Orden después de la etapa IV
 
 Completar la escucha humana pendiente de síntesis en paralelo. Tras revisar
-7.1.1, aislar la elección de F3 cuando existe una terna viable. Después
-continuar con el resto de la fase 7 y las fases 8 a 10.
+los dos diagnósticos de F3, cerrar 7.1.x y evaluar directamente el audio
+transformado antes de avanzar a las fases 8 a 10.
 Para nuevas etapas, limitar a tres las iteraciones posteriores a la
 implementación y dejar las preguntas no críticas en pendientes.
 
@@ -317,10 +317,22 @@ implementación y dejar las preguntas no críticas en pendientes.
   0,90, F3 bajó en 82/240 y 30/240 señales a 20 y 10 dB, pero solo 76 y 18
   quedaron a ±100 Hz. En /o/ y /u/ cambiar solo el plan de síntesis no
   recuperó ningún fallo por señal. PSOLA, 4.5 y 7.1 sin cambios.
-- [ ] **Integración de 7.1.1.** Revisar `codex/f3-noise-7-1-1`, comprobar
-  CI y esperar aprobación antes de fusionar.
-- [ ] **7.1.2 propuesta.** Descomponer el coste de las ternas viables en
-  /o/ y /u/ entre F3, F1/F2 y continuidad, sin retocar el seguimiento.
+- [x] **Integración de 7.1.1.** [PR #28](https://github.com/marting07/speech-processing/pull/28)
+  tras revisión y [CI](https://github.com/marting07/speech-processing/actions/runs/50705683551).
+  El merge `c8ddde6` conserva el árbol de `b5a7c95`.
+
+### Decisión sobre 7.1.x
+
+- [x] [7.1.2: margen de mejora de F3](docs/transformation_margins_712.md).
+  Dos ejecuciones idénticas, 720 señales y 955 pruebas sobre la base 7.1.
+  También pasaron 963 pruebas en una copia temporal con el código de 7.1.1.
+  Ninguna variante superó el criterio de +5 puntos en ambos niveles de ruido
+  ni mejoró /o/ o /u/. Conservar 4.5. No abrir 7.1.3.
+- [ ] **Integración de 7.1.2.** Comprobar CI con la base de 7.1.1 integrada.
+- [ ] **7.2 propuesta: cierre de transformación.** Comparar 7.1 y PSOLA
+  sobre audio emparejado, midiendo conservación de tono y duración,
+  desplazamiento de envolvente y artefactos. Distinguir las mediciones
+  de la escucha ciega. No abrir más ajustes de F3 con este panel.
 
 ## Continuidad propuesta
 
