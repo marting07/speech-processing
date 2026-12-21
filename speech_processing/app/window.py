@@ -155,6 +155,8 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         enhancement.addAction("NLMS comparison...").triggered.connect(self.show_nlms)
         enhancement.addAction("RLS comparison...").triggered.connect(self.show_rls)
         enhancement.addAction("Kalman enhancement...").triggered.connect(self.show_kalman_enhancement)
+        corpus = self.menuBar().addMenu("Corpus")
+        corpus.addAction("Speech Corpus Studio...").triggered.connect(self.show_corpus_studio)
         self.setCentralWidget(self.workspace)
         self.mode_stack = self.workspace.stack
         for index, (_, _, route) in enumerate(MODES[:5]):
@@ -167,6 +169,13 @@ class SpeechRecognitionApp(DesktopPages, QMainWindow):
         available = self.screen().availableGeometry()
         self.resize(min(1220, available.width()-40), min(830, available.height()-70))
         self.plot_waveform()
+
+    def show_corpus_studio(self):
+        from .corpus_dialog import CorpusDialog
+
+        if self.rt_running:
+            self.stop_realtime_kalman()
+        CorpusDialog(self).open()
 
     def show_kalman_enhancement(self):
         from .kalman_enhancement_dialog import KalmanEnhancementDialog

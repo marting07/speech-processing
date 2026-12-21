@@ -22,6 +22,19 @@ closed, **Up/Down** follow the sidebar order and **Home/End** go to the first
 or last view. Leaving live Kalman stops capture. Resizing alone does not
 change mode, record audio or replace a laboratory copy.
 
+## Speech Corpus Studio
+
+Open **Corpus > Speech Corpus Studio**. This is a planner, not an eleventh
+mode. It stops live Kalman capture and leaves the shared recording intact.
+Select the pilot or full design and a seed. Switch **Session** to inspect
+the complete Spanish prompts. **Preview only** needs no speaker or writes.
+
+**Add speaker** requires adult and voluntary registration confirmation.
+**Save plan** binds the entire design to the selected speaker. Reopen it
+under **Plan**; choose **New design** for a separate assignment. **Withdraw**
+blocks future assignments permanently without deleting the local audit trail.
+See [private storage and protocol](recognition/corpus_studio.md).
+
 ## Which settings affect recognition?
 
 The five laboratory pages show their scope below the active view. Changing

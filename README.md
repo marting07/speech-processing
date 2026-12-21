@@ -36,6 +36,10 @@ dictionary, model and dataset are **not** required to try the example.
 working directory. Keep one writer and a separate dictionary per incompatible
 profile. [Dictionary safety](docs/desktop.md#dictionary-safety) · [Saved DSP settings](docs/recognition/extraction_contract.md)
 
+**Corpus > Speech Corpus Studio** opens the [Spanish digit planner](docs/recognition/corpus_studio.md).
+Preview 50 or 500 prompts without registering anyone. Speaker registration
+and saved plans stay local. This tool does not record or train a model.
+
 ## Choose a mode
 
 The [sidebar and compact selector](docs/desktop.md#navigation-by-domain)
