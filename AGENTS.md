@@ -50,6 +50,10 @@ Read [ROADMAP.md](ROADMAP.md) for the current stage and frozen references.
 - `signal_lab/rls.py`: [6.5](docs/rls_65.md) predicts before updating.
   Preserve weights, history and inverse correlation across blocks, never
   across trials. Keep normal-equation checks in the synthetic benchmark.
+- `signal_lab/kalman_enhancement.py`: [6.6](docs/kalman_66.md) estimates
+  complex speech from mixture and noise-only calibration. Replay the
+  mixture's innovation weights recursively for scoring, never as a mask.
+  Keep `app/kalman_enhancement_dialog.py` separate from energy tracking.
 - `dsp/`: preprocessing, segmentation, features and feature selection.
   `tracking/` and `synthesis/`: energy Kalman and legacy desktop LPC.
 - `recognition/`: DTW, online/persisted HMM, proximity, ANN, extraction
