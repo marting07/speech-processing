@@ -16,6 +16,16 @@ mejora ni una función en la interfaz. **Congelada** significa que los
 experimentos la usan como referencia y no sobrescriben su implementación,
 parámetros ni resultados. Las fases futuras son propuestas, no entregas.
 
+## Seguridad del repositorio
+
+- [x] Protección remota de main, versiones y respaldos; análisis de secretos,
+  avisos privados y Dependabot activados. CodeQL configurado en GitHub.
+- [ ] Integrar la [guía de seguridad](docs/repository_security.md), responsables
+  y revisiones periódicas de Actions mediante PR.
+- [ ] Validar firma local antes de exigirla y comprobar restauración desde
+  una segunda ubicación privada autorizada. Sin reescribir históricos.
+
+
 ## Plan de consolidación
 
 ### I. Unificar los historiales y comprobar compatibilidad
