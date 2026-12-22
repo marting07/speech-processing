@@ -15,7 +15,7 @@ jobs:
       MPLBACKEND: Agg
       OPENBLAS_NUM_THREADS: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -32,7 +32,7 @@ jobs:
       - name: Verify frozen laboratory controls through 5.4.5
         run: python -B -c 'from scripts.benchmark_vocoder_latent import verify; verify()'
       - name: Check out trusted pre-modular reference for synthetic interchange
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: aca5828c90c0e6577b0ee0120f30d162613f626d
           path: .compatibility-base
