@@ -26,6 +26,7 @@ This folder documents each recognition system in this project at implementation 
 20. [BIOMEX-DB: paced four- and ten-digit strings with frozen C](./biomex_881.md)
 21. [BIOMEX-DB: archive anomalies, label variants and repeated series](./biomex_headers_881.md)
 22. [BIOMEX-DB 8.8.2: session 01 coverage and authorized WAV/HTK preparation](./biomex_preparation_882.md)
+23. [BIOMEX-DB 8.8.3: evidence required for adult eligibility at recording](./biomex_eligibility_883.md)
 
 **Personal collection (separate protocol):** [Speech Corpus Studio 8.C1 through 8.C6](corpus_studio.md)
 and [reproducible splits and leakage checks 8.C7](corpus_partitions.md).
