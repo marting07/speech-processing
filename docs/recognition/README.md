@@ -35,6 +35,8 @@ This folder documents each recognition system in this project at implementation 
 
 [Auditoría de representación acústica de DTW, T.7.1](./transformer_t71.md)
 
+[Auditoría de normalización de los HMM discreto y continuo, T.7.2](./transformer_t72.md)
+
 **Personal collection (separate protocol):** [Speech Corpus Studio 8.C1 through 8.C6](corpus_studio.md)
 and [reproducible splits and leakage checks 8.C7](corpus_partitions.md).
 See [8.C8-v1: canonical exchange contract with HTK-Digits](corpus_exchange_v1.md)
