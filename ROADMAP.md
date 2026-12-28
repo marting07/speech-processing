@@ -632,10 +632,11 @@ CNN, no se modifica el escritorio ni se consumen reservas de prueba.
   integrada por PR #63. T.7/13 de train a CMN:
   continuo 78,33 % a 87,00 %; discreto medio 72,00 % a 70,11 %.
 - [x] T.8 [Visor de atención](docs/recognition/transformer_t8.md): resumen agregado y
-  exploración local por cabeza. Validado localmente, pendiente de integración.
+  exploración local por cabeza. Integrado por PR #64.
   Las seis matrices coinciden con T.6; la atención no implica causalidad.
-- [ ] T.9 Robustez a ruido y variación entre hablantes, sin reutilizar
-  reservas ni ajustar con prueba. Declarar límites de generalización.
+- [x] T.9 [Robustez ante ruido y variación por hablante](docs/recognition/transformer_t9.md):
+  validada localmente, pendiente de integración. Desarrollo con nueva
+  segmentación: MFCC 51,35 % y log-Mel 49,43 % de Top-1 medio con ruido.
 - [ ] T.10 Cierre de palabras aisladas: persistencia, paridad tras recarga,
   decisión explícita de integración opcional y documentación de resultados.
 - [ ] T.11 Investigación opcional de Conformer, fuera del cierre T.10.
