@@ -607,7 +607,7 @@ reservas consumidas. La web de captación queda aplazada.
 
 Línea experimental separada de los reconocedores congelados. T.1 y T.2
 integradas por PR #56, T.3 por PR #57 y T.4 por PR #58. T.5 integrada por PR #59.
-T.6 integrada por PR #60. T.7 validada localmente, pendiente de integración. No se sustituye la
+T.6 integrada por PR #60, T.7 por #61 y T.7.1 por #62. No se sustituye la
 CNN, no se modifica el escritorio ni se consumen reservas de prueba.
 
 - [x] T.1 [Contrato matemático y protocolo previo](docs/recognition/transformer_t1_protocol.md):
@@ -626,8 +626,11 @@ CNN, no se modifica el escritorio ni se consumen reservas de prueba.
 - [x] T.7 [Comparación de ocho reconocedores](docs/recognition/transformer_t7.md) sobre las mismas entradas
   elegibles: Top-1, macro-F1, confusiones, parámetros, memoria y latencia.
 - [x] T.7.1 [Auditoría acústica de DTW](docs/recognition/transformer_t71.md):
-  validada localmente, pendiente de integración. Con T.7/13 y las mismas
+  Con T.7/13 y las mismas
   plantillas: 49 % con escalado global, 76 % sin normalizar, 83 % con CMN.
+- [x] T.7.2 [Normalización de HMM](docs/recognition/transformer_t72.md):
+  validada localmente, pendiente de integración. T.7/13 de train a CMN:
+  continuo 78,33 % a 87,00 %; discreto medio 72,00 % a 70,11 %.
 - [ ] T.8 Visualizar la atención sin interpretarla como explicación causal.
 - [ ] T.9 Robustez a ruido y variación entre hablantes, sin reutilizar
   reservas ni ajustar con prueba. Declarar límites de generalización.
