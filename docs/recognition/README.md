@@ -28,6 +28,7 @@ This folder documents each recognition system in this project at implementation 
 22. [BIOMEX-DB 8.8.2: session 01 coverage and authorized WAV/HTK preparation](./biomex_preparation_882.md)
 23. [Isolated-word Transformer: synthetic single-head attention, T.1 and T.2](./transformer_t2.md)
 24. [Isolated-word Transformer: multiple heads and sinusoidal positions, T.3](./transformer_t3.md)
+25. [Isolated-word Transformer: encoder and analytical gradients, T.4](./transformer_t4.md)
 
 **Personal collection (separate protocol):** [Speech Corpus Studio 8.C1 through 8.C6](corpus_studio.md)
 and [reproducible splits and leakage checks 8.C7](corpus_partitions.md).
