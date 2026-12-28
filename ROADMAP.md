@@ -606,14 +606,14 @@ reservas consumidas. La web de captación queda aplazada.
 ### Transformer para palabras aisladas
 
 Línea experimental separada de los reconocedores congelados. T.1 y T.2
-validadas localmente; su integración se revisa por PR. No se sustituye la
+integradas por PR #56. T.3 validada localmente, pendiente de integración. No se sustituye la
 CNN, no se modifica el escritorio ni se inicia entrenamiento en esta etapa.
 
 - [x] T.1 [Contrato matemático y protocolo previo](docs/recognition/transformer_t1_protocol.md):
   formas, máscaras, semillas, oráculo escalar y tolerancias sintéticas.
 - [x] T.2 [Autoatención de una cabeza](docs/recognition/transformer_t2.md):
   Q/K/V, softmax estable, relleno y causalidad, log-Mel y MFCC artificiales.
-- [ ] T.3 Varias cabezas y posiciones sinusoidales. Probar orden, escalas
+- [x] T.3 [Varias cabezas y posiciones sinusoidales](docs/recognition/transformer_t3.md): orden, escalas
   y paridad con una cabeza antes de combinar.
 - [ ] T.4 Encoder, residuales, normalización, red por trama, agrupación
   enmascarada, clasificador y retropropagación desde cero.
