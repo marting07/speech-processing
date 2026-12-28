@@ -31,6 +31,7 @@ This folder documents each recognition system in this project at implementation 
 25. [Isolated-word Transformer: encoder and analytical gradients, T.4](./transformer_t4.md)
 26. [Isolated-word Transformer: coordinate gradients, Adam and synthetic overfit, T.5](./transformer_t5.md)
 27. [Isolated-word Transformer: CV7 development training, T.6](./transformer_t6.md)
+28. [Eight isolated-word recognizers on paired CV7 development data, T.7](./transformer_t7.md)
 
 [Auditoría de representación acústica de DTW, T.7.1](./transformer_t71.md)
 
