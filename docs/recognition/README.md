@@ -32,6 +32,8 @@ This folder documents each recognition system in this project at implementation 
 26. [Isolated-word Transformer: coordinate gradients, Adam and synthetic overfit, T.5](./transformer_t5.md)
 27. [Isolated-word Transformer: CV7 development training, T.6](./transformer_t6.md)
 
+[Auditoría de representación acústica de DTW, T.7.1](./transformer_t71.md)
+
 **Personal collection (separate protocol):** [Speech Corpus Studio 8.C1 through 8.C6](corpus_studio.md)
 and [reproducible splits and leakage checks 8.C7](corpus_partitions.md).
 See [8.C8-v1: canonical exchange contract with HTK-Digits](corpus_exchange_v1.md)
