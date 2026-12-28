@@ -39,6 +39,8 @@ This folder documents each recognition system in this project at implementation 
 
 [Visor de atención del Transformer, T.8](./transformer_t8.md)
 
+[Robustez ante ruido y variación por hablante, T.9](./transformer_t9.md)
+
 **Personal collection (separate protocol):** [Speech Corpus Studio 8.C1 through 8.C6](corpus_studio.md)
 and [reproducible splits and leakage checks 8.C7](corpus_partitions.md).
 See [8.C8-v1: canonical exchange contract with HTK-Digits](corpus_exchange_v1.md)
