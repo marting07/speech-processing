@@ -603,6 +603,52 @@ Replication Padding con Zero Padding sigue pendiente de una cohorte autorizada
 de 200 hablantes inéditos con identificadores verificables. No reutilizar
 reservas consumidas. La web de captación queda aplazada.
 
+### Transformer para palabras aisladas
+
+Línea experimental separada de los reconocedores congelados. T.1 y T.2
+validadas localmente; su integración se revisa por PR. No se sustituye la
+CNN, no se modifica el escritorio ni se inicia entrenamiento en esta etapa.
+
+- [x] T.1 [Contrato matemático y protocolo previo](docs/recognition/transformer_t1_protocol.md):
+  formas, máscaras, semillas, oráculo escalar y tolerancias sintéticas.
+- [x] T.2 [Autoatención de una cabeza](docs/recognition/transformer_t2.md):
+  Q/K/V, softmax estable, relleno y causalidad, log-Mel y MFCC artificiales.
+- [ ] T.3 Varias cabezas y posiciones sinusoidales. Probar orden, escalas
+  y paridad con una cabeza antes de combinar.
+- [ ] T.4 Encoder, residuales, normalización, red por trama, agrupación
+  enmascarada, clasificador y retropropagación desde cero.
+- [ ] T.5 Gradientes numéricos por bloque, Adam y sobreajuste controlado
+  de un lote artificial. Sin datos reales hasta superar estas pruebas.
+- [ ] T.6 Entrenamiento experimental solo con desarrollo autorizado,
+  log-Mel frente a MFCC con igual arquitectura y presupuesto. Fijar antes
+  particiones por hablante y fuente, semillas y selección sin fuga.
+- [ ] T.7 Comparar con DTW, HMM, MLP y CNN sobre las mismas entradas
+  elegibles: Top-1, macro-F1, confusiones, parámetros, memoria y latencia.
+- [ ] T.8 Visualizar la atención sin interpretarla como explicación causal.
+- [ ] T.9 Robustez a ruido y variación entre hablantes, sin reutilizar
+  reservas ni ajustar con prueba. Declarar límites de generalización.
+- [ ] T.10 Cierre de palabras aisladas: persistencia, paridad tras recarga,
+  decisión explícita de integración opcional y documentación de resultados.
+- [ ] T.11 Investigación opcional de Conformer, fuera del cierre T.10.
+
+### Reanudación de D2.5 y HTK-Digits
+
+En pausa hasta cerrar T.10. Conservar el punto de preparación local D2.5-A
+(66e8ca6, rama codex/corpus-development-d25a); no es parte de este PR.
+No usar las futuras tomas para entrenar ni elegir el Transformer. No hay
+captura, análisis, transferencia o ejecución programada automáticamente.
+
+1. Volver a comprobar la revisión de Studio y la de HTK-Digits con
+   coordinación. Confirmar los perfiles congelados y el estado del cruce
+   pendiente sin abrir el piloto ni cambiar los protocolos anteriores.
+2. Revisar las 34 consignas de cada sesión en la vista previa D2.5.
+   Renovar permiso de captura y calibrar al iniciar o reanudar. Un adulto,
+   dos días distintos, ambiente tranquilo y fondo cotidiano sin terceros.
+3. Solicitar autorización independiente de análisis. Preparar verificación
+   humana de lo oído y regiones manuales con incertidumbre antes de
+   contrastar perfiles. Studio conserva originales y referencias, HTK
+   solo consume entradas autorizadas. No inferir independencia ni iniciar D3.
+
 ## Reglas de trabajo
 
 1. Implementar los métodos matemáticos desde cero. Separar DSP, interfaz,
