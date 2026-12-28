@@ -606,8 +606,8 @@ reservas consumidas. La web de captación queda aplazada.
 ### Transformer para palabras aisladas
 
 Línea experimental separada de los reconocedores congelados. T.1 y T.2
-integradas por PR #56 y T.3 por PR #57. T.4 validada localmente, pendiente de integración. No se sustituye la
-CNN, no se modifica el escritorio ni se inicia entrenamiento en esta etapa.
+integradas por PR #56, T.3 por PR #57 y T.4 por PR #58. T.5 validada localmente, pendiente de integración. No se sustituye la
+CNN, no se modifica el escritorio ni se entrena con datos reales en esta etapa.
 
 - [x] T.1 [Contrato matemático y protocolo previo](docs/recognition/transformer_t1_protocol.md):
   formas, máscaras, semillas, oráculo escalar y tolerancias sintéticas.
@@ -617,8 +617,8 @@ CNN, no se modifica el escritorio ni se inicia entrenamiento en esta etapa.
   y paridad con una cabeza antes de combinar.
 - [x] T.4 [Encoder](docs/recognition/transformer_t4.md), residuales, normalización, red por trama, agrupación
   enmascarada, clasificador y retropropagación desde cero.
-- [ ] T.5 Gradientes numéricos por bloque, Adam y sobreajuste controlado
-  de un lote artificial. Sin datos reales hasta superar estas pruebas.
+- [x] T.5 [Gradientes por bloque, Adam y sobreajuste](docs/recognition/transformer_t5.md)
+  de un lote artificial. Seis ejecuciones sintéticas, sin estimar generalización.
 - [ ] T.6 Entrenamiento experimental solo con desarrollo autorizado,
   log-Mel frente a MFCC con igual arquitectura y presupuesto. Fijar antes
   particiones por hablante y fuente, semillas y selección sin fuga.
