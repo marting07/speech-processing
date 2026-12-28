@@ -30,6 +30,7 @@ This folder documents each recognition system in this project at implementation 
 24. [Isolated-word Transformer: multiple heads and sinusoidal positions, T.3](./transformer_t3.md)
 25. [Isolated-word Transformer: encoder and analytical gradients, T.4](./transformer_t4.md)
 26. [Isolated-word Transformer: coordinate gradients, Adam and synthetic overfit, T.5](./transformer_t5.md)
+27. [Isolated-word Transformer: CV7 development training, T.6](./transformer_t6.md)
 
 **Personal collection (separate protocol):** [Speech Corpus Studio 8.C1 through 8.C6](corpus_studio.md)
 and [reproducible splits and leakage checks 8.C7](corpus_partitions.md).
