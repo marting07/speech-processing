@@ -635,15 +635,16 @@ CNN, no se modifica el escritorio ni se consumen reservas de prueba.
   exploración local por cabeza. Integrado por PR #64.
   Las seis matrices coinciden con T.6; la atención no implica causalidad.
 - [x] T.9 [Robustez ante ruido y variación por hablante](docs/recognition/transformer_t9.md):
-  validada localmente, pendiente de integración. Desarrollo con nueva
+  integrada en main por #65. Desarrollo con nueva
   segmentación: MFCC 51,35 % y log-Mel 49,43 % de Top-1 medio con ruido.
-- [ ] T.10 Cierre de palabras aisladas: persistencia, paridad tras recarga,
-  decisión explícita de integración opcional y documentación de resultados.
+- [x] T.10 [Persistencia y cierre](docs/recognition/transformer_t10.md):
+  paridad sintética local en seis modelos, pendiente de integración en main.
+  Solo API experimental; no se cambia el reconocedor de escritorio.
 - [ ] T.11 Investigación opcional de Conformer, fuera del cierre T.10.
 
 ### Reanudación de D2.5 y HTK-Digits
 
-En pausa hasta cerrar T.10. Conservar el punto de preparación local D2.5-A
+En pausa hasta integrar T.10 y confirmar la reanudación. Conservar el punto de preparación local D2.5-A
 (66e8ca6, rama codex/corpus-development-d25a); no es parte de este PR.
 No usar las futuras tomas para entrenar ni elegir el Transformer. No hay
 captura, análisis, transferencia o ejecución programada automáticamente.
