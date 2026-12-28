@@ -629,9 +629,11 @@ CNN, no se modifica el escritorio ni se consumen reservas de prueba.
   Con T.7/13 y las mismas
   plantillas: 49 % con escalado global, 76 % sin normalizar, 83 % con CMN.
 - [x] T.7.2 [Normalización de HMM](docs/recognition/transformer_t72.md):
-  validada localmente, pendiente de integración. T.7/13 de train a CMN:
+  integrada por PR #63. T.7/13 de train a CMN:
   continuo 78,33 % a 87,00 %; discreto medio 72,00 % a 70,11 %.
-- [ ] T.8 Visualizar la atención sin interpretarla como explicación causal.
+- [x] T.8 [Visor de atención](docs/recognition/transformer_t8.md): resumen agregado y
+  exploración local por cabeza. Validado localmente, pendiente de integración.
+  Las seis matrices coinciden con T.6; la atención no implica causalidad.
 - [ ] T.9 Robustez a ruido y variación entre hablantes, sin reutilizar
   reservas ni ajustar con prueba. Declarar límites de generalización.
 - [ ] T.10 Cierre de palabras aisladas: persistencia, paridad tras recarga,
