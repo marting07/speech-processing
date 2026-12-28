@@ -607,7 +607,7 @@ reservas consumidas. La web de captación queda aplazada.
 
 Línea experimental separada de los reconocedores congelados. T.1 y T.2
 integradas por PR #56, T.3 por PR #57 y T.4 por PR #58. T.5 integrada por PR #59.
-T.6 validada localmente, pendiente de integración. No se sustituye la
+T.6 integrada por PR #60. T.7 validada localmente, pendiente de integración. No se sustituye la
 CNN, no se modifica el escritorio ni se consumen reservas de prueba.
 
 - [x] T.1 [Contrato matemático y protocolo previo](docs/recognition/transformer_t1_protocol.md):
@@ -623,7 +623,7 @@ CNN, no se modifica el escritorio ni se consumen reservas de prueba.
 - [x] T.6 [Entrenamiento de desarrollo CV7](docs/recognition/transformer_t6.md),
   log-Mel frente a MFCC con igual arquitectura interna y presupuesto. Separación
   por hablante, clip y PCM; sin clave adicional de sesión. Top-1 medio 80,00 % y 77,56 %.
-- [ ] T.7 Comparar con DTW, HMM, MLP y CNN sobre las mismas entradas
+- [x] T.7 [Comparación de ocho reconocedores](docs/recognition/transformer_t7.md) sobre las mismas entradas
   elegibles: Top-1, macro-F1, confusiones, parámetros, memoria y latencia.
 - [ ] T.8 Visualizar la atención sin interpretarla como explicación causal.
 - [ ] T.9 Robustez a ruido y variación entre hablantes, sin reutilizar
