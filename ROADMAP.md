@@ -625,6 +625,9 @@ CNN, no se modifica el escritorio ni se consumen reservas de prueba.
   por hablante, clip y PCM; sin clave adicional de sesión. Top-1 medio 80,00 % y 77,56 %.
 - [x] T.7 [Comparación de ocho reconocedores](docs/recognition/transformer_t7.md) sobre las mismas entradas
   elegibles: Top-1, macro-F1, confusiones, parámetros, memoria y latencia.
+- [x] T.7.1 [Auditoría acústica de DTW](docs/recognition/transformer_t71.md):
+  validada localmente, pendiente de integración. Con T.7/13 y las mismas
+  plantillas: 49 % con escalado global, 76 % sin normalizar, 83 % con CMN.
 - [ ] T.8 Visualizar la atención sin interpretarla como explicación causal.
 - [ ] T.9 Robustez a ruido y variación entre hablantes, sin reutilizar
   reservas ni ajustar con prueba. Declarar límites de generalización.
